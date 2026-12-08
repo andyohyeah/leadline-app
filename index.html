@@ -88,7 +88,7 @@ button{font:inherit;color:inherit}
 .badge.w{background:var(--warn)}
 .badge:empty{display:none}
 .glist{display:grid;gap:2px}
-.grow{display:grid;grid-template-columns:30px minmax(0,1fr) 70px 28px;gap:4px;align-items:center;padding:4px 6px;border-radius:9px;border:1.5px solid transparent;cursor:pointer}
+.grow{display:grid;grid-template-columns:30px minmax(0,1fr) 88px 28px;gap:4px;align-items:center;padding:4px 6px;border-radius:9px;border:1.5px solid transparent;cursor:pointer}
 .grow:hover{background:var(--soft)}
 .grow[aria-current=true]{border-color:var(--acc);background:var(--soft)}
 .grow.none{grid-template-columns:30px minmax(0,1fr);min-height:44px}
@@ -424,7 +424,7 @@ body{overflow:auto}
 <div id="libm" class="modal" hidden>
   <div class="dlg wide" role="dialog" aria-labelledby="libh">
     <div class="selh"><h2 id="libh">Patterns</h2><button type="button" class="lnk" data-close>Close</button></div>
-    <p class="muted">Every pattern here passes the cutting checks. Opening one replaces the current design; Undo brings it back.</p>
+    <p class="muted">Opening one replaces the current design; Undo brings it back. Its cutting checks show as soon as it opens.</p>
     <div id="libg" class="lib"></div>
   </div>
 </div>
@@ -682,9 +682,36 @@ function symMaps(){const k=ui.sym,cx=D.panel.w/2,cy=D.panel.h/2,M=[];
   if(k==='v')M.push(mx);else if(k==='h')M.push(my);else if(k==='vh')M.push(mx,my,p=>mx(my(p)));
   else if(k&&k!=='off'){const n=+k.slice(1),mir=k[0]==='k';for(let i=0;i<n;i++){const r=rot(2*Math.PI*i/n);if(i)M.push(r);if(mir)M.push(p=>r(mx(p)));}}
   return M;}
-function symCopies(strokes){const M=symMaps();if(!M.length)return [];const out=[],seen=new Set(),r3=v=>Math.round(v*1000)||0,key=pts=>pts.map(p=>r3(p[0])+','+r3(p[1])).join(';');
+/* A mirrored or turned copy is kept inside the panel outline: where it leaves, it ends exactly on the outline (so it meets the border
+   and closes the pieces), and whatever lies outside is dropped. Ends within CLIPE of the outline count as on it, as a line ending on a
+   curved outline sits a hair off the flattened ring. */
+const CLIPE=0.001;
+function clipStroke(st,R){const n=R.length,ringD=p=>{let d=1e9;for(let i=0;i<n;i++)d=Math.min(d,segD(p,R[i],R[(i+1)%n]));return d;},inside=p=>inPoly(p,R)||ringD(p)<CLIPE;
+  const out=[];let cur=null;const flush=()=>{if(cur&&cur.pts.length>=2&&strokeLen(cur)>=0.02)out.push(cur);cur=null;};
+  for(let i=0;i<st.pts.length-1;i++){const a=st.pts[i],b=st.pts[i+1],c=st.c[i],f=segPts(st,i),k=f.length-1,at=t=>c?qpt(a,c,b,t):lerp(a,b,t),cuts=[];
+    for(let j=0;j<k;j++){const p=f[j],q=f[j+1],r=sub(q,p);
+      for(let e=0;e<n;e++){const s0=R[e],s1=R[(e+1)%n],d=sub(s1,s0),den=cross(r,d);
+        if(Math.abs(den)>1e-12){const sp=sub(s0,p),u=cross(sp,d)/den,v=cross(sp,r)/den;if(u>-1e-9&&u<1+1e-9&&v>-1e-9&&v<1+1e-9)cuts.push({t:(j+clamp(u,0,1))/k,p:lerp(s0,s1,clamp(v,0,1))});}
+        if(segD(s0,p,q)<1e-9)cuts.push({t:(j+segDist(s0,p,q).t)/k,p:s0.slice()});}}
+    for(const x of cuts){if(dist(x.p,a)<CLIPE){x.t=0;x.p=a;}else if(dist(x.p,b)<CLIPE){x.t=1;x.p=b;}}
+    cuts.push({t:0,p:a},{t:1,p:b});cuts.sort((x,y)=>x.t-y.t);for(let j=cuts.length-2;j>0;j--)if(cuts[j].t-cuts[j-1].t<1e-7)cuts.splice(j,1);
+    const runs=[];for(let j=0;j+1<cuts.length;j++){const x=cuts[j],y=cuts[j+1];if(y.t-x.t<1e-9)continue;
+      if(inside(at((x.t+y.t)/2))){const last=runs[runs.length-1];if(last&&last.y===x)last.y=y;else runs.push({x,y});}}
+    for(const {x,y} of runs){let P0=x.p,P1=y.p,C=c;
+      if(c&&(x.t>0||y.t<1)){const l1=lerp(a,c,y.t),l2=lerp(c,b,y.t),s=y.t?x.t/y.t:0;C=lerp(l1,lerp(l1,l2,y.t),s);}
+      if(!(cur&&dist(cur.pts[cur.pts.length-1],P0)<1e-9)){flush();cur={pts:[P0.slice()],c:[]};}
+      cur.pts.push(P1.slice());cur.c.push(C?C.slice():null);
+      if(y.t<1)flush();}}
+  flush();return out;}
+function symCopies(strokes){const M=symMaps();if(!M.length)return [];const out=[],seen=new Set(),r3=v=>Math.round(v*1000)||0,key=pts=>pts.map(p=>r3(p[0])+','+r3(p[1])).join(';'),R=panelPath().ring;
   const mark=pts=>{seen.add(key(pts));seen.add(key(pts.slice().reverse()));};strokes.forEach(st=>mark(st.pts));
-  for(const f of M)for(const st of strokes){const n={pts:st.pts.map(f),c:st.c.map(q=>q&&f(q))};if(seen.has(key(n.pts)))continue;mark(n.pts);out.push(n);}
+  /* a copy lying wholly on lines already there (the drawn one, or an earlier copy) adds nothing */
+  const flats=[],addFlat=st=>{for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length-1;k++)flats.push([f[k],f[k+1]]);}},
+    on=p=>flats.some(([u,v])=>segD(p,u,v)<1e-6),
+    covered=st=>{for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length;k++){if(!on(f[k]))return false;if(k&&!on(lerp(f[k-1],f[k],.5)))return false;}}return true;};
+  strokes.forEach(addFlat);
+  for(const f of M)for(const st of strokes){const n={pts:st.pts.map(f),c:st.c.map(q=>q&&f(q))};
+    for(const pc of clipStroke(n,R)){if(seen.has(key(pc.pts))||covered(pc))continue;mark(pc.pts);addFlat(pc);out.push(pc);}}
   return out;}
 const view={s:40,ox:0,oy:0};let needFit=true;
 const S=p=>[p[0]*view.s+view.ox,p[1]*view.s+view.oy],W=(x,y)=>[(x-view.ox)/view.s,(y-view.oy)/view.s];
@@ -697,7 +724,7 @@ function frac(v,den=16){const neg=v<0;v=Math.abs(v);let w=Math.floor(v),n=Math.r
 const fmtN=v=>metric()?(v*2.54).toFixed(1):frac(v),fmt=v=>fmtN(v)+(metric()?' cm':' in');
 const gapLabel=()=>metric()?(gapW()*25.4).toFixed(1)+' mm':frac(gapW(),64)+' in';
 const areaN=a=>metric()?(a*0.00064516).toFixed(3):(a/144).toFixed(2);
-const areaSmall=a=>metric()?(a*6.4516).toFixed(1)+' cm²':a.toFixed(1)+' sq in';
+const areaSmall=a=>metric()?(a*6.4516).toFixed(1)+' cm²':String(+a.toFixed(2))+' sq in';
 const lenN=l=>metric()?(l*0.0254).toFixed(1)+' m':(l/12).toFixed(1)+' ft';
 const money=v=>'$'+(v<1000?v.toFixed(2):Math.round(v).toLocaleString('en-US')),usd=v=>'$'+Math.round(v).toLocaleString('en-US');
 const AREA_K=()=>metric()?10.7639:1,LEN_K=()=>metric()?3.28084:1;
@@ -737,10 +764,13 @@ function normJob(j){j=j&&typeof j==='object'?j:{};const num=v=>typeof v==='numbe
   return {stage:STAGES[j.stage]?j.stage:'quote',log,amount:num(j.amount)&&j.amount>=0&&j.amount<=1e7?j.amount:null,tax:num(j.tax)&&j.tax>=0&&j.tax<=50?j.tax:null,
     due:isDay(j.due)?j.due:'',dep:num(j.dep)&&j.dep>=0&&j.dep<=1e7?j.dep:0,depDate:isDay(j.depDate)?j.depDate:'',inv:typeof j.inv==='string'?j.inv.slice(0,30):'',invDate:isDay(j.invDate)?j.invDate:'',
     terms:num(j.terms)&&j.terms>=0&&j.terms<=365?Math.round(j.terms):14,paidDate:isDay(j.paidDate)?j.paidDate:''};}
+/* the largest panel side, in inches (83 ft): beyond this nothing is a window panel, and the geometry would take minutes */
+const MAXP=1000;
 function normalize(d){
   d=d&&typeof d==='object'?d:{};const num=v=>typeof v==='number'&&isFinite(v),pt=p=>Array.isArray(p)&&p.length===2&&num(p[0])&&num(p[1]);
-  const o={name:typeof d.name==='string'?d.name.slice(0,80):'Untitled panel',units:d.units==='cm'?'cm':'in',panel:{w:num(d.panel?.w)&&d.panel.w>0?d.panel.w:12,h:num(d.panel?.h)&&d.panel.h>0?d.panel.h:16,shape:SHAPES[d.panel?.shape]?d.panel.shape:'rect'},strokes:[],fills:[],glass:[],settings:{...SET0}};
-  (Array.isArray(d.strokes)?d.strokes:[]).forEach(s=>{if(!s||!Array.isArray(s.pts)||!s.pts.every(pt)||s.pts.length<2)return;const pts=s.pts.map(p=>[p[0],p[1]]);const ns={pts,c:pts.slice(1).map((_,i)=>Array.isArray(s.c)&&pt(s.c[i])?[s.c[i][0],s.c[i][1]]:null)};if(s.imp===1)ns.imp=1;o.strokes.push(ns);});
+  const o={name:typeof d.name==='string'?d.name.slice(0,80):'Untitled panel',units:d.units==='cm'?'cm':'in',panel:{w:num(d.panel?.w)&&d.panel.w>0&&d.panel.w<MAXP?d.panel.w:12,h:num(d.panel?.h)&&d.panel.h>0&&d.panel.h<MAXP?d.panel.h:16,shape:SHAPES[d.panel?.shape]?d.panel.shape:'rect'},strokes:[],fills:[],glass:[],settings:{...SET0}};
+  const far=Math.max(o.panel.w,o.panel.h)*2,nearP=p=>p[0]>-far&&p[0]<far&&p[1]>-far&&p[1]<far;
+  (Array.isArray(d.strokes)?d.strokes:[]).forEach(s=>{if(!s||!Array.isArray(s.pts)||!s.pts.every(pt)||s.pts.length<2||!s.pts.every(nearP))return;const pts=s.pts.map(p=>[p[0],p[1]]);const ns={pts,c:pts.slice(1).map((_,i)=>Array.isArray(s.c)&&pt(s.c[i])?[s.c[i][0],s.c[i][1]]:null)};if(s.imp===1)ns.imp=1;o.strokes.push(ns);});
   const uids=new Set();
   (Array.isArray(d.glass)?d.glass:GLASS0).forEach(g=>{if(!g||typeof g.id!=='string')return;const dim=v=>num(v)&&v>=1&&v<=240,sh=SHEETS[g.sheet]?g.sheet:g.sheet==='custom'&&dim(g.sw)&&dim(g.sh)?'custom':'';
     const go={id:g.id.slice(0,40),name:String(g.name??'Glass').slice(0,40),color:/^#[0-9a-f]{6}$/i.test(g.color)?g.color.toLowerCase():'#999999',price:num(g.price)&&g.price>=0?g.price:10,tex:TEX[g.tex]?g.tex:'cathedral',sheet:sh,sku:typeof g.sku==='string'?g.sku.trim().slice(0,60):'',sup:typeof g.sup==='string'?g.sup.trim().slice(0,60):''};if(sh==='custom'){go.sw=g.sw;go.sh=g.sh;}
@@ -844,6 +874,12 @@ function pieceChk(p){const st=D.settings,P=p.P,m=P.length,di=gapW()/2,db=edgeIn(
   if(chkMemo.size>3000)chkMemo=new Map();chkMemo.set(key,r);return r;}
 /* a measurement under a limit, written so it can't read as equal to it once rounded to the nearest 1/16 in */
 const fmtU=(v,lim)=>fmt(v)===fmt(lim)?'just under '+fmt(lim):fmt(v);
+/* Whether a piece (its glass outline Q) can be cut from one sheet of its glass: the same test the nesting makes, without nesting.
+   Glass with a grain keeps the grain along the sheet; other glass may lie square, turned a quarter, or on a slant. */
+function pieceFits(p,Q,SW,SH,dir){const mg=D.settings.sheetMg,A=SW-2*mg+1e-6,B=SH-2*mg+1e-6,ext=a=>{const t=a*Math.PI/180,co=Math.cos(t),si=Math.sin(t);let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;
+    for(const q of Q){const u=q[0]*co-q[1]*si,v=q[0]*si+q[1]*co;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v;}return [u1-u0,v1-v0];};
+  if(dir){const [w,h]=ext(-(p.ga||0));return w<=A&&h<=B;}
+  for(let a=0;a<180;a+=5){const [w,h]=ext(a);if(w<=A&&h<=B)return true;}return false;}
 function runChecks(){
   const I=[],st=D.settings,allow=st.method==='foil'?'foil gap':'came heart';
   G.tips.forEach(v=>I.push({t:'err',at:G.V[v],fix:'end',msg:'A line stops without meeting another line. Glass can’t break along a dead end: connect it or erase it.'}));
@@ -852,6 +888,9 @@ function runChecks(){
     const {worst,Q,qa,wide,nk,sh,pk,ti}=pieceChk(p);
     if(worst)I.push({t:'warn',p,at:worst.at,fix:'corner',cn:worst,msg:`${tag} has a sharp inside corner (${Math.round(worst.ia)}°). It will likely crack there: run a line out from the corner.`});
     if(!Q){I.push({t:'err',p,at:p.lab,fix:'merge',msg:`${tag} disappears once the ${allow} is taken off: it is thinner than the lead between pieces. Erase a line to merge it with a neighbour.`});return;}
+    if(p.g&&gmap.get(p.g)){const g=gmap.get(p.g),[SW,SH]=sheetOf(g);
+      if(!pieceFits(p,Q,SW,SH,DIRTEX.has(g.tex))){const bw=p.bb[2]-p.bb[0],bh=p.bb[3]-p.bb[1];
+        I.push({t:'err',p,at:p.lab,msg:`${tag} (${fmtN(Math.max(bw,bh))} × ${fmt(Math.min(bw,bh))}) is too big for one ${dimsLabel([SW,SH])} sheet of ${g.name}${DIRTEX.has(g.tex)?' with the grain running along the sheet':''}, so it can’t be cut as drawn. Split it with a line, or choose larger sheets for this glass.`});}}
     if(qa<st.minA)I.push({t:'warn',p,at:p.lab,fix:'merge',msg:`${tag} is only ${areaSmall(qa)} once cut, under the ${areaSmall(st.minA)} limit: too small to hold while grinding. Merge it with a neighbour.`});
     else if(wide<st.minW)I.push({t:'warn',p,at:p.lab,fix:'merge',msg:`${tag} is a sliver: only ${fmtU(wide,st.minW)} across at its widest once cut. Strips narrower than ${fmt(st.minW)} snap easily.`});
     else if(nk)I.push({t:'warn',p,at:nk.at,fix:'neck',nk,msg:`${tag} narrows to ${fmtU(nk.w,st.minW)} once cut, under the ${fmt(st.minW)} limit. It will likely snap there: widen it or put a line across the narrow part.`});
@@ -873,12 +912,20 @@ function insetPath(p){const Q=insetOf(p);if(!Q)return null;if(!p._ip){const pa=n
 function designBounds(){let x0=0,y0=0,x1=D.panel.w,y1=D.panel.h;for(const v of G.V){if(v[0]<x0)x0=v[0];if(v[0]>x1)x1=v[0];if(v[1]<y0)y0=v[1];if(v[1]>y1)y1=v[1];}return [x0-.1,y0-.1,x1+.1,y1+.1];}
 
 /* ---------- undo, storage ---------- */
-function pushUndo(){hist.push(snapDoc());if(hist.length>150)hist.shift();fut.length=0;updUndo();}
-function undo(){if(!hist.length)return;fut.push(snapDoc());load(JSON.parse(hist.pop()),true);}
-function redo(){if(!fut.length)return;hist.push(snapDoc());load(JSON.parse(fut.pop()),true);}
+/* The list of fixes (each fix with whether it was in effect) and what Fix all has tried go on the undo history with the drawing, so
+   undo and redo bring back the list that belongs with each step, also across New or Open. Each step is the drawing's JSON as a String
+   object carrying them, so every other use of the history still reads it as plain JSON. A fix made after the step undone to stays on
+   the same project's list, marked (undone); redo brings it back into effect. */
+function snapU(){return Object.assign(new String(snapDoc()),{fx:{log:fixLog.map(e=>[e,!!e.undone]),no:fixNo,pj:fixPj}});}
+function fxBack(h){const x=h&&h.fx;if(!x)return;const was=new Map(x.log);
+  fixLog=[...new Set(x.log.map(a=>a[0]).concat(x.pj===fixPj?fixLog:[]))].sort((a,b)=>a.id-b.id);
+  for(const e of fixLog){e.undone=was.has(e)?was.get(e):true;e.why='';}fixNo=x.no;fixPj=x.pj;renderFixLog();}
+function pushUndo(){hist.push(snapU());if(hist.length>150)hist.shift();fut.length=0;updUndo();}
+function undo(){if(!hist.length)return;fut.push(snapU());const h=hist.pop();load(JSON.parse(h),true);fxBack(h);}
+function redo(){if(!fut.length)return;hist.push(snapU());const h=fut.pop();load(JSON.parse(h),true);fxBack(h);}
 function updUndo(){$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;}
 let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,snapDoc());}catch(e){}},400);}
-function load(d,keepView){D=normalize(d);seenInv(D.job.inv);if(!keepView&&typeof fixLog!=='undefined'){fixNo=new Map();if(fixLog.length){fixLog=[];renderFixLog();}}adoptNames(D.glass);if(!D.glass.some(g=>g.id===ui.glass))ui.glass=D.glass[0]?.id??null;ui.draw=null;ui.selPt=null;ui.selSeg=null;ui.hoverSeg=null;ui.hoverNode=null;ui.hoverPiece=-1;G=null;
+function load(d,keepView){D=normalize(d);seenInv(D.job.inv);if(!keepView&&typeof fixLog!=='undefined'){fixNo=new Map();fixPj++;if(fixLog.length){fixLog=[];renderFixLog();}}adoptNames(D.glass);if(!D.glass.some(g=>g.id===ui.glass))ui.glass=D.glass[0]?.id??null;ui.draw=null;ui.selPt=null;ui.selSeg=null;ui.hoverSeg=null;ui.hoverNode=null;ui.hoverPiece=-1;G=null;
   syncInputs();renderGlass();rebuild(false);hint();if(!keepView)fit();}
 
 /* ---------- editing ---------- */
@@ -908,9 +955,17 @@ function snapAt(x,y,o={}){
   if(ui.draw)ui.draw.pts.forEach(p=>{const d=dist(p,w);if(d<bd){bd=d;best={p:p.slice(),kind:'own'};}});
   if(!o.exclude)G.V.forEach((v,k)=>{if(G.deg0[k]===2)return;const d=dist(v,w);if(d<bd){bd=d;best={p:v.slice(),kind:'vertex'};}});
   if(best)return best;
-  bd=r;G.flat.forEach((fs,s)=>fs.forEach((f,i)=>{if(exSeg.has(s+':'+i))return;for(let k=0;k<f.length-1;k++){const h=segDist(w,f[k],f[k+1]);if(h.d<bd){bd=h.d;best={p:h.q,kind:'seg',ref:{s,i,t:(k+h.t)/(f.length-1)}};}}}));
+  /* A line is hit anywhere across its drawn width, not only within a fixed few pixels of its centre: on a small panel at high zoom the
+     visible edge of a lead (or of the border) is further from the line than the pixel radius. */
+  const ring=panelPath().ring,drawn=Math.max(leadW(),D.settings.method==='foil'?0.11:D.settings.came*.8)/2,hwRim=Math.max(rimW(),drawn)+4/view.s,hwLead=drawn+4/view.s,wide=Math.max(r,hwRim,hwLead),
+    onRing=(u,v)=>{const m=lerp(u,v,.5);return ring.some((q,e)=>segD(m,q,ring[(e+1)%ring.length])<1e-6);};
+  bd=Infinity;G.flat.forEach((fs,s)=>fs.forEach((f,i)=>{if(exSeg.has(s+':'+i))return;for(let k=0;k<f.length-1;k++){const h=segDist(w,f[k],f[k+1]);if(h.d>=bd||h.d>=wide)continue;
+    if(h.d<r||h.d<(onRing(f[k],f[k+1])?hwRim:hwLead)){bd=h.d;best={p:h.q,kind:'seg',ref:{s,i,t:(k+h.t)/(f.length-1)}};}}}));
   if(best)return best;
-  if(D.settings.grid){const g=gridStep();return {p:[Math.round(w[0]/g)*g,Math.round(w[1]/g)*g],kind:'grid'};}
+  if(D.settings.grid){const g=gridStep(),gp=[Math.round(w[0]/g)*g,Math.round(w[1]/g)*g];
+    /* a grid point that falls on a line is a point on that line, so it finishes a drawing like any other click on a line */
+    bd=1e-3;G.flat.forEach((fs,s)=>fs.forEach((f,i)=>{if(exSeg.has(s+':'+i))return;for(let k=0;k<f.length-1;k++){const h=segDist(gp,f[k],f[k+1]);if(h.d<bd){bd=h.d;best={p:h.q,kind:'seg',ref:{s,i,t:(k+h.t)/(f.length-1)}};}}}));
+    return best||{p:gp,kind:'grid'};}
   return {p:w,kind:'free'};}
 const lastDrawPt=()=>ui.draw?ui.draw.pts[ui.draw.pts.length-1]:null;
 let lastClick={t:0,x:0,y:0};
@@ -1264,7 +1319,7 @@ function cutList(){const st=D.settings,N=nest(),how=st.glassBy,wf=1+st.waste/100
   /* charged glass: whole sheets, the bounding rectangle the nested pieces take (a part sheet counts its used corner), or the cut
      pieces' area plus the waste %. The sheet count and rectangle are always kept for ordering. waste: share of the charged glass not
      in a cut piece; wasteAct: the same for the nested layout, whatever is charged. */
-  rows.forEach(r=>{const n=N.get(r.g.id),pp=glassPrice(r.g);r.n2=n;r.dims=sheetOf(r.g);r.sheets=n?n.sheets.length:0;r.big=n?.big;r.need=n?n.need:0;r.cut=n?n.cut:r.a;r.full=n?n.sheets.reduce((s,sh)=>s+sh.w*sh.h,0):0;
+  rows.forEach(r=>{const n=N.get(r.g.id),pp=glassPrice(r.g);r.n2=n;r.dims=sheetOf(r.g);r.sheets=n?n.sheets.filter(s=>!s.big).length:0;r.big=n?.big;r.need=n?n.sheets.reduce((s,sh)=>sh.big?s:s+sh.cw*sh.ch,0):0;r.cut=n?n.cut:r.a;r.full=n?n.sheets.reduce((s,sh)=>sh.big?s:s+sh.w*sh.h,0):0;
     r.buy=!n?r.a*wf:how==='sheets'?r.full:how==='layout'?r.need:r.cut*wf;r.waste=r.buy>0?clamp(1-r.cut/r.buy,0,1):0;r.wasteAct=n?n.waste:0;r.pp=pp.per;r.it=pp.it;r.bad=pp.bad;r.cost=r.buy/144*pp.per;glass+=r.cost;});
   const mats=[],ft=v=>v/12,n=G.pieces.length,seam=ft(G.inner+G.border),mm=metric();
   /* the assumed rate behind each line, marked when it differs from the default, for checking against real jobs */
@@ -1284,11 +1339,11 @@ function cutList(){const st=D.settings,N=nest(),how=st.glassBy,wf=1+st.waste/100
   return {rows:rows.filter(r=>r.n),un,area:areaT,glass,mats,total,auto,hrs,labour,mk,sell,sub,tax,price};}
 function renderSide(){const cl=cutList(),u=metric(),st=D.settings;
   $('#fSize').textContent=`${fmtN(D.panel.w)} × ${fmtN(D.panel.h)}`;$('#fSizeU').textContent=u?'centimetres':'inches';
-  $('#fPieces').textContent=G.pieces.length;$('#fArea').textContent=areaN(cl.area);$('#fAreaU').textContent=(u?'m²':'sq ft')+' of glass';$('#fCost').textContent='$'+Math.round(cl.total);
+  $('#fPieces').textContent=G.pieces.length;$('#fPieces').nextElementSibling.textContent=G.pieces.length===1?'piece':'pieces';$('#fArea').textContent=areaN(cl.area);$('#fAreaU').textContent=(u?'m²':'sq ft')+' of glass';$('#fCost').textContent='$'+Math.round(cl.total);
   const fp=finalPrice(cl);$('#fQuote').textContent=money(fp.total);$('#fQuoteU').textContent=(fp.over?'price set by hand':'quote total')+(st.tax>0?` + ${st.tax}% tax`:'');
   const bad=t=>t?` · <span class=bad>${esc(t)}</span>`:'',src=it=>it?` · ${esc(it.s?it.s+' ':'')}${esc(it.sku)}`:'';
   let h=`<thead><tr><th>Glass</th><th class=n>Pcs</th><th class=n>Sheets</th><th class=n>${u?'m²':'Sq ft'}</th><th class=n title="${OFFT}">Offcuts</th><th class=n>Cost</th></tr></thead><tbody>`;
-  cl.rows.forEach(r=>h+=`<tr><td><span class=sw style="background:${r.g.color}"></span>${esc(r.g.name)}<small>${dimsLabel(r.dims)} sheets${r.n2?' · order '+esc(needText(r.n2)):''}${st.glassBy==='area'?` · <span title="${ALLT}">${allowTxt(st.waste)}</span>`:''}${src(r.it)}${bad(r.bad)}</small></td><td class=n>${r.n}</td><td class=n${r.big?' style="color:var(--err)" title="A piece is bigger than the sheet"':''}>${r.sheets}${r.big?'!':''}</td><td class=n>${areaN(r.buy)}</td><td class=n title="${offTxt(r.waste)}. ${OFFT}">${Math.round(r.waste*100)}%</td><td class=n>${money(r.cost)}</td></tr>`);
+  cl.rows.forEach(r=>h+=`<tr><td><span class=sw style="background:${r.g.color}"></span>${esc(r.g.name)}<small>${dimsLabel(r.dims)} sheets${r.n2?(r.big?' · <span style="color:var(--err)">'+esc(bigText(r.n2))+'</span>':' · order '+esc(needText(r.n2))):''}${st.glassBy==='area'?` · <span title="${ALLT}">${allowTxt(st.waste)}</span>`:''}${src(r.it)}${bad(r.bad)}</small></td><td class=n>${r.n}</td><td class=n${r.big?' style="color:var(--err)" title="A piece is bigger than the sheet"':''}>${r.sheets}${r.big?'!':''}</td><td class=n>${areaN(r.buy)}</td><td class=n title="${offTxt(r.waste)}. ${OFFT}">${Math.round(r.waste*100)}%</td><td class=n>${money(r.cost)}</td></tr>`);
   if(cl.un.n)h+=`<tr class=un><td><span class="sw hz"></span>No glass yet</td><td class=n>${cl.un.n}</td><td class=n colspan=4>–</td></tr>`;
   h+='<tr class=hd><td colspan=6>Materials</td></tr>';
   cl.mats.forEach(m=>h+=`<tr><td colspan=3>${esc(m.name)}<small>${esc(m.sub)}${src(m.it)}${bad(m.bad)}</small></td><td class=n colspan=2>${m.txt}</td><td class=n>${money(m.cost)}</td></tr>`);
@@ -1299,7 +1354,7 @@ function renderSide(){const cl=cutList(),u=metric(),st=D.settings;
   $('#pprice').placeholder='Suggested '+usd(cl.sub);
   const I=G.issues,box=$('#issues'),probs=I.filter(i=>i.t!=='info').length,errs=I.filter(i=>i.t==='err').length,nfix=autoLeft();const bd=$('#chkcount');bd.textContent=probs||'';bd.className='badge'+(errs?'':' w');
   if(!G.pieces.length&&!G.tips.length)box.innerHTML='<p class=muted>No closed pieces yet. Draw lines that start and end on other lines.</p>';
-  else box.innerHTML=(probs?'':`<p class=okline>${G.pieces.length===1?'The piece':`All ${G.pieces.length} pieces`} can be cut.</p>`)+(nfix>1?`<button type=button class=fixb data-f=all style="justify-self:start">Fix all ${nfix} automatically</button>`:'')+I.map((it,k)=>`<div class=it><button type=button class=go data-k=${k}><i style="background:var(--${it.t==='err'?'err':it.t==='warn'?'warn':'mute'})"></i><span>${esc(it.msg)}</span></button>${it.fix?`<button type=button class=fixb data-f=${k} title="${FIXT[it.fix]||'Add a lead line here'}">Fix</button>`:''}</div>${sugHTML(it)}`).join('')+(G.unassigned?`<p class=muted>${G.unassigned} ${G.unassigned>1?'pieces still need':'piece still needs'} glass.</p>`:'');
+  else box.innerHTML=(probs?'':`<p class=okline>${G.pieces.length===1?'The piece':`All ${G.pieces.length} pieces`} can be cut.</p>`)+(nfix>1?`<button type=button class=fixb data-f=all style="justify-self:start">${fixAllBtn(nfix)}</button>`:'')+I.map((it,k)=>`<div class=it><button type=button class=go data-k=${k}><i style="background:var(--${it.t==='err'?'err':it.t==='warn'?'warn':'mute'})"></i><span>${esc(it.msg)}</span></button>${it.fix?`<button type=button class=fixb data-f=${k} title="${FIXT[it.fix]||'Add a lead line here'}">Fix</button>`:''}</div>${sugHTML(it)}`).join('')+(G.unassigned?`<p class=muted>${G.unassigned} ${G.unassigned>1?'pieces still need':'piece still needs'} glass.</p>`:'');
   renderSel();tileNote();renderJob();}
 /* the suggested line, while the lines are as they were when it was worked out */
 const sugLive=()=>ui.sug&&ui.sug.sig===JSON.stringify(D.strokes)?ui.sug:null;
@@ -1459,6 +1514,9 @@ function nest(){if(nestC)return nestC;const gp=D.settings.nestGap,mg=D.settings.
     out.set(gid,{sheets:R.sheets.map(s=>({...s,items:s.items.map(it=>({...it,p:list[it.i].p}))})),dims:[SW,SH],used,cut,need:R.need,pct:R.need?Math.min(1,used/R.need):0,waste:R.need?clamp(1-cut/R.need,0,1):0,big:R.big});}
   return nestC=out;}
 const needDims=s=>`${fmtN(s.ch)} × ${fmt(s.cw)}`;
+function bigText(n){const k=n.sheets.filter(s=>s.big).length,ok=n.sheets.length-k,bg=k===1?(n.sheets.find(s=>s.big).items[0].p.num?'piece '+n.sheets.find(s=>s.big).items[0].p.num+' is':'1 piece is'):k+' pieces are';
+  return `${bg} larger than a ${dimsLabel(n.dims)} sheet${ok?'; order '+needTextOk(n)+' for the rest':''}`;}
+const needTextOk=n=>needText({...n,sheets:n.sheets.filter(s=>!s.big)});
 function needText(n){const part=n.sheets.filter(s=>!s.big&&s.cw*s.ch<s.w*s.h*.9),full=n.sheets.length-part.length;
   return [full?`${full} sheet${full>1?'s':''}`:'',...part.map(needDims)].filter(Boolean).join(' + ');}
 /* Cutting order for one sheet. Glass breaks cleanly only along a score that runs edge to edge, so the sheet is first broken into
@@ -1536,7 +1594,8 @@ const pesc=s=>asc(s).replace(/[\\()]/g,m=>'\\'+m);
 function tw(s,size){let w=0;for(const ch of asc(s))w+=/[0-9]/.test(ch)?.556:ch===' '?.278:/[A-Z]/.test(ch)?.68:/[ilj.,:;'|!]/.test(ch)?.26:/[mwMW]/.test(ch)?.85:.53;return w*size;}
 /* break s into lines no wider than maxW inches (words kept whole where they fit, long words split) */
 function layWrap(s,size,maxW){const out=[],lim=maxW*72;let line='';const w=x=>tw(x,size)*1.06;
-  for(let wd of String(s).split(/\s+/).filter(Boolean)){const t=line?line+' '+wd:wd;if(w(t)<=lim){line=t;continue;}if(line){out.push(line);line='';}
+  const words=[];for(const x of String(s).split(/\s+/).filter(Boolean)){if(words.length&&/^(in|cm|mm)\b/.test(x))words[words.length-1]+=' '+x;else words.push(x);}
+  for(let wd of words){const t=line?line+' '+wd:wd;if(w(t)<=lim){line=t;continue;}if(line){out.push(line);line='';}
     while(w(wd)>lim&&wd.length>1){let n=wd.length-1;while(n>1&&w(wd.slice(0,n))>lim)n--;out.push(wd.slice(0,n));wd=wd.slice(n);}line=wd;}
   if(line)out.push(line);return out;}
 function buildPDF(dry){
@@ -1981,7 +2040,7 @@ function buildInvoicePDF(){const J=D.job,M=jobMoney(),P=D.panel,name=D.name.trim
   if(M.dep>0)row(`Deposit received${J.depDate?' '+pdfDay(dayOf(J.depDate)):''}`,'–'+cents(M.dep));
   if(J.stage==='paid'&&M.total>M.dep)row(`Paid${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}`,'–'+cents(r2(M.total-M.dep)));
   d.need(.5);d.box(m+cw*.45,d.y-.25,cw*.55,.42,'0.953 0.957 0.973');T(m+cw*.45+.15,d.y,M.credit?'Credit due to you':J.stage==='paid'?'Paid in full':'Balance due',12,true);T(rx-.15,d.y,cents(M.credit||M.bal),14,true,'r');d.y+=.6;
-  d.need(.3);T(m,d.y,J.stage==='paid'?'Thank you.':'Thank you. Please quote the invoice number with your payment.',9.5);d.y+=.3;
+  d.need(.3);T(m,d.y,M.credit?'Thank you. The credit above is owed to you; please quote the invoice number if you contact us about it.':J.stage==='paid'?'Thank you.':'Thank you. Please quote the invoice number with your payment.',9.5);d.y+=.3;
   if(studio.mark)d.footer='Designed with Leadline';
   if(STAGEK.indexOf(J.stage)<4)setStage('invoiced',J.invDate);
   return d.file();}
@@ -2568,13 +2627,13 @@ function trimTo(r,J){const st=D.strokes[r.s],n=st.pts.length,order=[...Array(n-1
       if(r.end){st.pts.length=cut+1;st.c.length=cut;}else{st.pts.splice(0,cut);st.c.splice(0,cut);}return true;}}
   return false;}
 /* A loose end: joined to a loose end nearby, run on to the next line, or (where neither can be done) cut back to where it last met a
-   line, or taken out. Auto-fix (auto) only cuts back or takes out a line traced from a photo, never one the user drew. */
-function fixEnd(v,auto){const r=strokeEndAt(v);if(!r)return false;const st=D.strokes[r.s],n=st.pts.length,i=r.end?n-2:0,f=segPts(st,i),a=r.end?f[f.length-2]:f[1],b=r.end?f[f.length-1]:f[0],d=sub(b,a),L=len(d);
+   line, or taken out. Auto-fix (auto) only touches a line traced from a photo: a line the user drew is never run on, joined, cut back
+   or taken out by Fix all (its loose end may be work in progress, or a mirrored copy); Fix on the problem still does all of these. */
+function fixEnd(v,auto){const r=strokeEndAt(v);if(!r)return false;const st=D.strokes[r.s],n=st.pts.length;if(auto&&!st.imp)return false;const i=r.end?n-2:0,f=segPts(st,i),a=r.end?f[f.length-2]:f[1],b=r.end?f[f.length-1]:f[0],d=sub(b,a),L=len(d);
   const vi=G.V.findIndex(q=>dist(q,v)<1e-9),ch=vi>=0?deadChain(vi):{J:null,len:0},hit=L>1e-9?rayHit(b,[d[0]/L,d[1]/L],TOL*1.5):null;
   let mate=null;for(const w of G.tips){const q=G.V[w];if(w===vi||dist(q,v)<1e-6)continue;const dd=dist(q,v);if(dd<1.5&&(!mate||dd<mate.d))mate={d:dd,q};}
   if(mate&&(!hit||mate.d<hit.t)&&(!ch.J||mate.d<ch.len)){if(!D.strokes.some(st=>st.pts.length===2&&((dist(st.pts[0],v)<1e-6&&dist(st.pts[1],mate.q)<1e-6)||(dist(st.pts[1],v)<1e-6&&dist(st.pts[0],mate.q)<1e-6))))D.strokes.push(lineS(v,mate.q));return true;}
   if(hit&&(hit.t<=ch.len||!ch.J)&&hit.t<Math.max(4,Math.max(D.panel.w,D.panel.h)*.3)){if(r.end){st.pts.push(hit.p);st.c.push(null);}else{st.pts.unshift(hit.p);st.c.unshift(null);}return true;}
-  if(auto&&!st.imp)return false;
   if(ch.J&&trimTo(r,ch.J)){if(D.strokes[r.s].pts.length<2)D.strokes.splice(r.s,1);return true;}
   deleteSeg({s:r.s,i});return true;}
 function fixBridge(p){let best=null;for(const h of p.holes)for(const a of h)for(let k=0;k<p.P.length;k++){const s=segDist(a,p.P[k],p.P[(k+1)%p.P.length]);if(!best||s.d<best.d)best={d:s.d,a,b:s.q};}
@@ -2697,7 +2756,7 @@ const FIXORD=['end','bridge','merge','pocket','neck','corner','point'];
 const fixText=it=>{const n=it.p?'piece '+it.p.num:'';return {end:'Closed a loose line end',bridge:`Joined the island inside ${n} to its edge`,pocket:`Split the deep inside curve of ${n} with a line`,corner:`Ran a line out from the sharp inside corner of ${n}`,neck:`Put a line across the narrow part of ${n}`}[it.fix]||'Fixed a cutting problem';};
 /* Every fix is logged with the lines it added and took out, so each can be undone on its own later (as long as nothing since has
    changed those same lines); each also goes on the undo history, so Ctrl+Z takes them back newest first. */
-let fixLog=[];
+let fixLog=[],fixId=0,fixPj=0;  /* each fix's number, and which project (one per New, Open or import) the list belongs to */
 const bagDiff=(a,b)=>{const m=new Map();for(const x of b)m.set(x,(m.get(x)||0)+1);const out=[];for(const x of a){const c=m.get(x);if(c)m.set(x,c-1);else out.push(x);}return out;};
 /* A trial put back as it was: the lines, the glass, and the pieces worked out from them. Putting back the pieces worked out before
    gives the same as working them out again from the same lines, without the wait. */
@@ -2711,7 +2770,7 @@ function runFix(it){const K=keepState(),s0=K.s,f0=K.f,e0=errAt(),msg=fixText(it)
   if(r){if(fixFresh===G){if(!quiet)post();}else rebuild(true);if((it.fix==='corner'||it.fix==='pocket'||it.fix==='neck'||it.fix==='bridge')&&small()>m0)r=false;}
   fixFresh=null;
   if(!r){K.back();hist.pop();updUndo();if(!quiet)post();return null;}const s1=D.strokes.map(x=>JSON.stringify(x)),f1=D.fills.map(x=>JSON.stringify(x));
-  const e={msg:typeof r==='string'?r:msg,add:bagDiff(s1,s0),del:bagDiff(s0,s1),fadd:bagDiff(f1,f0),fdel:bagDiff(f0,f1),err0:e0};fixLog.push(e);renderFixLog();return e;}
+  const e={id:++fixId,msg:typeof r==='string'?r:msg,add:bagDiff(s1,s0),del:bagDiff(s0,s1),fadd:bagDiff(f1,f0),fdel:bagDiff(f0,f1),err0:e0};fixLog.push(e);renderFixLog();return e;}
 const fixKey=i=>i.fix+':'+i.at.map(v=>v.toFixed(2)).join(',');
 /* Auto-fix remembers each problem it tried and couldn't fix, with everything the try depended on: the lines, glass and settings
    around the piece and the pieces beside it (a fix there only ever changes those), or, for a loose end or an island, the whole
@@ -2763,7 +2822,12 @@ function renderFixLog(){const el=$('#fixlog');if(!fixLog.length){el.hidden=true;
   el.innerHTML=`<div class=selh><b>Fixes made (${fixLog.filter(e=>!e.undone).length})</b><button type=button class=lnk data-u=clear>Clear list</button></div>`+fixLog.map((e,k)=>`<div class=it><span${e.undone?' class=muted':''}>${esc(e.msg)}${e.undone?' (undone)':''}${e.why&&!e.undone?`<small class=bad style="display:block">${esc(e.why)}</small>`:''}</span>${e.undone?'<span></span>':`<button type=button class=fixb data-u=${k} title="Take back just this fix">Undo</button>`}</div>`).join('');}
 function fixOne(it){const msg=it.msg,e=runFix(it);if(e){toast(e.msg+'. It is listed under Cutting checks with its own Undo.');return;}
   const again=G.issues.find(i=>i.msg===msg),g=again&&showSug(again);toast(g?(g.a?'Leadline won’t add this line by itself: see the suggestion under the problem.':'Leadline won’t take out a line you drew by itself: see the choices under the problem.'):'That one needs a hand fix: see the note in the list.');}
-function fixAll(silent,only){const n=autoFix(only);if(!silent)toast(n?`Made ${n} fix${n>1?'es':''}, each listed under Cutting checks with its own Undo.`:'Nothing could be fixed automatically. What is left needs a hand fix: use Fix on a problem to see the choices.');return n;}
+/* Fix all counts the problems it will try, not the fixes it will make: many need a choice only the user can make */
+const fixAllBtn=N=>`Try to fix ${N} problem${N>1?'s':''} automatically`;
+function fixAllMsg(n,N,left){const hand=': use Fix on a problem to see the choices.';if(!n)return 'Nothing could be fixed automatically. What is left needs a hand fix'+hand;
+  const who=left===N-n?(left>1?`The other ${left}`:'The other one'):`${left} still`;
+  return (n<=N?`Fixed ${n} of ${N}.`:`Made ${n} fixes.`)+(left?` ${who} need${left>1?'':'s'} a hand fix${hand}`:' Each is listed under Cutting checks with its own Undo.');}
+function fixAll(silent,only){const N=autoLeft(),n=autoFix(only);if(!silent)toast(fixAllMsg(n,N,G.issues.filter(i=>i.fix).length));return n;}
 
 /* ---------- controls ---------- */
 $$('.tool[data-t]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
@@ -2779,9 +2843,12 @@ $('#undo').addEventListener('click',undo);$('#redo').addEventListener('click',re
 $('#name').addEventListener('focus',()=>{pendingUndo=snapDoc();});
 $('#name').addEventListener('input',e=>{D.name=e.target.value;saveSoon();});
 $('#name').addEventListener('change',()=>{if(pendingUndo){hist.push(pendingUndo);fut.length=0;pendingUndo=null;updUndo();}});
+/* One undo step brings the glass back: any snapshot taken when a glass field gained focus is dropped, or the next change event would push a second one. */
+function removeGlass(id){pushUndo();pendingUndo=null;const gone=D.glass.find(g=>g.id===id),used=G.pieces.filter(p=>p.g===id).length;D.glass=D.glass.filter(g=>g.id!==id);if(ui.glass===id)ui.glass=D.glass[0]?.id??null;renderGlass();post();hint();
+  if(gone&&used)toast(`Removed ${gone.name}: ${used} piece${used>1?'s':''} now ${used>1?'have':'has'} no glass. Ctrl+Z brings it back.`);}
 const glist=$('#glist');
 glist.addEventListener('click',e=>{const row=e.target.closest('.grow');if(!row)return;const id=row.dataset.id||null;
-  if(e.target.closest('.gx')){pushUndo();D.glass=D.glass.filter(g=>g.id!==id);if(ui.glass===id)ui.glass=D.glass[0]?.id??null;renderGlass();post();hint();return;}
+  if(e.target.closest('.gx')){removeGlass(id);return;}
   if(ui.glass!==id||ui.tool!=='fill')setGlass(id);});
 glist.addEventListener('focusin',e=>{if(e.target.matches('input,select'))pendingUndo=snapDoc();});
 glist.addEventListener('input',e=>{const row=e.target.closest('.grow'),g=D.glass.find(g=>g.id===row?.dataset.id);if(!g)return;const t=e.target;
@@ -2791,7 +2858,7 @@ glist.addEventListener('input',e=>{const row=e.target.closest('.grow'),g=D.glass
   else if(c.contains('gw')||c.contains('gh')){const v=parseFloat(t.value)/(metric()?2.54:1);if(!(isFinite(v)&&v>=1&&v<=240))return;g[c.contains('gw')?'sw':'sh']=v;nestC=null;}
   else if(c.contains('gk')||c.contains('gsup')){if(c.contains('gk'))g.sku=t.value.trim().slice(0,60);else g.sup=t.value;rememberGlass(g);const pp=glassPrice(g),pi=document.getElementById('gp-'+g.id),kv=row.querySelector('.gkv');
     if(pi){pi.value=+(pp.per*AREA_K()).toFixed(2);pi.disabled=!!pp.it;pi.title=pp.it?'From the price list: '+(pp.it.s?pp.it.s+', ':'')+'SKU '+pp.it.sku:'';}if(kv){kv.textContent=gkText(g);kv.classList.toggle('bad',!!g.sku&&!pp.it);}}
-  else if(t.type==='number'){const v=parseFloat(t.value);if(isFinite(v)&&v>=0)g.price=v/AREA_K();}else g.name=t.value.slice(0,40)||'Glass';
+  else if(t.type==='number'){const v=parseFloat(t.value);if(isFinite(v)&&v>=0)g.price=v/AREA_K();else if(isFinite(v)&&v<0){t.value=+(g.price*AREA_K()).toFixed(2);toast('A glass price can’t be below $0.');}}else g.name=t.value.slice(0,40)||'Glass';
   gmap=new Map(D.glass.map(g=>[g.id,g]));if(full){renderGlass();document.getElementById('gs-'+g.id)?.focus();if(ui.mode==='sheets')fit();}renderSide();req();hint();saveSoon();});
 glist.addEventListener('change',()=>{if(pendingUndo){hist.push(pendingUndo);fut.length=0;pendingUndo=null;updUndo();}});
 $('#addg').addEventListener('click',()=>{pushUndo();const id='g'+Date.now().toString(36);D.glass.push({id,uid:newUid(),name:'New glass',color:NEWC[D.glass.length%NEWC.length],price:10,tex:'cathedral',sheet:'',sku:'',sup:''});ui.glass=id;renderGlass();post();setGlass(id);const el=document.getElementById('gn-'+id);if(el){el.focus();el.select();}});
@@ -2863,7 +2930,7 @@ $('#cpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some c
 $('#paper').addEventListener('change',e=>{D.settings.paper=e.target.value;tileNote();saveSoon();});
 $('#sheets').addEventListener('change',e=>{D.settings.sheets=e.target.value;tileNote();saveSoon();});
 $('#cutlay').addEventListener('change',e=>{D.settings.cutLay=e.target.value;saveSoon();});
-$('#apply').addEventListener('click',()=>{const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<1000&&h<1000)){toast('Enter a width and height, like 12 or 23 1/2.');return;}
+$('#apply').addEventListener('click',()=>{const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
   pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});D.panel={w,h};syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
 const doPDF=()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-pattern.pdf',buildPDF(),'application/pdf');};
 $('#pdf').addEventListener('click',doPDF);$('#pdf2').addEventListener('click',doPDF);
@@ -2871,14 +2938,14 @@ $('#keypdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some
 $('#svg').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cut-lines.svg',buildSVG(),'image/svg+xml');});
 $('#save').addEventListener('click',saveProject);$('#save2').addEventListener('click',saveProject);
 const openF=()=>$('#file').click();$('#open2').addEventListener('click',openF);
-$('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;pushUndo();load(d,false);if(d.photo)setPhoto(d.photo);setWin(d.window||null);toast('Opened '+fl.name);}).catch(()=>toast('That file isn’t a Leadline project.'));});
+$('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;if(+d.panel?.w>=MAXP||+d.panel?.h>=MAXP){toast(`${fl.name} has a panel over 999 in a side, too large to open.`);return;}if(d.strokes.length&&!normalize(d).strokes.length)throw 0;pushUndo();load(d,false);if(d.photo)setPhoto(d.photo);setWin(d.window||null);toast('Opened '+fl.name);}).catch(()=>toast('That file isn’t a Leadline project.'));});
 $('#nshape').innerHTML=Object.entries(SHAPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#new').addEventListener('click',()=>{$('#nu').textContent=metric()?'centimetres':'inches';$('#nw').value=fmtN(D.panel.w);$('#nh').value=fmtN(D.panel.h);$('#nshape').value=D.panel.shape;$('#nmineL').hidden=!mine;$('#nphotoL').hidden=!(win||photo);$('#nphoto').checked=false;$('#modal').hidden=false;$('#nw').focus();});
 $('#ncancel').addEventListener('click',()=>$('#modal').hidden=true);
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true;}));
 $('#nlib').addEventListener('click',openLib);$('#lib').addEventListener('click',openLib);
 $('#libg').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)useLib(+b.dataset.i);});
-$('#newf').addEventListener('submit',e=>{e.preventDefault();const w=parseLen($('#nw').value),h=parseLen($('#nh').value);if(!(w>0&&h>0&&w<1000&&h<1000)){toast('Enter a width and height, like 12 or 23 1/2.');return;}
+$('#newf').addEventListener('submit',e=>{e.preventDefault();const w=parseLen($('#nw').value),h=parseLen($('#nh').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
   const shape=$('#nshape').value,bd=+$('#nborder').value;pushUndo();$('#modal').hidden=true;const my=mine&&$('#nmine').checked;load({name:'Untitled panel',units:D.units,panel:{w,h,shape},strokes:borderStrokes(shape,w,h,bd),fills:[],glass:my?mine.glass:D.glass,settings:my?{...D.settings,...mine.set}:D.settings},false);if(!$('#nphoto').checked)dropPhotos();setTool('line');});
 let imgMode='trace';
 $('#imp').addEventListener('click',()=>{$('#impm').hidden=false;$('#impm .choices button')?.focus();});
@@ -2973,7 +3040,7 @@ $('#fwin').addEventListener('change',e=>{const fl=e.target.files[0];e.target.val
 $('#winreset').addEventListener('click',()=>{if(!win)return;win.q=defQuad(win.w,win.h);saveWin();if(ui.mode!=='window')setMode('window');hint();req();});
 $('#windel').addEventListener('click',()=>{setWin(null);toast('Window photo removed.');});
 
-$('#jstat').addEventListener('change',e=>{pushUndo();setStage(e.target.value);syncInputs();saveSoon();toast(`Job: ${STAGES[D.job.stage].toLowerCase()}${D.job.amount!=null&&D.job.stage!=='quote'?`. The price is agreed at ${usd(D.job.amount)} before tax`:''}.`);});
+$('#jstat').addEventListener('change',e=>{pushUndo();setStage(e.target.value);syncInputs();saveSoon();toast(`Job: ${STAGES[D.job.stage].toLowerCase()}${D.job.amount!=null&&D.job.stage!=='quote'?`. The price is agreed at ${cents(D.job.amount)} before tax`:''}.`);});
 $('#jdue').addEventListener('change',e=>{D.job.due=isDay(e.target.value)?e.target.value:'';renderJob();saveSoon();});
 $('#jdepd').addEventListener('change',e=>{D.job.depDate=isDay(e.target.value)?e.target.value:'';renderJob();saveSoon();});
 $('#jdep').addEventListener('input',e=>{const v=parseFloat(e.target.value);D.job.dep=isFinite(v)&&v>=0&&v<=1e7?v:0;if(D.job.dep&&!D.job.depDate){D.job.depDate=today();$('#jdepd').value=D.job.depDate;}renderJob();saveSoon();});
@@ -3010,7 +3077,7 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({orderQ,cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({removeGlass,pieceFits,undo,orderQ,cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }

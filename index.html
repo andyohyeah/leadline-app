@@ -720,7 +720,7 @@ function symMaps(){const k=ui.sym,cx=D.panel.w/2,cy=D.panel.h/2,M=[];
 /* A mirrored or turned copy is kept inside the panel outline: where it leaves, it ends exactly on the outline (so it meets the border
    and closes the pieces), and whatever lies outside is dropped. Ends within CLIPE of the outline count as on it, as a line ending on a
    curved outline sits a hair off the flattened ring. */
-const CLIPE=0.001;
+const CLIPE=0.001,MEETE=1/32;
 function clipStroke(st,R){const n=R.length,ringD=p=>{let d=1e9;for(let i=0;i<n;i++)d=Math.min(d,segD(p,R[i],R[(i+1)%n]));return d;},inside=p=>inPoly(p,R)||ringD(p)<CLIPE;
   const out=[];let cur=null;const flush=()=>{if(cur&&cur.pts.length>=2&&strokeLen(cur)>=0.02)out.push(cur);cur=null;};
   for(let i=0;i<st.pts.length-1;i++){const a=st.pts[i],b=st.pts[i+1],c=st.c[i],f=segPts(st,i),k=f.length-1,at=t=>c?qpt(a,c,b,t):lerp(a,b,t),cuts=[];
@@ -738,7 +738,7 @@ function clipStroke(st,R){const n=R.length,ringD=p=>{let d=1e9;for(let i=0;i<n;i
       cur.pts.push(P1.slice());cur.c.push(C?C.slice():null);
       if(y.t<1)flush();}}
   flush();return out;}
-function symCopies(strokes){const M=symMaps();if(!M.length)return [];const out=[],seen=new Set(),r3=v=>Math.round(v*1000)||0,key=pts=>pts.map(p=>r3(p[0])+','+r3(p[1])).join(';'),R=panelPath().ring;
+function symCopies(strokes){const M=symMaps();if(!M.length)return [];const out=[],src=[],seen=new Set(),r3=v=>Math.round(v*1000)||0,key=pts=>pts.map(p=>r3(p[0])+','+r3(p[1])).join(';'),R=panelPath().ring;
   const mark=pts=>{seen.add(key(pts));seen.add(key(pts.slice().reverse()));};strokes.forEach(st=>mark(st.pts));
   /* a copy lying wholly on lines already there (the drawn one, or an earlier copy) adds nothing */
   const flats=[],addFlat=st=>{for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length-1;k++)flats.push([f[k],f[k+1]]);}},
@@ -746,7 +746,24 @@ function symCopies(strokes){const M=symMaps();if(!M.length)return [];const out=[
     covered=st=>{for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length;k++){if(!on(f[k]))return false;if(k&&!on(lerp(f[k-1],f[k],.5)))return false;}}return true;};
   strokes.forEach(addFlat);
   for(const f of M)for(const st of strokes){const n={pts:st.pts.map(f),c:st.c.map(q=>q&&f(q))};
-    for(const pc of clipStroke(n,R)){if(seen.has(key(pc.pts))||covered(pc))continue;mark(pc.pts);addFlat(pc);out.push(pc);}}
+    for(const pc of clipStroke(n,R)){if(seen.has(key(pc.pts))||covered(pc))continue;mark(pc.pts);addFlat(pc);out.push(pc);src.push([st,f]);}}
+  /* An end of the drawn line that meets a line (the outline, a line already there) meets one in every copy too. Where the panel or the
+     lines are not symmetric (the top and bottom of an arch) a copy's end can land in open glass: it is carried on the way it was heading
+     to the first line it meets, or, when a line is only a hair beside it, onto that line. So a copy leaves no dead end the drawn line did
+     not have, and an end the drawn line left open stays open in its copies. */
+  const segsOf=st=>{const o=[];for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length-1;k++)o.push([f[k],f[k+1]]);}return o;},
+    base=[...D.strokes.flatMap(segsOf),...((G&&G.divs)||[]).map(d=>[d.a,d.b]),...R.map((q,e)=>[q,R[(e+1)%R.length]])],oSegs=strokes.map(segsOf),
+    met=(p,st,L)=>dist(st.pts[0],st.pts[st.pts.length-1])<TOL||L.some(([u,v])=>segD(p,u,v)<TOL),
+    ends=strokes.map((st,j)=>{const L=[...base,...oSegs.filter((_,k)=>k!==j).flat()];return [st.pts[0],st.pts[st.pts.length-1]].map(p=>met(p,st,L));}),pS=out.map(segsOf);
+  out.forEach((pc,i)=>{const [st,f]=src[i],j=strokes.indexOf(st),im=[f(st.pts[0]),f(st.pts[st.pts.length-1])];
+    for(const e of [0,1]){const m=pc.pts.length-1,at=e?m:0,q=pc.pts[at];if(![0,1].some(k=>ends[j][k]&&dist(q,im[k])<1e-9))continue;
+      const L=[...base,...oSegs.flat(),...pS.filter((_,k)=>k!==i).flat()];if(met(q,pc,L))continue;
+      const dir=sub(q,pc.c[e?m-1:0]||pc.pts[e?m-1:1]),dl=len(dir);if(dl<1e-12)continue;dir[0]/=dl;dir[1]/=dl;
+      let tb=Infinity,hit=null,nd=MEETE,nb=null;
+      for(const [u,v] of L){const ed=sub(v,u),den=cross(dir,ed),h=segDist(q,u,v);if(h.d<nd){nd=h.d;nb=h.q;}if(Math.abs(den)<1e-12)continue;
+        const ao=sub(u,q),t=cross(ao,ed)/den,w=cross(ao,dir)/den;if(t>1e-9&&t<tb&&w>-1e-9&&w<1+1e-9){tb=t;hit=[q[0]+dir[0]*t,q[1]+dir[1]*t];}}
+      if(nb&&!(tb<=MEETE))pc.pts[at]=nb.slice();else if(!hit)continue;else if(e){pc.pts.push(hit);pc.c.push(null);}else{pc.pts.unshift(hit);pc.c.unshift(null);}
+      pS[i]=segsOf(pc);}});
   return out;}
 const view={s:40,ox:0,oy:0};let needFit=true;
 const S=p=>[p[0]*view.s+view.ox,p[1]*view.s+view.oy],W=(x,y)=>[(x-view.ox)/view.s,(y-view.oy)/view.s];
@@ -1112,7 +1129,7 @@ function setGlass(id){ui.glass=id||null;$$('.grow').forEach(r=>r.setAttribute('a
 function hint(){const t=ui.tool,d=ui.draw;let h='';
   if(ui.mode==='window')h=win&&winProblem(win.q)?winProblem(win.q):win?`Drag the four corners onto the corners of the window opening (for an arch or circle, the corners of the box around it). Drag inside the outline to move it. Lit ${LIGHTW[D.proposal.lit]}: change the light in Preview, mockup and proposal.`:'The panel lit as in the Preview view. Add a photo of the customer’s window in Preview, mockup and proposal to see it in place.';
   else if(ui.mode==='preview')h=`The panel lit ${LIGHTW[D.proposal.lit]}: each glass with its texture, grain as set, ${D.settings.method==='foil'?'foil seams':'lead came'} at the finished width (${fmt(leadW())}). Change the light in Preview, mockup and proposal. Switch to Glass or Pattern to edit.`;
-  else if(ui.mode==='sheets')h=`Pieces nested by shape on each glass’s sheets, ${fmt(D.settings.nestGap)} apart and ${D.settings.sheetMg?fmt(D.settings.sheetMg)+' from the edge':'right to the edge'}, streaky glass kept to its grain. The dashed box is the glass each colour needs. Red numbers give a cutting order: break along the red dashed lines first, then cut each piece from its strip. Switch to Glass or Pattern to edit.`;
+  else if(ui.mode==='sheets')h=(ui.nums&&G&&G.pieces.length?(lockHint()+' ').trimStart():'')+`Pieces nested by shape on each glass’s sheets, ${fmt(D.settings.nestGap)} apart and ${D.settings.sheetMg?fmt(D.settings.sheetMg)+' from the edge':'right to the edge'}, streaky glass kept to its grain. The dashed box is the glass each colour needs. Red numbers give a cutting order: break along the red dashed lines first, then cut each piece from its strip. Switch to Glass or Pattern to edit.`;
   else if(ui.phMove&&photo)h='Drag to move the photo. Use the Size slider in the Photo section to scale it.';
   else if(t==='pen')h='Drag to draw a smooth line. Start and end on other lines; short overshoots are trimmed.';
   else if(t==='select')h='Drag a point to move it. Drag a line to bend it; double-click to straighten. Click a piece for its size.'+(G&&G.divs&&G.divs.length?' Drag a heavy section line to move it.':'');
@@ -1653,15 +1670,45 @@ function needText(n){const part=n.sheets.filter(s=>!s.big&&s.cw*s.ch<s.w*s.h*.9)
    line misses a piece exactly when it misses the piece's extent on that axis, so testing the real outlines finds no more breaks than the boxes.)
    Pieces that interlock so no straight break passes between them are cut from one piece of glass, outermost first: each time, the
    piece whose outline lies nearest the edge of the glass still left (the box of the pieces not yet cut) comes off, ties going to the
-   piece overlapped by the fewest others, then top to bottom. So a piece nested in the mouth of another is cut after the one around it. */
-function cutPlan(sh){if(sh.plan)return sh.plan;const breaks=[],order=[],e=1e-6;
+   piece overlapped by the fewest others, then top to bottom. So a piece nested in the mouth of another is cut after the one around it.
+   A piece only comes off when a score can free it: it must be able to slide straight out, its own width, past the edge of the glass
+   without running into a piece not yet cut (16 ways are tried). So a piece holding others in its pockets waits for them, and a piece
+   whose only way out runs through another waits for that one. If none can come off, the pieces lock together: the usual piece is
+   taken and the sheet gets a note (relief cuts, or move them apart). */
+const CUT_U=[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8),Math.sin(k*Math.PI/8)]),CUT_TRY=[0,4,8,12,2,6,10,14,1,3,5,7,9,11,13,15];
+/* a piece's outline on the sheet, the points followed when it slides (corners, and the middles of longer edges), and its extent each way */
+const cutShape=t=>{const P=t.poly&&t.poly.length?t.poly.map(q=>[q[0]+t.x,q[1]+t.y]):[[t.x,t.y],[t.x+t.w,t.y],[t.x+t.w,t.y+t.h],[t.x,t.y+t.h]],S=[];
+  P.forEach((q,i)=>{const r=P[(i+1)%P.length];S.push(q);if(Math.hypot(r[0]-q[0],r[1]-q[1])>.05)S.push([(q[0]+r[0])/2,(q[1]+r[1])/2]);});
+  return {P,S,pr:CUT_U.map(([x,y])=>{let lo=Infinity,hi=-Infinity;for(const q of P){const v=q[0]*x+q[1]*y;if(v<lo)lo=v;if(v>hi)hi=v;}return [lo,hi];})};};
+/* Does outline a, slid as far as it likes the k-th way, run into outline b? Each point of a is followed forwards, and each of b
+   backwards, to see if it crosses the other's outline (a graze along an edge does not count). */
+function slideHit(a,b,k){const [ux,uy]=CUT_U[k],nk=(k+4)%16,[nx,ny]=CUT_U[nk],[a0,a1]=a.pr[nk],[b0,b1]=b.pr[nk];
+  if(b1<=a0+1e-9||b0>=a1-1e-9||b.pr[k][1]<=a.pr[k][0]+1e-9)return false;
+  const ray=(S,P,vx,vy,l0,l1)=>{for(const p of S){const m=p[0]*nx+p[1]*ny;if(m<l0||m>l1)continue;
+    for(let i=0,n=P.length;i<n;i++){const A=P[i],B=P[i+1<n?i+1:0],ex=B[0]-A[0],ey=B[1]-A[1],den=vx*ey-vy*ex;if(den<1e-12&&den>-1e-12)continue;
+      const wx=A[0]-p[0],wy=A[1]-p[1],t=(wx*ey-wy*ex)/den;if(t<=1e-6)continue;const u=(wx*vy-wy*vx)/den;if(u>1e-9&&u<1-1e-9)return true;}}return false;};
+  return ray(a.S,b.P,ux,uy,b0,b1)||ray(b.S,a.P,-ux,-uy,a0,a1);}
+function cutPlan(sh){if(sh.plan)return sh.plan;const breaks=[],order=[],locks=[],e=1e-6;
   const ext=t=>{let a=t.x,b=t.y,c=t.x+t.w,d=t.y+t.h;if(t.poly&&t.poly.length){a=b=Infinity;c=d=-Infinity;for(const q of t.poly){a=Math.min(a,q[0]+t.x);c=Math.max(c,q[0]+t.x);b=Math.min(b,q[1]+t.y);d=Math.max(d,q[1]+t.y);}}return [a,b,c,d];};
-  const peel=its=>{const rest=its.slice().sort((a,b)=>a.y-b.y||a.x-b.x);
-    while(rest.length){const ex=rest.map(ext),B=[Math.min(...ex.map(q=>q[0])),Math.min(...ex.map(q=>q[1])),Math.max(...ex.map(q=>q[2])),Math.max(...ex.map(q=>q[3]))];let bi=0,bd=Infinity,bn=Infinity;
-      for(let i=0;i<rest.length;i++){const q=ex[i],d=Math.min(q[0]-B[0],q[1]-B[1],B[2]-q[2],B[3]-q[3]);if(d>bd+e)continue;
+  const peel=its=>{const rest=its.slice().sort((a,b)=>a.y-b.y||a.x-b.x),gone=new Set(),shp=new Map(),blk=new Map();
+    const shape=t=>{let s=shp.get(t);if(!s)shp.set(t,s=cutShape(t));return s;};
+    /* null if the piece can slide out past pieces already cut; else the fewest pieces still in its way */
+    const way=t=>{let L=blk.get(t),best=null;if(!L)blk.set(t,L=[]);
+      for(const k of CUT_TRY){if(!L[k])L[k]=its.filter(o=>o!==t&&slideHit(shape(t),shape(o),k));
+        const left=L[k].filter(o=>!gone.has(o));if(!left.length)return null;if(!best||left.length<best.length)best=left;}
+      return best;};
+    const dist=(q,B)=>Math.min(q[0]-B[0],q[1]-B[1],B[2]-q[2],B[3]-q[3]);
+    const pick=(ex,B,ix)=>{let bi=ix[0],bd=Infinity,bn=Infinity;
+      for(const i of ix){const q=ex[i],d=dist(q,B);if(d>bd+e)continue;
         let n=0;for(let j=0;j<rest.length;j++)if(j!==i&&ex[j][0]<q[2]-e&&ex[j][2]>q[0]+e&&ex[j][1]<q[3]-e&&ex[j][3]>q[1]+e)n++;
         if(d<bd-e||n<bn){bi=i;bd=d;bn=n;}}
-      order.push(rest.splice(bi,1)[0]);}};
+      return bi;};
+    while(rest.length){const ex=rest.map(ext),B=[Math.min(...ex.map(q=>q[0])),Math.min(...ex.map(q=>q[1])),Math.max(...ex.map(q=>q[2])),Math.max(...ex.map(q=>q[3]))],all=rest.map((_,i)=>i);let bi=pick(ex,B,all);
+      /* the usual piece cannot come away yet: take the nearest-the-edge piece that can (only those as near as the first are checked) */
+      if(rest.length>1&&way(rest[bi])){const dd=ex.map(q=>dist(q,B)),ok=[];let lim=Infinity;
+        for(const i of all.filter(i=>i!==bi).sort((i,j)=>dd[i]-dd[j]||i-j)){if(dd[i]>lim+e)break;if(!way(rest[i])){ok.push(i);if(lim===Infinity)lim=dd[i];}}
+        if(ok.length)bi=pick(ex,B,ok.sort((i,j)=>i-j));else locks.push({it:rest[bi],with:way(rest[bi])});}
+      const t=rest.splice(bi,1)[0];gone.add(t);order.push(t);}};
   const split=(its,ax)=>{const k=ax==='x'?['x','w']:['y','h'],srt=[...its].sort((a,b)=>a[k[0]]-b[k[0]]),groups=[[srt[0]]],at=[];let hi=srt[0][k[0]]+srt[0][k[1]];
     for(let i=1;i<srt.length;i++){const t=srt[i];if(t[k[0]]>=hi-e){at.push((hi+t[k[0]])/2);groups.push([]);}groups[groups.length-1].push(t);hi=Math.max(hi,t[k[0]]+t[k[1]]);}return {groups,at};};
   const go=(its,box,d)=>{if(its.length<2||d>6){peel(its);return;}
@@ -1670,7 +1717,13 @@ function cutPlan(sh){if(sh.plan)return sh.plan;const breaks=[],order=[],e=1e-6;
     let lo=ax==='x'?box[0]:box[1];S.at.forEach(c=>breaks.push(ax==='x'?{x0:c,y0:box[1],x1:c,y1:box[3],d}:{x0:box[0],y0:c,x1:box[2],y1:c,d}));
     S.groups.forEach((g,i)=>{const hi=i<S.at.length?S.at[i]:(ax==='x'?box[2]:box[3]);go(g,ax==='x'?[lo,box[1],hi,box[3]]:[box[0],lo,box[2],hi],d+1);lo=hi;});};
   if(sh.items.length)go(sh.items.slice(),[0,0,sh.big?sh.w:sh.cw,sh.big?sh.h:sh.ch],0);
-  const seq=new Map(order.map((t,i)=>[t,i+1]));return sh.plan={breaks,order,seq};}
+  const seq=new Map(order.map((t,i)=>[t,i+1]));return sh.plan={breaks,order,seq,locks};}
+/* Plain notes for pieces on a sheet that lock together, and the same for the Sheets view naming the glass and sheet. */
+function lockNotes(sh,where){const and=L=>L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:String(L[0]);
+  return [...new Set(cutPlan(sh).locks.map(l=>`Pieces ${and([l.it,...l.with].map(t=>t.p.num).sort((a,b)=>a-b))} lock together on ${where||'this sheet'}: cut ${l.it.p.num} with relief cuts, or move them apart.`))];}
+function lockHint(){const N=nest(),out=[];
+  for(const g of D.glass){const n=N.get(g.id);if(n)n.sheets.forEach((s,i)=>out.push(...lockNotes(s,n.sheets.length>1?`${g.name} sheet ${i+1}`:`the ${g.name} sheet`)));}
+  return out.slice(0,2).join(' ')+(out.length>2?` And ${out.length-2} more like this.`:'');}
 /* Sheets are laid out in inches. The rows are broken wherever gives the largest fit on this stage (a phone gets its sheets side by side
    when that is bigger than one tall column). Each glass's title is 13 screen px tall, so the room above a sheet for it, and so the gap
    between rows, is worked out from the scale the layout takes when fitted: it stays put while zooming. */
@@ -1828,7 +1881,8 @@ function buildPDF(dry){
       cel.s.items.forEach(it=>{const R=it.poly.map(q=>[q[0]+it.x,q[1]+it.y]);o.push(`${tint(cel.g.color)} rg ${ring(R,X,Y)} f 0 g ${ring(R,X,Y)} S`);
         if(Math.min(it.w,it.h)*k>0.16){const fs=Math.min(9,Math.max(5,Math.min(it.w,it.h)*k*30)),cx=ox+(it.x+(it.lx??it.w/2))*k,cy=oy+0.3+(it.y+(it.ly??it.h/2))*k+0.04;text(cx,cy,String(it.p.num),fs,true,'c');
           const sq=pl.seq.get(it);if(sq&&Math.min(it.w,it.h)*k>0.3){o.push('0.75 0.1 0.12 rg');text(cx,cy+fs/72+0.03,'#'+sq,Math.max(5,fs*.8),false,'c');o.push('0 g');}}});
-      if(pl.breaks.length)o.push('0.75 0.1 0.12 RG 0.5 w [2 1.5] 0 d '+pl.breaks.map(b=>`${X(b.x0)} ${Y(b.y0)} m ${X(b.x1)} ${Y(b.y1)} l`).join(' ')+' S [] 0 d 0 G 0.4 w');});}
+      if(pl.breaks.length)o.push('0.75 0.1 0.12 RG 0.5 w [2 1.5] 0 d '+pl.breaks.map(b=>`${X(b.x0)} ${Y(b.y0)} m ${X(b.x1)} ${Y(b.y1)} l`).join(' ')+' S [] 0 d 0 G 0.4 w');
+      const ln=layWrap(lockNotes(cel.s).join(' '),7,cw-.2).slice(0,2);if(ln[0]){o.push('0.75 0.1 0.12 rg');ln.forEach((l,li)=>text(ox,oy+0.3+cel.s.h*k+0.14+li*.11,l,7));o.push('0 g');}});}
   return pdfFile(pages);}
 /* Assemble pages of PDF drawing operators (Helvetica as F1, Helvetica-Bold as F2) into a PDF file string. */
 function pdfFile(pages,imgs){const f=v=>(+v).toFixed(2),objs=['<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[],imo=[];
@@ -2815,19 +2869,23 @@ function lineOK(it,a,b){const P=it.p.P,n=P.length,st=D.settings,near=q=>{let j=-
   if((!it.cn&&sharp(a,ia))||sharp(b,ib))return false;if(ia===ib)return true;
   const ring=(i0,i1,s0,e0)=>{const r=[s0];for(let i=(i0+1)%n;;i=(i+1)%n){r.push(P[i]);if(i===i1)break;}r.push(e0);return r;},lim=Math.max(st.minA,.05);
   return Math.abs(area(ring(ia,ib,a,b)))>=lim&&Math.abs(area(ring(ib,ia,b,a)))>=lim;}
-/* Auto-fix with a line: the shortest that leaves fewer warnings than before. */
-function fixByLine(it){const c=sugCands(it).filter(([a,b])=>lineOK(it,a,b)).slice(0,it.nk?1:9);if(!c.length)return false;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills);
-  for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);if(badN()<b0){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);}
+/* Auto-fix with a line: the shortest that leaves fewer warnings than before. Across a neck it must also leave no piece too small
+   to cut and no new error, which the fix would be refused for anyway, so the other ways of widening the neck are still tried. */
+function fixByLine(it){const c=sugCands(it).filter(([a,b])=>lineOK(it,a,b)).slice(0,it.nk?1:9);if(!c.length)return false;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills),e0=it.nk&&errN(),m0=it.nk&&smallN();
+  for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);if(badN()<b0&&(!it.nk||(errN()<=e0&&smallN()<=m0))){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);}
   K.back();return false;}
 const fixPocket=fixByLine;
 const errN=()=>G.issues.filter(i=>i.t==='err').length,smallN=()=>G.issues.filter(i=>i.fix==='merge').length;
 /* A narrow neck: first a line across its narrowest part. On a photo import that often can't help: one side of a short waist is too
-   small to cut, or the cut only shows problems the whole piece had hidden. Then the piece is merged with a neighbour on one side of
-   the narrow part (one of the same glass first, then the one it shares most lead with), which widens it; the bigger of the two keeps
-   its glass. Where the merge leaves a sharp inside corner where the lead came out, a line is run out from it as part of the same fix.
-   A merge is kept only if the merged piece has no narrow neck left and the panel has fewer warnings than before, no new error and
-   no new piece too small to cut. Auto-fix only merges through lines traced from a photo: a line the user drew (or changed) stays,
-   and the warning offers the join as a button instead (it.join). */
+   small to cut, or the cut only shows problems the whole piece had hidden. Then the traced lines either side of the narrow part are
+   moved apart a little (nudgeNeck), which keeps every piece and its glass. Where that can't be done, or leaves a warning on the
+   piece or the neighbours either side, the piece is also tried merged with a neighbour on one side of the narrow part, which widens
+   it: each such neighbour in turn (or, where none does it alone, the neighbours on both sides together). Whichever of these leaves
+   the fewest warnings is kept, the move where it ties; in a merge the bigger piece keeps its glass. Where a merge leaves a sharp
+   inside corner where the lead came out, a line is run out from it as part of the same fix.
+   A move or merge is kept only if the piece has no narrow neck left and the panel has fewer warnings than before, no new error and
+   no new piece too small to cut. Only lines traced from a photo are moved or taken out: a line the user drew (or changed) stays,
+   and the warning offers the join as a button instead (it.join), which may take out any line between the two. */
 const NECKNB=3;
 function fixNeck(it){if(!it.join&&fixByLine(it))return true;
   const at=it.p.lab,find=w=>G.pieces.find(x=>insideP(w,x))||null,p0=find(at);if(!p0)return false;
@@ -2836,12 +2894,41 @@ function fixNeck(it){if(!it.join&&fixByLine(it))return true;
   const b0=badN(),e0=errN(),m0=smallN(),K=keepState();
   const good=()=>{const m=find(at);return !!m&&badN()<b0&&errN()<=e0&&smallN()<=m0&&!G.issues.some(i=>i.fix==='neck'&&i.p===m);};
   const back=()=>K.back();
-  for(const {q} of mergeNbrs(p0).filter(n=>side(n.q)).slice(0,NECKNB)){const p=find(at),q1=find(q.lab);if(!p||!q1||p===q1)continue;const pn=p.num,qn=q1.num;
-    if(!fixMerge(p,q1,true,!it.join)){back();continue;}rebuild(true);const msg=`Merged piece ${pn} with piece ${qn} to widen its narrow part`;if(good()){fixFresh=G;return msg;}
+  const nb=mergeNbrs(p0).filter(n=>side(n.q)).slice(0,NECKNB),pn=p0.num;
+  /* none of these can do better than clear every warning on the piece and the neighbours either side: one that does is kept at once */
+  const low=b0-G.issues.filter(i=>i.t!=='info'&&(i.p===p0||nb.some(n=>n.q===i.p))).length;
+  let best=null;if(!it.join){const r=nudgeNeck(it,p0,good);if(r){if(badN()<=low){fixFresh=G;return r;}best={n:badN(),msg:r,S:keepState()};}back();}
+  /* merge with each piece in turn (labs: a point inside each, as the pieces are worked out again after every merge) */
+  const join=labs=>{for(const lab of labs){const p=find(at),q1=find(lab);if(!p||!q1||p===q1||!fixMerge(p,q1,true,!it.join))return false;rebuild(true);}
+    const qs=labs.map(l=>nb.find(n=>insideP(l,n.q)).q.num),msg=`Merged piece ${pn} with piece${qs.length>1?'s '+qs.join(' and '):' '+qs[0]} to widen its narrow part`;if(good())return msg;
     const m=find(at),cn=m&&badN()<=b0+1&&G.issues.find(i=>i.fix==='corner'&&i.p===m);
-    if(cn&&fixCorner(cn)&&good()){fixFresh=G;return msg+', with a line out from the corner it left';}
-    back();}
-  return false;}
+    return cn&&fixCorner(cn)&&good()?msg+', with a line out from the corner it left':false;};
+  let one=false;const tryJ=labs=>{const msg=join(labs);if(msg){one=true;if(!best||badN()<best.n)best={n:badN(),msg,S:keepState()};}back();};
+  for(const {q} of nb){if(best&&best.n<=low)break;tryJ([q.lab]);}
+  if(!one&&nb.length>1)tryJ([nb[0].q.lab,nb[1].q.lab]);
+  if(!best)return false;best.S.back();fixFresh=G;return best.msg;}
+/* Widen a neck by moving the traced lines either side of it apart: a line traced from a photo only follows the picture roughly, so
+   a small move is fine. Each line bows out just enough to bring the narrow part up to the limit; where the narrow part is at or near
+   a bend in the line, the bend point moves instead, with every traced line that meets there. A line the user drew, or the panel's
+   edge, stays where it is, and the line across from it moves the whole way. Kept on the same terms as a join (good), with the same
+   pieces as before and no piece's glass moved into another; otherwise the lines are left as they were for the caller to put back. */
+function nudgeNeck(it,p,good){const {at:c,dir,w}=it.nk,L=len(dir),st=D.settings;if(L<1e-9||!(st.minW>w))return false;
+  const u=[dir[0]/L,dir[1]/L],g=gapW()/2,P=p.P,n=P.length,bord=(q,r)=>!!p.be&&P.some((a,k)=>p.be[k]&&segD(q,a,P[(k+1)%n])<r);
+  const sides=[];for(const sg of [-1,1]){const e=[c[0]+u[0]*sg*(w/2+g),c[1]+u[1]*sg*(w/2+g)],eb=[e[0]-.1,e[1]-.1,e[0]+.1,e[1]+.1];let hit=null;
+    D.strokes.forEach((s0,s)=>{for(let i=0;i<s0.pts.length-1;i++){if(!segNear(s0,i,eb,0))continue;const f=G.flat[s][i];for(let k=0;k<f.length-1;k++){const h=segDist(e,f[k],f[k+1]);if(!hit||h.d<hit.d)hit={d:h.d,s,i,t:(k+h.t)/(f.length-1)};}}});
+    if(hit&&hit.d<=g+.05&&D.strokes[hit.s].imp&&!bord(e,g+.05))sides.push({...hit,o:[u[0]*sg,u[1]*sg]});}
+  if(!sides.length||(sides.length>1&&sides[0].s===sides[1].s&&sides[0].i===sides[1].i))return false;
+  /* what must stay the same: the panel's outline (so the pieces cover the same area) and which piece each glass is in */
+  const glassIn=()=>{const S=new Set();let k=0;for(const f of D.fills){const q=G.pieces.find(x=>f.x>=x.bb[0]&&f.x<=x.bb[2]&&f.y>=x.bb[1]&&f.y<=x.bb[3]&&insideP([f.x,f.y],x));if(q){k++;S.add(q);}}return k+'/'+S.size;};
+  const m=(st.minW-w+.03)/sides.length,n0=G.pieces.length,ar=()=>G.pieces.reduce((t,q)=>t+q.ar,0),a0=ar(),g0=glassIn(),moves=[];
+  for(const h of sides){const s0=D.strokes[h.s],a=s0.pts[h.i],b=s0.pts[h.i+1],d=[h.o[0]*m,h.o[1]*m];
+    if(h.t>=.2&&h.t<=.8){const k=1/(2*h.t*(1-h.t)),c0=s0.c[h.i]||lerp(a,b,.5);moves.push(()=>{s0.c[h.i]=[c0[0]+d[0]*k,c0[1]+d[1]*k];});continue;}
+    const v=h.t<.5?a:b,f=1/Math.max(.6,1-Math.min(h.t,1-h.t)),grp=[];if(bord(v,TOL*2))return false;
+    for(const s1 of D.strokes)s1.pts.forEach((q,j)=>{if(dist(q,v)<1e-6)grp.push([s1,j]);});
+    if(grp.some(([s1])=>!s1.imp))return false;const to=[v[0]+d[0]*f,v[1]+d[1]*f];moves.push(()=>{for(const [s1,j] of grp)s1.pts[j]=to.slice();});}
+  for(const mv of moves)mv();rebuild(true);
+  if(G.pieces.length!==n0||Math.abs(ar()-a0)>1e-6*Math.max(1,a0)||!good()||glassIn()!==g0)return false;
+  return `Widened the narrow part of piece ${p.num} by moving the traced line${sides.length>1?'s each side of it':' beside it'} a little`;}
 /* A suggestion for a problem Leadline won't fix by itself: the candidate line that leaves the fewest warnings, shortest first.
    Each is tried and taken out again; nothing is changed. */
 function suggestLine(it){const c=sugCands(it);if(!c.length)return null;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills);let best=null;
@@ -2896,7 +2983,7 @@ const strokeLen=st=>{let L=0;for(let i=0;i<st.pts.length-1;i++){const f=segPts(s
 /* it.auto: made by auto-fix, which never takes out a line the user drew (a merge or a loose end cut back only goes through lines
    traced from a photo). A Fix the user clicks on one problem may: that is their choice. */
 function applyFix(it){try{return it.fix==='end'?fixEnd(it.at,!!it.auto):it.fix==='bridge'?fixBridge(it.p):it.fix==='corner'?fixCorner(it):it.fix==='pocket'?fixByLine(it):it.fix==='neck'?fixNeck(it):it.fix==='line'?(D.strokes.push(lineS(it.a,it.b)),`Added the suggested line at piece ${it.pn}`):it.fix==='merge'?fixMerge(it.p,null,false,!!it.auto):it.fix==='point'?fixPoint(it,!!it.auto):false;}catch(e){return false;}}
-const FIXT={end:'Extend the line to the next line, or remove the loose end',bridge:'Add a lead line here',merge:'Take out the line between this piece and its neighbour',point:'Turn the line so it meets square',pocket:'Add a lead line here',corner:'Add a lead line here',neck:'Add a line across the narrow part, or merge the piece with a neighbour'};
+const FIXT={end:'Extend the line to the next line, or remove the loose end',bridge:'Add a lead line here',merge:'Take out the line between this piece and its neighbour',point:'Turn the line so it meets square',pocket:'Add a lead line here',corner:'Add a lead line here',neck:'Add a line across the narrow part, move traced lines apart, or merge the piece with a neighbour'};
 const FIXORD=['end','bridge','merge','pocket','neck','corner','point'];
 const fixText=it=>{const n=it.p?'piece '+it.p.num:'';return {end:'Closed a loose line end',bridge:`Joined the island inside ${n} to its edge`,pocket:`Split the deep inside curve of ${n} with a line`,corner:`Ran a line out from the sharp inside corner of ${n}`,neck:`Put a line across the narrow part of ${n}`}[it.fix]||'Fixed a cutting problem';};
 /* Every fix is logged with the lines it added and took out, so each can be undone on its own later (as long as nothing since has
@@ -2956,7 +3043,9 @@ const fixName=L=>L.length?(L.length>1?`the later fixes ${L.slice(-2).map(f=>'“
 function undoFix(k){const e=fixLog[k];if(!e||e.undone)return false;e.why='';const cur=D.strokes.map(x=>JSON.stringify(x)),used=new Set();
   for(const a of e.add){const j=cur.findIndex((x,t)=>!used.has(t)&&x===a);if(j<0){const by=laterNear(k,null,x=>e.add.includes(x));
       e.why=`Can’t take this back on its own: ${by.length?fixName(by)+' changed the same lines. Undo '+(by.length>1?'those first, newest first.':'that one first.'):'its lines have been changed since. Use Undo instead.'}`;renderFixLog();return false;}used.add(j);}
-  const K=keepState(),E1=errAt();pushUndo();D.strokes=D.strokes.filter((_,t)=>!used.has(t)).concat(e.del.map(x=>JSON.parse(x)));
+  /* the lines it took out go back where the ones it added are, in order (a line it moved is back in its place), any more at the end */
+  const K=keepState(),E1=errAt(),put=e.del.map(x=>JSON.parse(x));pushUndo();let pk=0;
+  D.strokes=D.strokes.flatMap((st,t)=>!used.has(t)?[st]:pk<put.length?[put[pk++]]:[]).concat(put.slice(pk));
   const fc=D.fills.map(x=>JSON.stringify(x)),fu=new Set();for(const a of e.fadd){const j=fc.findIndex((x,t)=>!fu.has(t)&&x===a);if(j>=0)fu.add(j);}
   D.fills=D.fills.filter((_,t)=>!fu.has(t)).concat(e.fdel.map(x=>JSON.parse(x)));rebuild(true);
   const bad=errAt().filter(x=>!errIn(x,E1)&&!errIn(x,e.err0||[]));
@@ -2978,7 +3067,7 @@ function fixAll(silent,only){const N=autoLeft(),n=autoFix(only);if(!silent)toast
 $$('.tool[data-t]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
 $('#gridb').addEventListener('click',toggleGrid);
 $$('#modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
-$('#nums').addEventListener('change',e=>{ui.nums=e.target.checked;req();});
+$('#nums').addEventListener('change',e=>{ui.nums=e.target.checked;hint();req();});
 $('#chks').addEventListener('change',e=>{ui.checks=e.target.checked;req();});
 $('#zi').addEventListener('click',()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,1.25));
 $('#zo').addEventListener('click',()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,.8));
@@ -3275,7 +3364,7 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }

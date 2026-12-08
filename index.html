@@ -158,6 +158,16 @@ tr.hd td{font-weight:700;color:var(--mute);font-size:13px;padding-top:12px}
 .lib button:hover{border-color:var(--acc)}
 .lib canvas{width:130px;height:130px}
 .lib small{font-weight:500;color:var(--mute);font-size:12px}
+.catf{display:flex;gap:8px;flex-wrap:wrap}
+.catf input,.catf select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:42px;padding:0 10px;min-width:0}
+.catf input{flex:1 1 220px}
+.catl{display:grid;gap:2px;align-content:start;height:min(52svh,480px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
+.catl button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;border:0;background:none;border-radius:9px;padding:6px 8px;cursor:pointer;font:inherit;font-size:15px;color:var(--ink)}
+.catl button:hover,.catl button:focus-visible{background:var(--soft)}
+.catl .chip{grid-row:span 2}
+.catl small{color:var(--mute);font-size:13px}
+.catl .cp{grid-row:span 2;font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
+.catl .muted{padding:10px}
 .choices{display:grid;gap:8px}
 .choices button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;cursor:pointer;font-weight:700}
 .choices button:hover{background:var(--soft);border-color:var(--acc)}
@@ -273,7 +283,7 @@ body{overflow:auto}
 
     <details open><summary>Glass</summary><div class="sec">
       <div id="glist" class="glist"></div>
-      <div class="rowb"><button id="addg" class="btn">Add glass</button><select id="addmine" class="btn" aria-label="Add glass from my list" hidden></select><span id="gunit" class="muted"></span></div>
+      <div class="rowb"><button id="addg" class="btn">Add glass</button><button id="addcat" class="btn">Add from catalogue</button><select id="addmine" class="btn" aria-label="Add glass from my list" hidden></select><span id="gunit" class="muted"></span></div>
       <details class="sub" id="minesec"><summary>My glass and prices</summary>
         <p class="muted" id="minenote"></p>
         <div class="rowb"><button id="minesave" class="btn">Save as mine</button><button id="mineuse" class="btn" hidden>Use my prices here</button><button id="mineclr" class="btn" hidden>Forget</button></div>
@@ -390,6 +400,11 @@ body{overflow:auto}
       </div>
       <div class="rowb"><button id="apply" class="btn">Resize design to fit</button></div>
       <p class="muted">Resizing stretches every line to the new opening. Inch sizes take fractions like 23 1/2.</p>
+      <div class="grid2">
+        <label class="fld" for="secx">Build in sections: across<select id="secx"></select></label>
+        <label class="fld" for="secy">Sections down<select id="secy"></select></label>
+      </div>
+      <p class="muted" id="secnote"></p>
     </div></details>
 
     <details open><summary>Print and export</summary><div class="sec">
@@ -426,6 +441,15 @@ body{overflow:auto}
     <div class="selh"><h2 id="libh">Patterns</h2><button type="button" class="lnk" data-close>Close</button></div>
     <p class="muted">Opening one replaces the current design; Undo brings it back. Its cutting checks show as soon as it opens.</p>
     <div id="libg" class="lib"></div>
+  </div>
+</div>
+<div id="catm" class="modal" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="cath">
+    <div class="selh"><h2 id="cath">Glass catalogue</h2><button type="button" class="lnk" data-close>Close</button></div>
+    <p class="muted">Sheet glass by the maker’s code. Oceanside, Wissmach and Youghiogheny glass here is from their 96 fusible ranges, and Kokomo codes are from an older catalogue, so check with your supplier. Colours on screen are only a guide. The catalogue has no prices: type yours on a glass once and it comes in at your price next time.</p>
+    <div class="catf"><input id="catq" type="search" placeholder="Colour, code or name, e.g. blue or 182N" aria-label="Search the catalogue" autocomplete="off"><select id="catmk" aria-label="Maker"></select></div>
+    <p class="muted" id="catn" aria-live="polite"></p>
+    <div id="catl" class="catl"></div>
   </div>
 </div>
 <div id="impm" class="modal" hidden>
@@ -495,7 +519,7 @@ body{overflow:auto}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
 const TOL=0.004,KEY='leadline-v1';
-const GAPS=[1/64,1/32,3/64,1/16,3/32,1/8],MINW=[0.25,0.375,0.5,0.75],NGAPS=[1/16,1/8,3/16,1/4,3/8,1/2],MARGS=[0,1/8,1/4,1/2,1],REBARS=[18,24,30,36,48];
+const GAPS=[1/64,1/32,3/64,1/16,3/32,1/8],MINW=[0.25,0.375,0.5,0.75],NGAPS=[1/16,1/8,3/16,1/4,3/8,1/2],MARGS=[0,1/8,1/4,1/2,1],REBARS=[0,18,24,30,36,48];/* rebarAt 0: never */
 const PAPER={letter:[8.5,11],a4:[8.27,11.69]};
 const GLASS0=[{id:'g1',uid:'lib-cobalt-blue',name:'Cobalt blue',color:'#1f4fbf',price:14,tex:'cathedral'},{id:'g2',uid:'lib-ruby-red',name:'Ruby red',color:'#b3122e',price:22,tex:'cathedral'},{id:'g3',uid:'lib-amber',name:'Amber',color:'#e08a1e',price:11,tex:'ripple'},{id:'g4',uid:'lib-sunflower',name:'Sunflower',color:'#f2c230',price:11,tex:'opal'},{id:'g5',uid:'lib-sky-streaky',name:'Sky streaky',color:'#9cc8e8',price:12,tex:'streaky'},{id:'g6',uid:'lib-spring-green',name:'Spring green',color:'#7cb342',price:10,tex:'wispy'},{id:'g7',uid:'lib-emerald',name:'Emerald',color:'#1e7b4f',price:11,tex:'cathedral'},{id:'g8',uid:'lib-clear-seedy',name:'Clear seedy',color:'#dfe8ea',price:9,tex:'seedy'}];
 /* uid: a glass's stable identity, kept when it is renamed and across projects; the per-project id is what the fills point at.
@@ -511,6 +535,17 @@ const allowTxt=w=>`+${w}% waste allowance`,offTxt=v=>`Offcuts: ${Math.round(v*10
 const CUTLAY={place:'Where they sit in the panel',glass:'Grouped by glass',sheets:'Laid out on the glass sheets'};
 const SHEETS={'12x12':[12,12],'12x24':[24,12],'24x24':[24,24],'24x48':[48,24]};
 const TEX={cathedral:'Smooth cathedral',streaky:'Streaky',wispy:'Wispy',ripple:'Ripple',seedy:'Seedy',opal:'Opalescent'},DIRTEX=new Set(['streaky','wispy','ripple']);
+/* Glass catalogue: real sheet glass by maker's code, read from the makers' and glass retailers' published catalogues (2025-26).
+   The Oceanside, Wissmach and Youghiogheny entries are their 96 COE fusible lines; Kokomo codes come from an older Kokomo catalogue.
+   Colours are estimated display tints. Each entry: [maker, code, name, texture (c cathedral, o opal, w wispy, s streaky, d seedy, r ripple/textured), colour].
+   No prices here: see "glass catalogue" below for how the user's own are kept. */
+const CATMK={o:['Oceanside','Oceanside (96 fusible)'],k:['Kokomo','Kokomo'],w:['Wissmach','Wissmach (96 fusible)'],y:['Youghiogheny','Youghiogheny (96 fusible)']},CATTX={c:'cathedral',o:'opal',w:'wispy',s:'streaky',d:'seedy',r:'ripple'};
+const CAT=[
+['o','100S-F','Clear Smooth','c','f3f7f6'],['o','100SXTL-F','Crystal Clear Smooth','c','f6f9f9'],['o','100W-F','Clear Waterglass','r','eef3f2'],['o','100H-F','Clear Hammered','r','eef3f2'],['o','100G-F','Clear Granite','r','eef2f1'],['o','100RR-F','Clear Rough Rolled','r','eef3f2'],['o','100A-F','Clear Artique','r','eef3f2'],['o','100Seedy-F','Clear Seedy','d','f0f5f4'],['o','200S-F','Solid White Opal Smooth','o','f4f2ec'],['o','209S-F','Crystal Opal Smooth','o','f1eee6'],['o','309S-F','Clear/White, Wispy Smooth','w','e9eeee'],['o','201-61S-F','Ivory Opalescent Smooth','o','efe6cc'],['o','110-2S-F','Pale Amber Smooth Cathedral','c','f0d9a0'],['o','110-8S-F','Medium Amber Smooth Cathedral','c','d9953a'],['o','111W-F','Dark Amber Waterglass','r','a8601e'],['o','518-1S-F','Bronze Smooth Cathedral','c','9a6b3f'],['o','319-1S-F','Light Amber/White, Wispy Smooth','w','ecd2a2'],['o','211-76S-F','Chocolate Opal Smooth','o','5a3a2a'],['o','411-15S-F','Brown/Gold Streaky Smooth','s','b58a4a'],['o','121S-F','Light Green Smooth Cathedral','c','b9dba0'],['o','123S-F','Medium Green Smooth Cathedral','c','5fa55a'],['o','125S-F','Dark Green Smooth Cathedral','c','1f6b3a'],['o','526-2S-F','Moss Green Smooth Cathedral','c','7d9a4a'],['o','528-1S-F','Sea Green Smooth Cathedral','c','7fc4ad'],['o','523-2S-F','Teal Green Smooth Cathedral','c','1f8a85'],['o','329-2S-F','Light Green/White, Wispy Smooth','w','bfdcc0'],['o','222-72S-F','Pastel Green Opal Smooth','o','b8d9b0'],['o','130-8S-F','Pale Blue Smooth Cathedral','c','cfe6f2'],['o','132S-F','Light Blue Smooth Cathedral','c','8fc3e6'],['o','533-1S-F','Sky Blue Smooth Cathedral','c','6ab6dc'],['o','533-3S-F','Deep Aqua Smooth Cathedral','c','1f9bb0'],['o','538-4S-F','Steel Blue Smooth Cathedral','c','4f7fa6'],['o','136S-F','Dark Blue Smooth Cathedral','c','1d4fa0'],['o','339-2S-F','Light Blue/White, Wispy Smooth','w','b7d3e6'],['o','230-72S-F','Medium Blue Opal Smooth','o','5a8fc0'],['o','233-75S-F','Mariner Blue Opal Smooth','o','2f4f8f'],['o','142S-F','Light Purple Smooth Cathedral','c','b99ad0'],['o','543-2S-F','Grape Smooth Cathedral','c','6a3a8a'],['o','349-2S-F','Light Purple/White, Wispy Smooth','w','cdbbdc'],['o','240-74S-F','Lilac Opal Smooth','o','b9a0cc'],['o','151S-F','Cherry Red Smooth Cathedral','c','c0302e'],['o','152S-F','Ruby Red Smooth Cathedral','c','8a1020'],['o','250-72S-F','Red Opal Smooth','o','b3302a'],['o','891-61S-F','Pink Champagne Opal Smooth','o','e7b9b4'],['o','291-61S-F','Champagne Opal Smooth','o','e9d2c0'],['o','161S-F','Yellow Smooth Cathedral','c','f2d94a'],['o','260-72S-F','Yellow Opal Smooth','o','f0cf50'],['o','171S-F','Orange Smooth Cathedral','c','ee8a2a'],['o','270-72S-F','Orange Opal Smooth','o','e8742a'],['o','180-8S-F','Pale Gray Smooth Cathedral','c','cfd0d0'],['o','1009S-2MM-F','Thin Black Opal Smooth 2MM','o','1c1c1e'],
+['k','33A','Clear Seedy','d','f0f5f4'],['k','33F','Clear Flemish','r','eef3f2'],['k','33G','Clear Granite','r','eef2f1'],['k','33H','Clear Hammered','r','eef3f2'],['k','33R','Clear Ripple','r','eef3f2'],['k','33V','Clear Vertigo','r','eef3f2'],['k','33WAV','Clear Wavolite','r','eef3f2'],['k','181','Lt. Amber Cathedral','c','f0d9a0'],['k','185','Pale Amber Cathedral','c','f5e6b8'],['k','182N','Olive-Amber Cathedral','c','b9a24a'],['k','216LL','Yellow Cathedral','c','f2d94a'],['k','225LL','Ruby Red Cathedral','c','8a1020'],['k','257LL','Red-Orange Cathedral','c','d8451f'],['k','509','Lt. Blue-Green Cathedral','c','8fd0c8'],['k','611','Medium Blue Cathedral','c','3f78c0'],['k','620','Nickel Blue Cathedral','c','6f98b8'],['k','642','Darkest Navy Blue Cathedral','c','14284f'],['k','650','Dk. Olive Cathedral','c','4f5a28'],['k','654','Teal Green Cathedral','c','1f7f78'],['k','657','Holly Green Cathedral','c','1f6b3a'],['k','661','Medium Green Cathedral','c','4f9a5a'],['k','701','Blue-Grey Cathedral','c','8da0ad'],['k','789','Smoke Grey Cathedral','c','8a8a8a'],['k','807','Medium Purple Cathedral','c','7a4fa0'],['k','810','Light Purple Cathedral','c','b99ad0'],['k','860','Med. Violet Cathedral','c','6a3f9a'],['k','905','Dk. Bronze Cathedral','c','6b4524'],['k','915','Lt. Bronze Cathedral','c','b08a56'],['k','225D','Red Opalume','o','b3302a'],['k','254D','Orange Opalume','o','e8742a'],['k','231','Pale Pink Opalume','o','f0cfd2'],['k','622D','Dark Blue Opalume','o','1f3f80'],['k','627D','Powder Blue Opalume','o','b9d3e6'],['k','657D','Holly Green Opalume','o','3f7f55'],['k','789D','Grey Opalume','o','9a9a9a'],['k','166','Yellow, White','o','f0d870'],['k','192','Violet, White Opal','o','a98ac0'],['k','629SPL','Pale Blue, White Wispy','w','cfdfea'],['k','305','Pale Green, Wispy White','w','d3e6cc'],['k','881SPL','Pale Pink, White Wispy w/Shrimp','w','f0d0cc'],['k','623SPL','Wedgwood Blue, White Translucent','w','9fb9d3'],['k','4CLL','Cobalt Blue, Clear Streaky','s','2f5aa8'],['k','142LL','Blue, Green, Clear Streaky','s','5fa0b8'],['k','249LL','Blue, Purple, Clear Streaky','s','6f7fc0'],['k','48LL','Dk. Green, Clear Streaky','s','2f7a4f'],
+['w','96-01','Clear','c','f3f7f6'],['w','96-03','White Opal','o','f4f2ec'],['w','96-04','Violet Opal','o','7a5aa0'],['w','96-05','Blue Opal','o','3f6fb0'],['w','96-06','Pale Green Opal','o','b9dbb0'],['w','96-07','Olive Opal','o','7a8a3a'],['w','96-08','Ivory Opal','o','efe6cc'],['w','96-09','Tan Opal','o','c8b08a'],['w','96-10','Yellow Opal','o','f0cf50'],['w','96-14','Robins Egg Blue Opal','o','8fd0d8'],['w','96-11','Honey Transparent','c','e0a840'],['w','96-15','Cornflower Blue Transparent','c','4f78c0'],['w','96-16','Sapphire Blue Transparent','c','2f4fa8'],['w','96-18','Emerald Coast Transparent','c','2f9a78'],['w','96-20','Midnight Blue Transparent','c','1a2f6a'],['w','96-47','Steel Blue Transparent','c','5a82a8'],['w','96-25','Chocolate Streaky','s','5a3a2a'],['w','96-30','Cobalt Streaky','s','2f4fa0'],['w','96-26','White/Clear Opal','w','e9eeee'],['w','96-21','White/Sky Blue Opal','w','bcd8ea'],['w','96-29','White/Cobalt Opal','w','8fa8d0'],['w','96-31','Violet/White Opal','w','b9a0cc'],['w','96-33','White/Hunter Green Opal','w','a8c8b0'],['w','96-49','Steel Blue Wispy','w','9ab5cc'],['w','96-40','Solid Opal Orange Red Striker','o','e0552a'],['w','96-41','Solid Red Opal Striker','o','b3302a'],['w','96-42','Solid Orange Opal','o','e8742a'],
+['y','Y96-360','Violet Translucent','c','8a5fb0'],['y','Y96-509','Tangerine Translucent','c','ee8a2a'],['y','Y96-667','True Blue Translucent','c','2f5fb8'],['y','Y96-670','Navy Blue Translucent','c','1a2f6a'],['y','Y96-737','Black','o','1c1c1e'],['y','Y96-1000','White Opal','o','f4f2ec'],['y','Y96-4000','Mint Green','o','b8dcc0'],['y','Y96-4003','Fern Opal','o','7aa060'],['y','Y96-4004','Kelly Green','o','3f9a4f'],['y','Y96-4100','Jadeite','o','8fc0a8'],['y','Y96-4300','Olive Green','o','7a8a3a'],['y','Y96-4600','Hyptis Mint','o','a8d8c8'],['y','Y96-5000','Yellow Opal','o','f0cf50'],['y','U51-00-96','Clear Granite Ripple','r','eef2f1'],['y','U51-56-96','Black Granite Ripple','r','2a2a2c'],['y','Y96-6000','Deep Cobalt','o','1f3f90'],['y','Y96-6100','Baby Blue Opal','o','b9d6ea'],['y','Y96-6400','Wedgewood Blue','o','8fb0cc'],['y','Y96-7007','Pink Opal','o','e8a8b8'],['y','Y96-7100','Elephant Gray','o','8a8a8a'],['y','Y96-9100','Primary Red Opal','o','b3302a'],['y','Y96-9194-M','Rose Garden','s','c87a90']
+].map(([m,code,name,t,hex])=>({uid:'cat-'+(CATMK[m][0]+'-'+code).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),mk:m,mfr:CATMK[m][0],code,name,tex:CATTX[t],color:'#'+hex}));
 const SHAPES={rect:'Rectangle',arch:'Arched top',gothic:'Pointed arch',round:'Circle or oval',octagon:'Octagon'};
 const SYMS=[['off','Off'],['v','Mirror left and right'],['h','Mirror top and bottom'],['vh','Mirror four ways'],['r6','Repeat around the centre ×6'],['r8','Repeat around the centre ×8'],['r12','Repeat around the centre ×12'],['k8','Kaleidoscope ×8']];
 const NEWC=['#6a3d9a','#d95f02','#1b9e77','#e7298a','#66a61e','#a6761d','#386cb0','#8c564b'];
@@ -766,9 +801,15 @@ function normJob(j){j=j&&typeof j==='object'?j:{};const num=v=>typeof v==='numbe
     terms:num(j.terms)&&j.terms>=0&&j.terms<=365?Math.round(j.terms):14,paidDate:isDay(j.paidDate)?j.paidDate:''};}
 /* the largest panel side, in inches (83 ft): beyond this nothing is a window panel, and the geometry would take minutes */
 const MAXP=1000;
+/* sections (see sections()): division lines at least SPLIT_MIN in from the panel edge and from each other, at most SPLIT_N sections a way */
+const SPLIT_MIN=2,SPLIT_N=6;
+function normSplit(s,w,h){if(!s||typeof s!=='object')return null;
+  const ax=(L,M)=>{const o=[];if(Array.isArray(L))for(const v of L.filter(v=>typeof v==='number'&&isFinite(v)&&v>=SPLIT_MIN-1e-9&&v<=M-SPLIT_MIN+1e-9).sort((a,b)=>a-b))if(!o.length||v-o[o.length-1]>=SPLIT_MIN-1e-9)o.push(v);return o.slice(0,SPLIT_N-1);};
+  const x=ax(s.x,w),y=ax(s.y,h);return x.length||y.length?{x,y}:null;}
 function normalize(d){
   d=d&&typeof d==='object'?d:{};const num=v=>typeof v==='number'&&isFinite(v),pt=p=>Array.isArray(p)&&p.length===2&&num(p[0])&&num(p[1]);
   const o={name:typeof d.name==='string'?d.name.slice(0,80):'Untitled panel',units:d.units==='cm'?'cm':'in',panel:{w:num(d.panel?.w)&&d.panel.w>0&&d.panel.w<MAXP?d.panel.w:12,h:num(d.panel?.h)&&d.panel.h>0&&d.panel.h<MAXP?d.panel.h:16,shape:SHAPES[d.panel?.shape]?d.panel.shape:'rect'},strokes:[],fills:[],glass:[],settings:{...SET0}};
+  const spl=normSplit(d.panel?.split,o.panel.w,o.panel.h);if(spl)o.panel.split=spl;
   const far=Math.max(o.panel.w,o.panel.h)*2,nearP=p=>p[0]>-far&&p[0]<far&&p[1]>-far&&p[1]<far;
   (Array.isArray(d.strokes)?d.strokes:[]).forEach(s=>{if(!s||!Array.isArray(s.pts)||!s.pts.every(pt)||s.pts.length<2||!s.pts.every(nearP))return;const pts=s.pts.map(p=>[p[0],p[1]]);const ns={pts,c:pts.slice(1).map((_,i)=>Array.isArray(s.c)&&pt(s.c[i])?[s.c[i][0],s.c[i][1]]:null)};if(s.imp===1)ns.imp=1;o.strokes.push(ns);});
   const uids=new Set();
@@ -776,6 +817,8 @@ function normalize(d){
     const go={id:g.id.slice(0,40),name:String(g.name??'Glass').slice(0,40),color:/^#[0-9a-f]{6}$/i.test(g.color)?g.color.toLowerCase():'#999999',price:num(g.price)&&g.price>=0?g.price:10,tex:TEX[g.tex]?g.tex:'cathedral',sheet:sh,sku:typeof g.sku==='string'?g.sku.trim().slice(0,60):'',sup:typeof g.sup==='string'?g.sup.trim().slice(0,60):''};if(sh==='custom'){go.sw=g.sw;go.sh=g.sh;}
     /* files before v4 have no uid: ids g1..g8 only ever came from the library (renamed or not), anything else is new */
     let uid=typeof g.uid==='string'&&/^[\w-]{3,48}$/.test(g.uid)?g.uid:(GLASS0.find(l=>l.id===g.id)?.uid||newUid());if(uids.has(uid))uid=newUid();uids.add(uid);go.uid=uid;
+    /* catalogue glass (v5): the maker and its code, for ordering; other glass has neither */
+    for(const k of ['mfr','code']){const v=typeof g[k]==='string'?g[k].trim().slice(0,30):'';if(v)go[k]=v;}
     o.glass.push(go);});
   (Array.isArray(d.fills)?d.fills:[]).forEach(f=>{if(f&&num(f.x)&&num(f.y)&&typeof f.g==='string')o.fills.push(num(f.a)&&f.a?{x:f.x,y:f.y,g:f.g,a:((f.a%180)+180)%180}:{x:f.x,y:f.y,g:f.g});});
   const s=d.settings||{};for(const k in SET0)if(typeof s[k]===typeof SET0[k])o.settings[k]=s[k];
@@ -803,13 +846,17 @@ const snapDoc=()=>JSON.stringify({app:'leadline',v:4,name:D.name,units:D.units,p
 function rebuild(inherit){
   const flat=D.strokes.map(st=>st.pts.slice(1).map((_,i)=>segPts(st,i))),segs=[];
   flat.forEach(fs=>fs.forEach(f=>{for(let k=0;k<f.length-1;k++)if(dist(f[k],f[k+1])>1e-7)segs.push([f[k],f[k+1]]);}));
-  const A=arrange(segs);A.flat=flat;
+  const SC=sections();SC.divs.forEach(d=>segs.push([d.a,d.b]));
+  const A=arrange(segs);A.flat=flat;A.secs=SC.secs;A.divs=SC.divs;A.divLen=SC.len;
+  /* a piece edge on a division is a section's outside edge: it gets border came, so it is cut back like the panel's outside edge */
+  if(SC.divs.length)A.pieces.forEach(p=>{const n=p.P.length;for(let k=0;k<n;k++){if(p.be[k])continue;const a=p.P[k],b=p.P[(k+1)%n];if(SC.divs.some(d=>segD(a,d.a,d.b)<2*TOL&&segD(b,d.a,d.b)<2*TOL))p.be[k]=2;}});
   A.pieces.forEach(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of p.P){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
     p.bb=[x0,y0,x1,y1];p.ar=p.a-p.holes.reduce((s,h)=>s+Math.abs(area(h)),0);p.per=perim(p.P)+p.holes.reduce((s,h)=>s+perim(h),0);
     const L=pole(p);p.lab=[L[0],L[1]];p.r=L[2];
     const path=new Path2D();[p.P,...p.holes].forEach(R=>{path.moveTo(R[0][0],R[0][1]);for(let i=1;i<R.length;i++)path.lineTo(R[i][0],R[i][1]);path.closePath();});p.path=path;});
   A.pieces.sort((a,b)=>(Math.floor(a.lab[1])-Math.floor(b.lab[1]))||(a.lab[0]-b.lab[0]));
   A.pieces.forEach((p,i)=>p.num=i+1);
+  {const sp=splitOf();A.pieces.forEach(p=>{const c=sp.x.filter(v=>v<p.lab[0]).length,r=sp.y.filter(v=>v<p.lab[1]).length;p.sec=(SC.secs.find(s=>s.r===r&&s.c===c)||SC.secs[0]||{i:0}).i;});}
   const prev=inherit&&G?G.pieces:null;G=A;
   G.pieces.forEach(p=>p.g=null);
   for(const s of D.fills){const p=G.pieces.find(p=>insideP([s.x,s.y],p));if(p){p.g=s.g;p.ga=s.a||0;}}
@@ -899,6 +946,7 @@ function runChecks(){
     else if(ti)I.push({t:'warn',p,at:ti.at,ti:{at:ti.at,d:ti.d},msg:`${tag} has a tight inside curve (${fmtU(ti.R,st.minR)} radius once cut). Glass won’t break cleanly around curves tighter than ${fmt(st.minR)}: ease the curve, plan relief cuts or grind it.`});});
   const P=D.panel,big=Math.max(P.w,P.h)>(st.method==='foil'?24:36)||P.w*P.h>(st.method==='foil'?600:1100);
   if(big&&G.pieces.length)I.push({t:'info',at:[P.w/2,P.h/2],msg:`At ${fmtN(P.w)} × ${fmt(P.h)} this panel needs support: run reinforcing bar or strip along a few long lead lines${st.method==='lead'?' and tie in saddle bars':''}.`});
+  const SC=G.secs||[];if(G.pieces.length)SC.forEach(s=>{if(Math.max(s.w,s.h)>48+1e-9||s.ar>1728+1e-6)I.push({t:'info',at:s.mid,msg:SC.length>1?`Section ${s.name} is ${fmtN(s.w)} × ${fmt(s.h)}: big to build and carry as one piece. More sections (under Panel size) keep each part easier to handle.`:`At ${fmtN(s.w)} × ${fmt(s.h)} this panel is big to build and carry as one piece. You could build it in sections (under Panel size), each with its own border came.`});});
   G.issues=I;G.unassigned=G.pieces.filter(p=>!p.g).length;
 }
 const selPiece=()=>ui.selPt&&G?G.pieces.find(p=>insideP(ui.selPt,p))||null:null;
@@ -907,9 +955,74 @@ const segValid=r=>!!(D.strokes[r.s]&&r.i<D.strokes[r.s].pts.length-1);
 /* How far the glass edge sits back from the drawn line: half the heart or foil gap between pieces, and the border came's back on the outside edge. */
 const edgeIn=()=>{const s=D.settings;return s.edge==='h'?(s.edgeW+s.leadGap)/2:EDGE_BACK[s.edge]||0;};
 function insetOf(p){const di=gapW()/2,db=edgeIn(),k=di+'|'+db;if(p._ik!==k){p._ik=k;p._in=inset(p.P,p.be?Array.from(p.be,b=>b?db:di):di);p._ip=null;}return p._in;}
-const allowText=()=>{const di=gapW()/2,db=edgeIn(),f=v=>metric()?(v*25.4).toFixed(1)+' mm':frac(v,64)+' in';return `Pieces are cut back ${f(di)} at each lead line${Math.abs(db-di)<1e-9?' and at the outside edge':db?` and ${f(db)} at the outside edge for the ${EDGES[D.settings.edge].replace(/^\w/,c=>c.toLowerCase())}`:', and not at all at the foiled outside edge'}.`;};
+const allowText=()=>{const di=gapW()/2,db=edgeIn(),f=v=>metric()?(v*25.4).toFixed(1)+' mm':frac(v,64)+' in';const oe=G&&G.secs&&G.secs.length>1?'outside edge of each section':'outside edge';return `Pieces are cut back ${f(di)} at each lead line${Math.abs(db-di)<1e-9?' and at the '+oe:db?` and ${f(db)} at the ${oe} for the ${EDGES[D.settings.edge].replace(/^\w/,c=>c.toLowerCase())}`:', and not at all at the foiled '+oe}.`;};
 function insetPath(p){const Q=insetOf(p);if(!Q)return null;if(!p._ip){const pa=new Path2D();pa.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length;i++)pa.lineTo(Q[i][0],Q[i][1]);pa.closePath();p._ip=pa;}return p._ip;}
 function designBounds(){let x0=0,y0=0,x1=D.panel.w,y1=D.panel.h;for(const v of G.V){if(v[0]<x0)x0=v[0];if(v[0]>x1)x1=v[0];if(v[1]<y0)y0=v[1];if(v[1]>y1)y1=v[1];}return [x0-.1,y0-.1,x1+.1,y1+.1];}
+
+/* ---------- sections and reinforcing bars ----------
+   A big window is built as several sections, each framed in its own border came and joined at division lines. D.panel.split holds
+   the division positions in inches, {x:[across], y:[down]}, sorted; without it the panel is one section. The division lines are made
+   at each rebuild, clipped to the panel outline, and split pieces like lead lines; they are not strokes, so they can't be erased by
+   accident. Sections are named A, B, C… along the top row, then the next row. */
+const secName=i=>i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);
+const splitOf=()=>({x:(D.panel.split?.x||[]).slice(),y:(D.panel.split?.y||[]).slice()});
+/* the part of polygon P inside the box [x0,y0,x1,y1] (the panel outlines are all convex) */
+function clipBox(P,bx){let Q=P;
+  for(const [ax,v,lo] of [[0,bx[0],1],[0,bx[2],0],[1,bx[1],1],[1,bx[3],0]]){const inn=p=>lo?p[ax]>=v-1e-9:p[ax]<=v+1e-9,o=[];
+    for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],ia=inn(a);if(ia)o.push(a);if(ia!==inn(b)){const p=lerp(a,b,(v-a[ax])/(b[ax]-a[ax]));p[ax]=v;o.push(p);}}
+    Q=o;if(Q.length<3)return null;}
+  return Q;}
+let secK='',secV=null;
+function sections(){const P=D.panel,sp=splitOf(),key=JSON.stringify([P.shape,P.w,P.h,sp]);if(key===secK)return secV;
+  const R=panelPath().ring,xs=[0,...sp.x,P.w],ys=[0,...sp.y,P.h],secs=[],divs=[];
+  for(let r=0;r<ys.length-1;r++)for(let c=0;c<xs.length-1;c++){const Q=clipBox(R,[xs[c],ys[r],xs[c+1],ys[r+1]]),a=Q?area(Q):0;if(Math.abs(a)<1e-3)continue;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;
+    Q.forEach((q,i)=>{const n=Q[(i+1)%Q.length],k=q[0]*n[1]-n[0]*q[1];cx+=(q[0]+n[0])*k;cy+=(q[1]+n[1])*k;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);});
+    secs.push({i:secs.length,name:secName(secs.length),r,c,P:Q,bb:[x0,y0,x1,y1],w:x1-x0,h:y1-y0,per:perim(Q),ar:Math.abs(a),mid:[cx/(6*a),cy/(6*a)]});}
+  for(const ax of ['x','y'])sp[ax].forEach((v,i)=>{const j=ax==='x'?0:1,far=Math.max(P.w,P.h)+1,line=j?lineS([-1,v],[far,v]):lineS([v,-1],[v,far]);
+    for(const st of clipStroke(line,R))for(let k=0;k<st.pts.length-1;k++){const a=st.pts[k].slice(),b=st.pts[k+1].slice();a[j]=b[j]=v;divs.push({a,b,ax,i});}});
+  secK=key;return secV={secs,divs,len:divs.reduce((s,d)=>s+dist(d.a,d.b),0)};}
+/* a division within reach of a straight lead line running the same way goes onto it, so it doesn't leave a sliver beside it */
+function snapDiv(ax,v,reach,others=[]){const j=ax==='x'?0:1,L=j?D.panel.h:D.panel.w,ok=u=>u>=SPLIT_MIN-1e-9&&u<=L-SPLIT_MIN+1e-9&&others.every(o=>Math.abs(o-u)>=SPLIT_MIN-1e-9);let best=null,bd=reach;
+  for(const st of D.strokes)for(let i=0;i<st.pts.length-1;i++){if(st.c[i])continue;const a=st.pts[i],b=st.pts[i+1];if(Math.abs(a[j]-b[j])>1e-3||Math.abs(a[1-j]-b[1-j])<1)continue;const u=(a[j]+b[j])/2,d=Math.abs(u-v);if(d<=bd+1e-9&&ok(u)){bd=d;best=u;}}
+  return best??v;}
+/* n sections across (ax 'x') or down ('y'), evenly spaced, each division snapped onto a straight lead line within 1 in; returns the count used */
+function setSplit(ax,n){const P=D.panel,L=ax==='x'?P.w:P.h,sp=splitOf(),k=clamp(Math.round(n)||1,1,Math.min(SPLIT_N,Math.max(1,Math.floor(L/SPLIT_MIN+1e-9)))),raw=[],v=[];
+  for(let i=1;i<k;i++)raw.push(L*i/k);raw.forEach((u,i)=>v.push(snapDiv(ax,u,1,[...v,...raw.slice(i+1)])));
+  sp[ax]=v.sort((a,b)=>a-b);const ns=normSplit(sp,P.w,P.h);if(ns)P.split=ns;else delete P.split;return k;}
+/* where a division dragged to w lands: onto a straight lead line close by, else the grid; never nearer than SPLIT_MIN to an edge or another division */
+function divPos(dv,w){const j=dv.ax==='x'?0:1,L=j?D.panel.h:D.panel.w,sp=splitOf()[dv.ax],lo=dv.i>0?sp[dv.i-1]+SPLIT_MIN:SPLIT_MIN,hi=dv.i<sp.length-1?sp[dv.i+1]-SPLIT_MIN:L-SPLIT_MIN;
+  let v=w[j];const sn=snapDiv(dv.ax,v,10/view.s,sp.filter((_,k)=>k!==dv.i));if(sn!==v)v=sn;else if(D.settings.grid){const g=gridStep();v=Math.round(v/g)*g;}return clamp(v,lo,hi);}
+function divAt(x,y){if(!G||!G.divs||!G.divs.length)return null;const w=W(x,y);let best=null,bd=Math.max((ui.touch?14:7)/view.s,1.5*gapW());for(const d of G.divs){const e=segD(w,d.a,d.b);if(e<bd){bd=e;best=d;}}return best&&{ax:best.ax,i:best.i};}
+const divCur=(x,y)=>{const d=divAt(x,y);return d?(d.ax==='x'?'ew-resize':'ns-resize'):'default';};
+/* Reinforcing bars, for each section: a section with a side over the "reinforce when" size gets bars evenly up its height (as many as
+   the whole panel used to). Each bar goes along the nearest mostly level lead line that runs right across the section within
+   BAR_REACH of its place, as real bar is soldered along a lead; otherwise it runs straight across. */
+const BAR_REACH=2;
+function barLines(s){const V=G.V,Q=s.P,tan=Math.tan(25*Math.PI/180),edge=p=>{let d=1e9;for(let i=0;i<Q.length;i++)d=Math.min(d,segD(p,Q[i],Q[(i+1)%Q.length]));return d;};
+  const par=new Map(),fd=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x);}return x;},ks=[];
+  G.E.forEach(([u,v],k)=>{if(G.dead[k])return;const a=V[u],b=V[v],dx=Math.abs(b[0]-a[0]);if(dx<1e-9||Math.abs(b[1]-a[1])>tan*dx)return;const m=lerp(a,b,.5);if(!inPoly(m,Q)||edge(m)<0.02)return;
+    ks.push(k);for(const z of [u,v])if(!par.has(z))par.set(z,z);const ra=fd(u),rb=fd(v);if(ra!==rb)par.set(ra,rb);});
+  const comps=new Map();for(const k of ks){const r=fd(G.E[k][0]);if(!comps.has(r))comps.set(r,[]);comps.get(r).push(k);}
+  const out=[];
+  for(const L of comps.values()){const adj=new Map();for(const k of L){const [u,v]=G.E[k];for(const [p,q] of [[u,v],[v,u]]){if(!adj.has(p))adj.set(p,[]);adj.get(p).push(q);}}
+    let lo=null,hi=null;for(const v of adj.keys()){if(lo===null||V[v][0]<V[lo][0])lo=v;if(hi===null||V[v][0]>V[hi][0])hi=v;}
+    if(edge(V[lo])>0.05||edge(V[hi])>0.05)continue;
+    const prev=new Map([[lo,-1]]),qu=[lo];for(let h=0;h<qu.length&&!prev.has(hi);h++)for(const q of adj.get(qu[h]))if(!prev.has(q)){prev.set(q,qu[h]);qu.push(q);}
+    if(!prev.has(hi))continue;const pts=[];for(let v=hi;v!==-1;v=prev.get(v))pts.unshift(V[v].slice());
+    let y0=1e9,y1=-1e9,sy=0,sl=0;pts.forEach((q,i)=>{y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);if(i){const l=dist(pts[i-1],q);sy+=l*(pts[i-1][1]+q[1])/2;sl+=l;}});
+    if(y1-y0<=BAR_REACH&&sl>0)out.push({pts,y:sy/sl,len:sl});}
+  return out;}
+function chordAt(Q,y){let lo=Infinity,hi=-Infinity;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];if((a[1]-y)*(b[1]-y)>0||a[1]===b[1])continue;const x=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);lo=Math.min(lo,x);hi=Math.max(hi,x);}return hi-lo>1e-6?[[lo,y],[hi,y]]:null;}
+function barsOf(){const st=D.settings;if(G._bk===st.rebarAt)return G._bars;const out=[];
+  if(st.rebarAt>0)for(const s of G.secs||[]){if(Math.max(s.w,s.h)<=st.rebarAt+1e-9)continue;const k=Math.max(1,Math.ceil(s.h/st.rebarAt-1e-9)-1),every=s.h/(k+1),cands=barLines(s);
+    for(let i=1;i<=k;i++){const y=s.bb[1]+every*i;let best=null;for(const c of cands)if(!c.used&&Math.abs(c.y-y)<=BAR_REACH+1e-9&&(!best||Math.abs(c.y-y)<Math.abs(best.y-y)))best=c;
+      const pts=best?best.pts:chordAt(s.P,y);if(!pts)continue;if(best)best.used=1;out.push({n:out.length+1,sec:s.i,pts,len:best?best.len:dist(pts[0],pts[1]),lead:!!best,every,k});}}
+  G._bk=st.rebarAt;return G._bars=out;}
+/* the costing line's note: count and spacing (per section when there are several) */
+function barText(BR){const SC=G.secs,nl=BR.filter(b=>b.lead).length,pl=n=>`${n} bar${n>1?'s':''}`,lead=nl?` · ${nl===BR.length?(BR.length>1?'all':'it')+' along lead lines':nl+' along lead lines'}`:'';
+  if(SC.length===1)return nl?`${pl(BR.length)} across, about every ${fmt(BR[0].every)}${lead}`:`${pl(BR.length)} × ${fmt(SC[0].w)} across, every ${fmt(BR[0].every)}`;
+  return SC.filter(s=>BR.some(b=>b.sec===s.i)).map(s=>{const B=BR.filter(b=>b.sec===s.i);return `${s.name}: ${pl(B.length)}, every ${fmt(B[0].every)}`;}).join(' · ')+lead;}
 
 /* ---------- undo, storage ---------- */
 /* The list of fixes (each fix with whether it was in effect) and what Fix all has tried go on the undo history with the drawing, so
@@ -949,6 +1062,7 @@ function snapAt(x,y,o={}){
   const exN=new Set((o.exclude||[]).map(([s,i])=>s+':'+i));
   if(o.shift&&o.from){const dx=w[0]-o.from[0],dy=w[1]-o.from[1],L=Math.hypot(dx,dy),a=Math.round(Math.atan2(dy,dx)/(Math.PI/12))*(Math.PI/12),dir=[Math.cos(a),Math.sin(a)];w=[o.from[0]+dir[0]*L,o.from[1]+dir[1]*L];
     let best=null,bd=r;G.flat.forEach((fs,s)=>fs.forEach((f,i)=>{for(let k=0;k<f.length-1;k++){const e=sub(f[k+1],f[k]),den=cross(dir,e);if(Math.abs(den)<1e-12)continue;const ao=sub(f[k],o.from),t=cross(ao,e)/den,u=cross(ao,dir)/den;if(t<=1e-6||u<0||u>1)continue;const q=[o.from[0]+dir[0]*t,o.from[1]+dir[1]*t],d=dist(q,w);if(d<bd){bd=d;best={p:q,kind:'seg',ref:{s,i,t:(k+u)/(f.length-1)}};}}}));
+    for(const dv of G.divs||[]){const e=sub(dv.b,dv.a),den=cross(dir,e);if(Math.abs(den)<1e-12)continue;const ao=sub(dv.a,o.from),t=cross(ao,e)/den,u=cross(ao,dir)/den;if(t<=1e-6||u<0||u>1)continue;const q=[o.from[0]+dir[0]*t,o.from[1]+dir[1]*t],d=dist(q,w);if(d<bd){bd=d;best={p:q,kind:'div'};}}
     return best||{p:w,kind:'angle'};}
   let best=null,bd=r;
   D.strokes.forEach((st,s)=>st.pts.forEach((p,i)=>{if(exN.has(s+':'+i))return;const d=dist(p,w);if(d<bd){bd=d;best={p:p.slice(),kind:'node'};}}));
@@ -962,9 +1076,13 @@ function snapAt(x,y,o={}){
   bd=Infinity;G.flat.forEach((fs,s)=>fs.forEach((f,i)=>{if(exSeg.has(s+':'+i))return;for(let k=0;k<f.length-1;k++){const h=segDist(w,f[k],f[k+1]);if(h.d>=bd||h.d>=wide)continue;
     if(h.d<r||h.d<(onRing(f[k],f[k+1])?hwRim:hwLead)){bd=h.d;best={p:h.q,kind:'seg',ref:{s,i,t:(k+h.t)/(f.length-1)}};}}}));
   if(best)return best;
+  /* a division line is a line to finish on too (it is not a stroke, so nothing is split: the point lies on it) */
+  for(const dv of G.divs||[]){const h=segDist(w,dv.a,dv.b);if(h.d<bd&&(h.d<r||h.d<Math.max(hwLead,1.5*gapW()+4/view.s))){bd=h.d;best={p:h.q,kind:'div'};}}
+  if(best)return best;
   if(D.settings.grid){const g=gridStep(),gp=[Math.round(w[0]/g)*g,Math.round(w[1]/g)*g];
     /* a grid point that falls on a line is a point on that line, so it finishes a drawing like any other click on a line */
     bd=1e-3;G.flat.forEach((fs,s)=>fs.forEach((f,i)=>{if(exSeg.has(s+':'+i))return;for(let k=0;k<f.length-1;k++){const h=segDist(gp,f[k],f[k+1]);if(h.d<bd){bd=h.d;best={p:h.q,kind:'seg',ref:{s,i,t:(k+h.t)/(f.length-1)}};}}}));
+    for(const dv of G.divs||[]){const h=segDist(gp,dv.a,dv.b);if(h.d<bd){bd=h.d;best={p:h.q,kind:'div'};}}
     return best||{p:gp,kind:'grid'};}
   return {p:w,kind:'free'};}
 const lastDrawPt=()=>ui.draw?ui.draw.pts[ui.draw.pts.length-1]:null;
@@ -996,7 +1114,7 @@ function hint(){const t=ui.tool,d=ui.draw;let h='';
   else if(ui.mode==='sheets')h=`Pieces nested by shape on each glass’s sheets, ${fmt(D.settings.nestGap)} apart and ${D.settings.sheetMg?fmt(D.settings.sheetMg)+' from the edge':'right to the edge'}, streaky glass kept to its grain. The dashed box is the glass each colour needs. Red numbers give a cutting order: break along the red dashed lines first, then cut each piece from its strip. Switch to Glass or Pattern to edit.`;
   else if(ui.phMove&&photo)h='Drag to move the photo. Use the Size slider in the Photo section to scale it.';
   else if(t==='pen')h='Drag to draw a smooth line. Start and end on other lines; short overshoots are trimmed.';
-  else if(t==='select')h='Drag a point to move it. Drag a line to bend it; double-click to straighten. Click a piece for its size.';
+  else if(t==='select')h='Drag a point to move it. Drag a line to bend it; double-click to straighten. Click a piece for its size.'+(G&&G.divs&&G.divs.length?' Drag a heavy section line to move it.':'');
   else if(t==='line')h=d?'Click to add points. Clicking an existing line finishes. Shift locks angles.':'Click to start a line. Start and end on other lines so every piece closes.';
   else if(t==='curve')h=!d?'Click where the curve starts.':d.stage===1?'Click where the curve ends.':'Move to bend the curve, then click.';
   else if(t==='fill')h=ui.glass?`Click or drag across pieces to fill them with ${gname(ui.glass)}.`:'Click pieces to clear their glass.';
@@ -1041,10 +1159,14 @@ function draw(){
     c.stroke();c.restore();}
   if(mode!=='cut'){const glass=mode==='glass';c.strokeStyle=glass?'#26262a':'#111114';c.lineWidth=glass?Math.max(D.settings.method==='foil'?0.11:D.settings.came*.8,2*px):Math.max(gapW(),1.3*px);c.stroke(G.ep);c.strokeStyle=ui.checks?C.err:c.strokeStyle;c.stroke(G.lp);}
   else{c.strokeStyle=ui.checks?C.err:'#bbbbbb';c.lineWidth=2*px;c.stroke(G.lp);}
+  /* where sections join: a heavier line; reinforcing bars: thin steel-grey dashes */
+  if(G.divs.length){c.save();c.lineCap='butt';c.strokeStyle=mode==='cut'?'rgba(255,255,255,.6)':mode==='glass'?'#26262a':'#111114';c.lineWidth=mode==='cut'?2*px:Math.max(mode==='glass'?2*rimW():3*gapW(),3*px);c.beginPath();for(const d of G.divs){c.moveTo(d.a[0],d.a[1]);c.lineTo(d.b[0],d.b[1]);}c.stroke();c.restore();}
+  if(mode!=='glass'){const BR=barsOf();if(BR.length){c.save();c.lineCap='butt';c.setLineDash([9*px,6*px]);c.strokeStyle=mode==='cut'?'#c3ccd6':'#71828f';c.lineWidth=2.5*px;c.beginPath();for(const b of BR)b.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.restore();}}
   if(sel){c.strokeStyle=C.acc;c.lineWidth=3*px;c.stroke(sel.path);}
   if(hov&&ui.tool==='fill'){c.setLineDash([5*px,4*px]);c.strokeStyle=C.acc;c.lineWidth=2*px;c.stroke(hov.path);c.setLineDash([]);}
   for(const [r,col] of [[ui.selSeg,C.acc],[ui.hoverSeg,ui.tool==='erase'?C.err:C.acc]]){if(!r||!segValid(r))continue;const f=segPts(D.strokes[r.s],r.i);c.strokeStyle=col;c.lineWidth=4*px;c.beginPath();c.moveTo(f[0][0],f[0][1]);for(const q of f)c.lineTo(q[0],q[1]);c.stroke();}
   c.setTransform(dpr,0,0,dpr,0,0);
+  if(G.secs.length>1){c.save();c.textAlign='center';c.textBaseline='middle';for(const sc of G.secs){const [qx,qy]=S(sc.mid);c.font=`800 ${clamp(Math.min(sc.w,sc.h)*s*.45,14,260)}px Archivo, system-ui, sans-serif`;c.globalAlpha=mode==='glass'?.45:.14;c.fillStyle=mode==='glass'?'#ffffff':C.ink;c.fillText(sc.name,qx,qy);}c.restore();}
   if(ui.tool==='select'&&s>10){c.lineWidth=1.5;c.strokeStyle=C.ink;c.fillStyle=C.bg;for(const st of D.strokes)for(const p of st.pts){const q=S(p);c.fillRect(q[0]-3,q[1]-3,6,6);c.strokeRect(q[0]-3,q[1]-3,6,6);}
     if(ui.hoverNode){const q=S(ui.hoverNode.p);c.fillStyle=C.acc;c.fillRect(q[0]-5,q[1]-5,10,10);}}
   if(ui.nums){c.textAlign='center';c.textBaseline='middle';const glass=mode==='glass';
@@ -1067,7 +1189,7 @@ function draw(){
     c.stroke();c.fillStyle=C.acc;d.pts.forEach(p=>{const q=S(p);c.fillRect(q[0]-3.5,q[1]-3.5,7,7);});
     if(d.kind==='line'||d.stage===1){const L=dist(lastDrawPt(),sp);if(L>1e-6){const q=S(sp);pill(c,fmt(L),q[0]+14,q[1]-16);}}}
   if(ui.snap&&(ui.tool==='line'||ui.tool==='curve'||ui.dragging||(ui.tool==='pen'&&!press&&SNAPK.includes(ui.snap.kind)))&&!(d&&d.stage===2)){const q=S(ui.snap.p),k=ui.snap.kind;c.strokeStyle=C.acc;c.lineWidth=2;c.beginPath();
-    if(k==='node'||k==='vertex'||k==='own')c.rect(q[0]-6,q[1]-6,12,12);else if(k==='seg'){c.moveTo(q[0],q[1]-7);c.lineTo(q[0]+7,q[1]);c.lineTo(q[0],q[1]+7);c.lineTo(q[0]-7,q[1]);c.closePath();}else{c.moveTo(q[0]-6,q[1]);c.lineTo(q[0]+6,q[1]);c.moveTo(q[0],q[1]-6);c.lineTo(q[0],q[1]+6);}c.stroke();}
+    if(k==='node'||k==='vertex'||k==='own')c.rect(q[0]-6,q[1]-6,12,12);else if(k==='seg'||k==='div'){c.moveTo(q[0],q[1]-7);c.lineTo(q[0]+7,q[1]);c.lineTo(q[0],q[1]+7);c.lineTo(q[0]-7,q[1]);c.closePath();}else{c.moveTo(q[0]-6,q[1]);c.lineTo(q[0]+6,q[1]);c.moveTo(q[0],q[1]-6);c.lineTo(q[0],q[1]+6);}c.stroke();}
   const [bx,by]=S([P.w,P.h]);c.fillStyle=C.mute;c.font='600 13px Archivo, system-ui, sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillText(fmt(P.w),(x0+bx)/2,y0-8);c.save();c.translate(x0-8,(y0+by)/2);c.rotate(-Math.PI/2);c.fillText(fmt(P.h),0,0);c.restore();
 }
 
@@ -1076,9 +1198,9 @@ function grainArrow(c,x,y,a,col){c.save();c.translate(x,y);c.rotate(a*Math.PI/18
 
 /* ---------- freehand pen ---------- */
 function crossings(raw){const out=[];let acc=0;for(let j=0;j<raw.length-1;j++){const a=raw[j],r=sub(raw[j+1],a),L=len(r);if(L<1e-9)continue;
-  G.flat.forEach(fs=>fs.forEach(f=>{for(let k=0;k<f.length-1;k++){const q=sub(f[k+1],f[k]),den=cross(r,q);if(Math.abs(den)<1e-12)continue;const ca=sub(f[k],a),t=cross(ca,q)/den,u=cross(ca,r)/den;if(t>=0&&t<=1&&u>=0&&u<=1)out.push({j,p:[a[0]+r[0]*t,a[1]+r[1]*t],s:acc+L*t});}}));acc+=L;}
+  [...G.flat.flat(),...(G.divs||[]).map(d=>[d.a,d.b])].forEach(f=>{for(let k=0;k<f.length-1;k++){const q=sub(f[k+1],f[k]),den=cross(r,q);if(Math.abs(den)<1e-12)continue;const ca=sub(f[k],a),t=cross(ca,q)/den,u=cross(ca,r)/den;if(t>=0&&t<=1&&u>=0&&u<=1)out.push({j,p:[a[0]+r[0]*t,a[1]+r[1]*t],s:acc+L*t});}});acc+=L;}
   out.sort((x,y)=>x.s-y.s);return {list:out,total:acc};}
-const SNAPK=['node','vertex','seg'];
+const SNAPK=['node','vertex','seg','div'];
 function penFinish(p,x,y){let raw=p.raw;const L=perim(raw)-dist(raw[0],raw[raw.length-1]);
   if(raw.length<2||L<6/view.s){req();return;}
   pushUndo();
@@ -1100,7 +1222,7 @@ function status(){if(ui.mode==='preview'){$('#stat').textContent=`${G.pieces.len
   const parts=[];const hp=ui.hoverPiece>=0?G.pieces[ui.hoverPiece]:null;
   if(ui.draw&&ui.snap&&ui.draw.stage!==2){const a=lastDrawPt(),b=ui.snap.p,L=dist(a,b);parts.push(`Length ${fmt(L)} · ${Math.round(((Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI)+360)%360)}°`);}
   else if(ui.hoverSeg&&segValid(ui.hoverSeg)){const f=segPts(D.strokes[ui.hoverSeg.s],ui.hoverSeg.i);parts.push(`Line ${fmt(perim(f)-dist(f[0],f[f.length-1]))}`);}
-  else if(hp)parts.push(`Piece ${hp.num} · ${hp.g?gname(hp.g):'no glass'} · ${fmtN(hp.bb[2]-hp.bb[0])} × ${fmt(hp.bb[3]-hp.bb[1])}`);
+  else if(hp)parts.push(`Piece ${hp.num}${G.secs.length>1?' · section '+G.secs[hp.sec].name:''} · ${hp.g?gname(hp.g):'no glass'} · ${fmtN(hp.bb[2]-hp.bb[0])} × ${fmt(hp.bb[3]-hp.bb[1])}`);
   else if(ui.cursor){const w=W(...ui.cursor);parts.push(`${fmtN(w[0])}, ${fmt(w[1])}`);}
   parts.push(Math.round(view.s/96*100)+'%');$('#stat').textContent=parts.join(' · ');}
 
@@ -1119,7 +1241,7 @@ cv.addEventListener('pointerdown',e=>{
   if(ui.phMove&&photo){press.kind='photo';press.pc=[photo.cx,photo.cy];return;}
   const t=ui.tool;
   if(t==='pen'){const sn=snapAt(x,y);press.kind='pen';press.ss=SNAPK.includes(sn.kind)?sn:null;press.raw=[press.ss?sn.p.slice():W(x,y)];return;}
-  if(t==='select'){const nd=nodeAt(x,y);if(nd){press.kind='node';press.group=nd.group;return;}const sg=segAt(x,y);if(sg){press.kind='seg';press.seg=sg;return;}press.kind='empty';return;}
+  if(t==='select'){const nd=nodeAt(x,y);if(nd){press.kind='node';press.group=nd.group;return;}const sg=segAt(x,y);if(sg){press.kind='seg';press.seg=sg;return;}const dv=divAt(x,y);if(dv){press.kind='div';press.div=dv;return;}press.kind='empty';return;}
   if(t==='fill'){pushUndo();press.kind='paint';press.changed=false;paintAt(W(x,y));return;}
   press.kind=t==='erase'?'erase':'draw';
 });
@@ -1135,6 +1257,7 @@ cv.addEventListener('pointermove',e=>{
     if(k==='pan'||k==='empty'){if(press.moved){ui.moved=true;view.ox=press.ox+x-press.x;view.oy=press.oy+y-press.y;cv.style.cursor='grabbing';req();}return;}
     if(k==='node'&&press.moved){if(!press.started){pushUndo();press.started=true;ui.dragging=true;}const sn=snapAt(x,y,{exclude:press.group});ui.snap=sn;moveGroup(press.group,sn.p);rebuildSoon();return;}
     if(k==='seg'&&press.moved){if(!press.started){pushUndo();press.started=true;}const st=D.strokes[press.seg.s],i=press.seg.i;own(st);st.c[i]=bendCtrl(st.pts[i],st.pts[i+1],W(x,y));rebuildSoon();return;}
+    if(k==='div'&&press.moved){if(!press.started){pushUndo();press.started=true;}const L=D.panel.split[press.div.ax],v=divPos(press.div,W(x,y));if(L[press.div.i]!==v){L[press.div.i]=v;rebuildSoon();}return;}
     if(k==='paint'){paintAt(W(x,y));return;}}
   hover(x,y);
 });
@@ -1143,7 +1266,7 @@ function hover(x,y){const t=ui.tool,w=W(x,y);
   if(ui.mode==='window'){ui.hoverPiece=-1;ui.hoverSeg=null;ui.hoverNode=null;ui.snap=null;if(!ui.space){const ht=winHit(x,y);cv.style.cursor=ht?(ht.m?'grab':'crosshair'):'default';}status();return;}
   if((t==='line'||t==='curve'||t==='pen')){ui.snap=ui.draw&&ui.draw.stage===2?null:snapAt(x,y,{from:lastDrawPt(),shift:ui.shift&&!!ui.draw});ui.hoverPiece=-1;}
   else{ui.hoverNode=t==='select'?nodeAt(x,y):null;ui.hoverSeg=(t==='select'||t==='erase')&&!ui.hoverNode?segAt(x,y):null;const p=pieceAt(w);ui.hoverPiece=p?G.pieces.indexOf(p):-1;
-    if(!ui.space)cv.style.cursor=t==='select'?(ui.hoverNode?'move':ui.hoverSeg?'grab':'default'):'crosshair';}
+    if(!ui.space)cv.style.cursor=t==='select'?(ui.hoverNode?'move':ui.hoverSeg?'grab':divCur(x,y)):'crosshair';}
   status();req();}
 function endPress(e){ptrs.delete(e.pointerId);
   if(pinch){if(ptrs.size<2)pinch=null;press=null;return;}
@@ -1151,6 +1274,7 @@ function endPress(e){ptrs.delete(e.pointerId);
   if(p.kind==='pen'){penFinish(p,x,y);return;}
   if(p.kind==='photo'){savePhoto();return;}
   if(p.kind==='wcorner'||p.kind==='wmove'){ui.winDrag=false;if(p.moved){if(tidyWin())toast('The corners were put back in order, top left first.');saveWin();}hint();const ht=winHit(x,y);cv.style.cursor=ht?(ht.m?'grab':'crosshair'):'default';req();return;}
+  if(p.kind==='div'){if(p.started){rbq&&cancelAnimationFrame(rbq);rbq=0;rebuild(true);}else{const pc=pieceAt(W(x,y));ui.selPt=pc?pc.lab.slice():null;ui.selSeg=null;renderSide();req();}return;}
   if(p.kind==='pan'||p.kind==='empty'){cv.style.cursor=ui.space?'grab':ui.tool==='select'?'default':'crosshair';if(p.kind==='empty'&&!p.moved){const pc=pieceAt(W(x,y));ui.selPt=pc?pc.lab.slice():null;ui.selSeg=null;renderSide();req();}return;}
   if(p.kind==='node'){if(p.started){const sn=snapAt(x,y,{exclude:p.group});if(sn.kind==='seg'){const q=splitAt(sn.ref);p.group.forEach(gi=>{if(gi[0]===sn.ref.s&&gi[1]>sn.ref.i)gi[1]++;});moveGroup(p.group,q);}else moveGroup(p.group,sn.p);rbq&&cancelAnimationFrame(rbq);rbq=0;rebuild(true);}ui.snap=null;req();return;}
   if(p.kind==='seg'){if(p.started){const st=D.strokes[p.seg.s],i=p.seg.i;if(st.c[i]&&dist(st.c[i],lerp(st.pts[i],st.pts[i+1],.5))<0.03)st.c[i]=null;rbq&&cancelAnimationFrame(rbq);rbq=0;rebuild(true);return;}
@@ -1324,26 +1448,28 @@ function cutList(){const st=D.settings,N=nest(),how=st.glassBy,wf=1+st.waste/100
   const mats=[],ft=v=>v/12,n=G.pieces.length,seam=ft(G.inner+G.border),mm=metric();
   /* the assumed rate behind each line, marked when it differs from the default, for checking against real jobs */
   const rt=(k,f)=>f(st[k])+(st[k]===SET0[k]?' (default)':` (default ${f(SET0[k])})`),pc=v=>v+'% extra for offcuts';
-  const oz=v=>mm?(v*93.0102).toFixed(0)+' g per m of seam, each side':v+' oz per ft of seam, each side',joz=v=>mm?(v*28.3495).toFixed(1)+' g per joint, each side':v+' oz per joint, each side',pf=v=>mm?(v*1.03066).toFixed(1)+' m of seam per 100 ml':v+' ft of seam per fl oz',rb=v=>'a bar when a side is over '+fmt(v);
+  const oz=v=>mm?(v*93.0102).toFixed(0)+' g per m of seam, each side':v+' oz per ft of seam, each side',joz=v=>mm?(v*28.3495).toFixed(1)+' g per joint, each side':v+' oz per joint, each side',pf=v=>mm?(v*1.03066).toFixed(1)+' m of seam per 100 ml':v+' ft of seam per fl oz',rb=v=>v>0?'a bar when a side is over '+fmt(v):'never';
   const RATE={foil:rt('cameWaste',pc)+', 1/2 in overlap per piece',came:rt('cameWaste',pc),border:rt('cameWaste',pc),solder:st.method==='foil'?rt('solderOz',oz):rt('jointOz',joz),patina:rt('patFt',pf),rebar:rt('rebarAt',rb)};
   const add=(key,name,q,base,typed,sub)=>{const pp=matPrice(key,typed);mats.push({key,name,q,base,txt:qtyTxt(q,base),sub,rate:RATE[key],per:pp.per,it:pp.it,bad:pp.bad,cost:q*pp.per,len:base==='ft'?q*12:0});};
   const sticks=q=>{const k=Math.ceil(q/6-1e-9);return `${k} × ${mm?'1.8 m':'6 ft'} length${k===1?'':'s'}`;};
   if(st.method==='foil'){const q=ft((per+0.5*n)*cw);add('foil',`Copper foil ${wlab(st.foilW)}`,q,'ft',st.foilPrice,`every piece edge, ${st.cameWaste}% extra · ${Math.ceil(q/108-1e-9)} roll${q>108?'s':''} of 36 yd`);}
-  else add('came',`Lead H came ${wlab(st.came)}`,ft(G.inner*cw),'ft',st.cameH,`inside lines, ${st.cameWaste}% extra · ${sticks(ft(G.inner*cw))}`);
-  if(st.edge!=='none'){const q=ft(G.border*cw);add('border',`${st.edge==='zinc'?'Zinc U came':st.edge==='u'?'Lead U came':'Lead H came'} ${wlab(st.edgeW)}, border`,q,'ft',st.cameU,`around the panel, ${st.cameWaste}% extra · ${sticks(q)}`);}
+  /* where sections join, each section has its own border came instead of H came: the division lines count as border, once per section */
+  else{const q=ft(Math.max(0,G.inner-(G.divLen||0))*cw);add('came',`Lead H came ${wlab(st.came)}`,q,'ft',st.cameH,`inside lines, ${st.cameWaste}% extra · ${sticks(q)}`);}
+  if(st.edge!=='none'){const SC=G.secs||[],q=ft((SC.length>1?SC.reduce((s,x)=>s+x.per,0):G.border)*cw);add('border',`${st.edge==='zinc'?'Zinc U came':st.edge==='u'?'Lead U came':'Lead H came'} ${wlab(st.edgeW)}, border`,q,'ft',st.cameU,`${SC.length>1?`around ${SC.length} sections`:'around the panel'}, ${st.cameWaste}% extra · ${sticks(q)}`);}
   if(st.method==='foil')add('solder','Solder 60/40',seam*2*st.solderOz/16,'lb',st.solderPrice,`${qtyTxt(seam,'ft')} of seams, both sides`);
   else add('solder','Solder 60/40',(G.joints||0)*2*st.jointOz/16,'lb',st.solderPrice,`${G.joints||0} joints, both sides`);
   if(st.patina)add('patina','Patina',seam*2/st.patFt,'floz',st.patinaPrice,`${qtyTxt(seam,'ft')} of seams, both sides`);
-  const P=D.panel;if(Math.max(P.w,P.h)>st.rebarAt+1e-9){const k=Math.max(1,Math.ceil(P.h/st.rebarAt-1e-9)-1);add('rebar','Reinforcing bar',ft(k*P.w),'ft',st.rebarPrice,`${k} bar${k>1?'s':''} × ${fmt(P.w)} across, every ${fmt(P.h/(k+1))}`);}
+  const BR=barsOf();if(BR.length)add('rebar','Reinforcing bar',ft(BR.reduce((s,b)=>s+b.len,0)),'ft',st.rebarPrice,barText(BR));
   const total=glass+mats.reduce((s,m)=>s+m.cost,0),auto=n*st.minPer/60,hrs=st.labHrs>=0?st.labHrs:auto,labour=r2(hrs*st.labor),mk=total*st.markup/100,sell=r2(total+mk),sub=r2(sell+labour),tax=r2(sub*st.tax/100),price=r2(sub+tax);
   return {rows:rows.filter(r=>r.n),un,area:areaT,glass,mats,total,auto,hrs,labour,mk,sell,sub,tax,price};}
 function renderSide(){const cl=cutList(),u=metric(),st=D.settings;
-  $('#fSize').textContent=`${fmtN(D.panel.w)} × ${fmtN(D.panel.h)}`;$('#fSizeU').textContent=u?'centimetres':'inches';
+  $('#fSize').textContent=`${fmtN(D.panel.w)} × ${fmtN(D.panel.h)}`;$('#fSizeU').textContent=(u?'centimetres':'inches')+(G.secs.length>1?` · ${G.secs.length} sections`:'');
+  $('#secnote').textContent=G.secs.length>1?`Each section is made as its own panel with its own border came, then they are joined at the heavy lines. Drag a heavy line with the Select tool to move it. `+G.secs.map(sc=>`${sc.name}: ${fmtN(sc.w)} × ${fmt(sc.h)}`).join(' · '):'Large windows are easier to build and carry in sections, each with its own border came.';
   $('#fPieces').textContent=G.pieces.length;$('#fPieces').nextElementSibling.textContent=G.pieces.length===1?'piece':'pieces';$('#fArea').textContent=areaN(cl.area);$('#fAreaU').textContent=(u?'m²':'sq ft')+' of glass';$('#fCost').textContent='$'+Math.round(cl.total);
   const fp=finalPrice(cl);$('#fQuote').textContent=money(fp.total);$('#fQuoteU').textContent=(fp.over?'price set by hand':'quote total')+(st.tax>0?` + ${st.tax}% tax`:'');
   const bad=t=>t?` · <span class=bad>${esc(t)}</span>`:'',src=it=>it?` · ${esc(it.s?it.s+' ':'')}${esc(it.sku)}`:'';
   let h=`<thead><tr><th>Glass</th><th class=n>Pcs</th><th class=n>Sheets</th><th class=n>${u?'m²':'Sq ft'}</th><th class=n title="${OFFT}">Offcuts</th><th class=n>Cost</th></tr></thead><tbody>`;
-  cl.rows.forEach(r=>h+=`<tr><td><span class=sw style="background:${r.g.color}"></span>${esc(r.g.name)}<small>${dimsLabel(r.dims)} sheets${r.n2?(r.big?' · <span style="color:var(--err)">'+esc(bigText(r.n2))+'</span>':' · order '+esc(needText(r.n2))):''}${st.glassBy==='area'?` · <span title="${ALLT}">${allowTxt(st.waste)}</span>`:''}${src(r.it)}${bad(r.bad)}</small></td><td class=n>${r.n}</td><td class=n${r.big?' style="color:var(--err)" title="A piece is bigger than the sheet"':''}>${r.sheets}${r.big?'!':''}</td><td class=n>${areaN(r.buy)}</td><td class=n title="${offTxt(r.waste)}. ${OFFT}">${Math.round(r.waste*100)}%</td><td class=n>${money(r.cost)}</td></tr>`);
+  cl.rows.forEach(r=>h+=`<tr><td><span class=sw style="background:${r.g.color}"></span>${esc(r.g.name)}<small>${r.g.code?esc(catLabel(r.g))+' · ':''}${dimsLabel(r.dims)} sheets${r.n2?(r.big?' · <span style="color:var(--err)">'+esc(bigText(r.n2))+'</span>':' · order '+esc(needText(r.n2))):''}${st.glassBy==='area'?` · <span title="${ALLT}">${allowTxt(st.waste)}</span>`:''}${src(r.it)}${bad(r.bad)}</small></td><td class=n>${r.n}</td><td class=n${r.big?' style="color:var(--err)" title="A piece is bigger than the sheet"':''}>${r.sheets}${r.big?'!':''}</td><td class=n>${areaN(r.buy)}</td><td class=n title="${offTxt(r.waste)}. ${OFFT}">${Math.round(r.waste*100)}%</td><td class=n>${money(r.cost)}</td></tr>`);
   if(cl.un.n)h+=`<tr class=un><td><span class="sw hz"></span>No glass yet</td><td class=n>${cl.un.n}</td><td class=n colspan=4>–</td></tr>`;
   h+='<tr class=hd><td colspan=6>Materials</td></tr>';
   cl.mats.forEach(m=>h+=`<tr><td colspan=3>${esc(m.name)}<small>${esc(m.sub)}${src(m.it)}${bad(m.bad)}</small></td><td class=n colspan=2>${m.txt}</td><td class=n>${money(m.cost)}</td></tr>`);
@@ -1365,7 +1491,7 @@ function showSug(it){const g=it&&sugCands(it).length?suggestLine(it):it&&it.nk?{
 function renderSel(){const p=selPiece(),el=$('#selcard');
   if(p){const w=p.bb[2]-p.bb[0],h=p.bb[3]-p.bb[1];el.hidden=false;
     const dir=p.g&&DIRTEX.has(gmap.get(p.g)?.tex);
-    el.innerHTML=`<div class=selh><b>Piece ${p.num}</b><button type=button class=lnk data-a=clear>Done</button></div><label class=fld for=selglass>Glass<select id=selglass><option value="">No glass</option>${D.glass.map(g=>`<option value="${esc(g.id)}"${g.id===p.g?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label><dl class=dl><div><dt>Size</dt><dd>${fmtN(w)} × ${fmt(h)}</dd></div><div><dt>Area</dt><dd>${areaSmall(p.ar)}</dd></div><div><dt>Edge length</dt><dd>${fmt(p.per)}</dd></div><div><dt>Widest point</dt><dd>${fmt(2*p.r)}</dd></div></dl>`+
+    el.innerHTML=`<div class=selh><b>Piece ${p.num}</b><button type=button class=lnk data-a=clear>Done</button></div><label class=fld for=selglass>Glass<select id=selglass><option value="">No glass</option>${D.glass.map(g=>`<option value="${esc(g.id)}"${g.id===p.g?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label><dl class=dl>${G.secs.length>1?`<div><dt>Section</dt><dd>${G.secs[p.sec].name}</dd></div>`:''}<div><dt>Size</dt><dd>${fmtN(w)} × ${fmt(h)}</dd></div><div><dt>Area</dt><dd>${areaSmall(p.ar)}</dd></div><div><dt>Edge length</dt><dd>${fmt(p.per)}</dd></div><div><dt>Widest point</dt><dd>${fmt(2*p.r)}</dd></div></dl>`+
       (dir?`<label class=fld for=selgrain>Grain direction: <output id=selgo>${Math.round(p.ga||0)}°</output><input class=rng type=range id=selgrain min=0 max=179 step=1 value="${Math.round(p.ga||0)}"></label><div class=rowb><button type=button class=btn data-a=g0>Across</button><button type=button class=btn data-a=g90>Up and down</button><button type=button class=btn data-a=gall>Use for all ${esc(gname(p.g))}</button></div>`:'');return;}
   if(ui.selSeg&&segValid(ui.selSeg)){const st=D.strokes[ui.selSeg.s],f=segPts(st,ui.selSeg.i),curved=!!st.c[ui.selSeg.i];let L=0;for(let k=0;k<f.length-1;k++)L+=dist(f[k],f[k+1]);el.hidden=false;
     el.innerHTML=`<div class=selh><b>${curved?'Curved line':'Line'}</b><button type=button class=lnk data-a=clear>Done</button></div><dl class=dl><div><dt>Length</dt><dd>${fmt(L)}</dd></div><div><dt>Starts at</dt><dd>${fmtN(f[0][0])}, ${fmtN(f[0][1])}</dd></div></dl><div class=rowb>${curved?'<button type=button class=btn data-a=straight>Straighten</button>':''}<button type=button class=btn data-a=del>Delete line</button></div>`;return;}
@@ -1374,7 +1500,7 @@ function supOpts(sel){const L=plSuppliers();if(sel&&!L.some(s=>s.toLowerCase()==
 function gkText(g){const d=sheetOf(g),r=skuPrice({s:g.sup||'',sku:g.sku},'sqft',d[0]*d[1]);return r?(r.per!=null?`${r.it.item||r.it.sku}${r.it.s&&!(r.it.item||'').toLowerCase().includes(r.it.s.toLowerCase())?' ('+r.it.s+')':''}: ${perTxt(r.per,'sqft')}`:r.bad):'';}
 function renderGlass(){const u=metric(),k=u?2.54:1,dl=dimsLabel(SHEETS[D.settings.sheet]);
   const more=g=>{const sk=g.sheet==='custom'?'custom':SHEETS[g.sheet]?g.sheet:'',e=esc(g.id),t=gkText(g),bad=g.sku&&!glassPrice(g).it;
-    return `<div class=gmore><select class=gt id="gt-${e}" aria-label="Texture of ${esc(g.name)}">${Object.entries(TEX).map(([k,v])=>`<option value="${k}"${g.tex===k?' selected':''}>${v}${DIRTEX.has(k)?' (has a grain)':''}</option>`).join('')}</select>`+
+    return `<div class=gmore>${g.code?`<span class="skuv gcat">${esc(catNote(g))}</span>`:''}<select class=gt id="gt-${e}" aria-label="Texture of ${esc(g.name)}">${Object.entries(TEX).map(([k,v])=>`<option value="${k}"${g.tex===k?' selected':''}>${v}${DIRTEX.has(k)?' (has a grain)':''}</option>`).join('')}</select>`+
       `<div class=gsrow><select class=gs id="gs-${e}" aria-label="Sheet size of ${esc(g.name)}"><option value="">Default sheets (${dl})</option>${Object.entries(SHEETS).map(([key,d])=>`<option value="${key}"${sk===key?' selected':''}>${dimsLabel(d)} sheets</option>`).join('')}<option value="custom"${sk==='custom'?' selected':''}>Custom sheet size…</option></select>`+
       (sk==='custom'?`<span class=gsz><input type=number class=gh min=1 step=0.5 value="${+(g.sh*k).toFixed(2)}" aria-label="Sheet height (${u?'cm':'in'})"> × <input type=number class=gw min=1 step=0.5 value="${+(g.sw*k).toFixed(2)}" aria-label="Sheet width (${u?'cm':'in'}), along the grain" title="Width: the grain runs this way"></span>`:'')+'</div>'+
       `<div class=gsrow><select class=gsup id="gsup-${e}" aria-label="Supplier for ${esc(g.name)}">${supOpts(g.sup)}</select><input class=gk id="gk-${e}" list=pldl autocomplete=off placeholder="SKU (optional)" value="${esc(g.sku||'')}" aria-label="Supplier SKU for ${esc(g.name)}"></div><span class="skuv gkv${bad?' bad':''}">${esc(t)}</span></div>`;};
@@ -1391,6 +1517,7 @@ function syncInputs(){const st=D.settings,u=metric();$('#name').value=D.name;
   opt('mina',MINAS,v=>u?(v*6.4516).toFixed(1)+' cm²':v+' sq in',st.minA);opt('sharpa',SHARPS,v=>v+'°',st.sharpA);opt('minr',MINRS,v=>(u?(v*25.4).toFixed(0)+' mm':frac(v,64)+' in')+' radius',st.minR);
   $('#cameL').hidden=st.method==='foil';$('#foilwL').hidden=st.method!=='foil';$('#edgewL').hidden=st.edge==='none';$('#allowNote').textContent=`The ${st.method==='foil'?'gap':'heart'} is the width between pieces; the cartoon prints lines this wide. `+allowText()+(st.edge!=='none'?' Panel size is measured to the outside of the border came.':'');
   $('#pwL').textContent=`Width (${u?'cm':'in'})`;$('#phL').textContent=`Height (${u?'cm':'in'})`;$('#pw').value=fmtN(D.panel.w);$('#ph').value=fmtN(D.panel.h);
+  {const sp=splitOf(),ns=[1,2,3,4,5,6];opt('secx',ns,String,sp.x.length+1);opt('secy',ns,String,sp.y.length+1);}
   $('#gridb').setAttribute('aria-pressed',st.grid);$('#waste').value=st.waste;
   const lu=u?'m':'ft';$('#foilp').value=+(st.foilPrice*LEN_K()).toFixed(3);$('#cameh').value=+(st.cameH*LEN_K()).toFixed(2);$('#cameu').value=+(st.cameU*LEN_K()).toFixed(2);
   $('#foilpL').firstChild.textContent=`Foil $ per ${lu}`;$('#camehL').firstChild.textContent=`H came $ per ${lu}`;$('#cameuL').firstChild.textContent=`Border came $ per ${lu}`;
@@ -1400,7 +1527,7 @@ function syncInputs(){const st=D.settings,u=metric();$('#name').value=D.name;
   $('#camew').value=st.cameWaste;$('#soldoz').value=+(st.solderOz*(u?93.0102:1)).toFixed(2);$('#jointoz').value=+(st.jointOz*(u?28.3495:1)).toFixed(2);$('#patft').value=+(st.patFt*(u?1.03066:1)).toFixed(1);
   $('#soldozL').firstChild.textContent=u?'Solder per m of seam, each side (g)':'Solder per ft of seam, each side (oz)';$('#jointozL').firstChild.textContent=u?'Solder per joint, each side (g)':'Solder per joint, each side (oz)';
   $('#patftL').firstChild.textContent=u?'Seam length per 100 ml of patina (m)':'Seam length per fl oz of patina (ft)';$('#soldozL').hidden=st.method!=='foil';$('#jointozL').hidden=st.method==='foil';
-  $('#rebarat').innerHTML=REBARS.map(v=>`<option value="${v}">${u?Math.round(v*2.54)+' cm':v+' in'}</option>`).join('');$('#rebarat').value=String(st.rebarAt);$('#patina').checked=st.patina;
+  $('#rebarat').innerHTML=REBARS.map(v=>`<option value="${v}">${!v?'Never':u?Math.round(v*2.54)+' cm':v+' in'}</option>`).join('');$('#rebarat').value=String(st.rebarAt);$('#patina').checked=st.patina;
   $('#lhrs').value=st.labHrs>=0?st.labHrs:'';$('#tax').value=st.tax;
   $('#paper').value=st.paper;$('#sheets').value=st.sheets;$('#cutlay').innerHTML=Object.entries(CUTLAY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#cutlay').value=st.cutLay;
   $('#sheet').innerHTML=Object.entries(SHEETS).map(([k,[a,b]])=>`<option value="${k}">${u?Math.round(b*2.54)+' × '+Math.round(a*2.54)+' cm':b+' × '+a+' in'}</option>`).join('');$('#sheet').value=st.sheet;$('#ngap').innerHTML=NGAPS.map(v=>`<option value="${v}">${u?(v*25.4).toFixed(1)+' mm':frac(v,64)+' in'}</option>`).join('');$('#ngap').value=String(st.nestGap);opt('smg',MARGS,v=>v?ins(v):'None',st.sheetMg);
@@ -1613,25 +1740,35 @@ function buildPDF(dry){
   page(PW,PH);
   text(m,m+0.2,name,20,true);
   text(m,m+0.5,`${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel, ${G.pieces.length} pieces, ${method}, ${gapLabel()} gap`,10);
+  /* sections (when more than one) and reinforcing bars: sizes on the cover, outlines and letters on the drawings, bars listed */
+  const SC=G.secs,nsec=SC.length>1,BR=barsOf(),divL=G.divs.map(d=>[d.a,d.b]),segL=(X,Y,L)=>L.map(d=>d.map((q,i)=>`${X(q[0])} ${Y(q[1])} ${i?'l':'m'}`).join(' ')).join('\n');
+  if(nsec)layWrap(`Built in ${SC.length} sections, each with its own border came: `+SC.map(sc=>`${sc.name} ${fmtN(sc.w)} x ${fmt(sc.h)}`).join(', ')+'.',9,PW-2*m-1.3).slice(0,2).forEach((l,i)=>text(m,m+.72+i*.16,l,9));
   o.push(`0 G 0.8 w ${f((PW-m-1)*72)} ${f((PH-m-1)*72)} 72 72 re S`);text(PW-m-.5,m+.55,'1 in',9,true,'c');
   text(PW-m,m+1.2,'Print at 100% (Actual size). This square must measure 1 inch.',7.5,false,'r');
   const top=m+1.45,bw=b[2]-b[0],bh=b[3]-b[1],boxW=PW-2*m,boxH=Math.min(4.4,PH-top-4.6),k=Math.min(boxW/bw,boxH/bh),tx=m+(boxW-bw*k)/2;
   const TX=x=>f((tx+(x-b[0])*k)*72),TY=y=>f((ph-(top+(y-b[1])*k))*72);
   G.pieces.forEach(p=>o.push(`${p.g?rgb(gcol(p.g)):'0.93 0.93 0.93'} rg ${ring(p.P,TX,TY)} ${p.holes.map(h=>ring(h,TX,TY)).join(' ')} f*`));
   o.push('0.15 0.15 0.17 RG 0.6 w 1 J 1 j');o.push(edges(TX,TY)+' S');
+  if(nsec){o.push('1.8 w '+segL(TX,TY,divL)+' S 0 g');SC.forEach(sc=>text(tx+(sc.mid[0]-b[0])*k,top+(sc.mid[1]-b[1])*k+.05,'Section '+sc.name,9,true,'c'));}
+  if(BR.length)o.push('0.42 0.48 0.55 RG 0.9 w [3 2] 0 d '+segL(TX,TY,BR.map(x=>x.pts))+' S [] 0 d');
   o.push('0.14 0.28 0.84 RG 0.14 0.28 0.84 rg 0.7 w [3 2] 0 d');
   for(let r=0;r<T.nr;r++)for(let c=0;c<T.nc;c++){const x0=b[0]+c*(T.cw-ov),y0=b[1]+r*(T.ch-ov),x1=Math.min(x0+T.cw,b[2]),y1=Math.min(y0+T.ch,b[3]);o.push(`${TX(x0)} ${TY(y1)} ${f((x1-x0)*k*72)} ${f((y1-y0)*k*72)} re S`);text(tx+(x0-b[0])*k+.06,top+(y0-b[1])*k+.17,tname(r,c),8,true);}
   o.push('[] 0 d 0 g 0 G');
   let y=top+bh*k+0.45;const R=[m+3.7,m+4.75,m+5.8,m+6.6,PW-m],ua=metric()?'m2':'sq ft';
   text(m,y,'Glass',9,true);['Pieces','Area '+ua,st.glassBy==='area'?'+'+st.waste+'% allowance':st.glassBy==='sheets'?'Full sheets':'Glass needed','Price','Cost'].forEach((h,i)=>text(R[i],y,h,9,true,'r'));
   const rule=yy=>o.push(`0.75 G 0.5 w ${f(m*72)} ${f((ph-yy)*72)} m ${f((PW-m)*72)} ${f((ph-yy)*72)} l S 0 G`);rule(y+.08);y+=.27;
-  cl.rows.forEach(r=>{o.push(`${rgb(r.g.color)} rg ${f(m*72)} ${f((ph-y)*72)} 8 8 re f 0 g`);text(m+.17,y,r.g.name,9);[String(r.n),areaN(r.a),areaN(r.buy),'$'+(r.pp*AREA_K()).toFixed(2),money(r.cost)].forEach((v,i)=>text(R[i],y,v,9,false,'r'));y+=.22;});
+  cl.rows.forEach(r=>{o.push(`${rgb(r.g.color)} rg ${f(m*72)} ${f((ph-y)*72)} 8 8 re f 0 g`);text(m+.17,y,glassOrd(r.g,9,3.2),9);[String(r.n),areaN(r.a),areaN(r.buy),'$'+(r.pp*AREA_K()).toFixed(2),money(r.cost)].forEach((v,i)=>text(R[i],y,v,9,false,'r'));y+=.22;});
   if(cl.un.n){text(m+.17,y,'No glass yet',9);text(R[0],y,String(cl.un.n),9,false,'r');text(R[1],y,areaN(cl.un.a),9,false,'r');y+=.22;}
   cl.mats.forEach(mt=>{text(m,y,mt.name,9);text(R[2],y,mt.txt,9,false,'r');text(R[4],y,money(mt.cost),9,false,'r');y+=.22;});
   rule(y-.12);y+=.08;text(m,y,'Materials total',10,true);text(R[4],y,money(cl.total),10,true,'r');y+=.45;
   if(y>PH-m-.6){page(PW,PH);y=m+.3;}
+  if(nsec||BR.length){text(m,y,nsec?'Sections and reinforcing bars':'Reinforcing bars',11,true);y+=.24;
+    const ln=t=>{if(y>PH-m-.3){page(PW,PH);y=m+.3;}text(m,y,t,8);y+=.17;};
+    if(nsec)SC.forEach(sc=>ln(`Section ${sc.name}: ${fmtN(sc.w)} x ${fmt(sc.h)}, ${G.pieces.filter(p=>p.sec===sc.i).length} pieces, ${fmt(sc.per)} around`));
+    BR.forEach(x=>ln(`Bar ${x.n}${nsec?', section '+SC[x.sec].name:''}, ${fmt(x.len)}${x.lead?', soldered along a lead line':', straight across'}`));
+    y+=.25;if(y>PH-m-.6){page(PW,PH);y=m+.3;}}
   text(m,y,'Pieces',11,true);y+=.24;const colW=(PW-2*m)/4;let col=0,y0p=y;
-  G.pieces.forEach(p=>{if(y>PH-m){col++;y=y0p;if(col>3){page(PW,PH);col=0;y=y0p=m+.3;}}text(m+col*colW,y,`${p.num}  ${p.g?gname(p.g):'no glass'}`,8);y+=.17;});
+  G.pieces.forEach(p=>{if(y>PH-m){col++;y=y0p;if(col>3){page(PW,PH);col=0;y=y0p=m+.3;}}text(m+col*colW,y,`${p.num}  ${p.g?gname(p.g):'no glass'}${nsec?', section '+SC[p.sec].name:''}`,8);y+=.17;});
   if(dry)return pages.length;
   /* full-size tiles */
   const kinds=st.sheets==='both'?['cartoon','cut']:[st.sheets];
@@ -1639,8 +1776,12 @@ function buildPDF(dry){
   for(const kind of kinds)for(let r=0;r<T.nr;r++)for(let c=0;c<T.nc;c++){
     page(T.pw,T.ph);const ox=b[0]+c*(T.cw-ov),oy=b[1]+r*(T.ch-ov),X=x=>f((ms+x-ox)*72),Y=yy=>f((ph-(mt+yy-oy))*72),cb=T.ph-mb;
     o.push(`q ${f(ms*72)} ${f(mb*72)} ${f(T.cw*72)} ${f(T.ch*72)} re W n 1 J 1 j 0 G 0 g`);
-    if(kind==='cartoon'){o.push(`${f(Math.max(gap,0.01)*72)} w`);o.push(edges(X,Y)+' S');}
-    else{o.push('0.7 w');G.pieces.forEach(p=>{const Q=insetOf(p);if(Q)o.push(ring(Q,X,Y)+' S');});}
+    /* each section's letter, large and pale, in the middle of the part of it on this tile */
+    if(nsec){o.push('0.86 g');SC.forEach(sc=>{const x0=Math.max(sc.bb[0],ox),x1=Math.min(sc.bb[2],ox+T.cw),y0=Math.max(sc.bb[1],oy),y1=Math.min(sc.bb[3],oy+T.ch),cx=(x0+x1)/2,cy=(y0+y1)/2;if(x1-x0<1||y1-y0<1||!inPoly([cx,cy],sc.P))return;
+      const fs=clamp(Math.min(x1-x0,y1-y0)*72*.45,24,160);text(ms+cx-ox,mt+cy-oy+fs/72*.35,sc.name,fs,true,'c');});o.push('0 g');}
+    if(kind==='cartoon'){o.push(`${f(Math.max(gap,0.01)*72)} w`);o.push(edges(X,Y)+' S');if(nsec)o.push(`${f(Math.max(3*gap,0.06)*72)} w `+segL(X,Y,divL)+' S');
+      if(BR.length){o.push('0.42 0.48 0.55 RG 0.42 0.48 0.55 rg 1.4 w [7 4] 0 d '+segL(X,Y,BR.map(x=>x.pts))+' S [] 0 d');BR.forEach(x=>{const q=x.pts[0];text(ms+q[0]-ox+.25,mt+q[1]-oy-.07,'Bar '+x.n,7);});o.push('0 G 0 g');}}
+    else{if(nsec)o.push('0.6 G 2.2 w '+segL(X,Y,divL)+' S 0 G');o.push('0.7 w');G.pieces.forEach(p=>{const Q=insetOf(p);if(Q)o.push(ring(Q,X,Y)+' S');});}
     G.pieces.forEach(p=>{const [lx,ly]=p.lab;if(lx<ox-1||lx>ox+T.cw+1||ly<oy-1||ly>oy+T.ch+1)return;const fs=clamp(p.r*72*.7,6,16),nm=p.g&&p.r>0.32?gname(p.g):'';
       text(ms+lx-ox,mt+ly-oy+(nm?-0.03:fs/72*.35),String(p.num),fs,true,'c');if(nm&&tw(nm,6.5)<p.r*2*72*.95)text(ms+lx-ox,mt+ly-oy+.13,nm,6.5,false,'c');
       if(p.g&&p.r>0.3&&DIRTEX.has(gmap.get(p.g)?.tex)){const a=(p.ga||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a),cx=ms+lx-ox,cy=mt+ly-oy+(nm?.27:.2),L=.2,P2=(u,v)=>`${f((cx+u*co-v*si)*72)} ${f((ph-(cy+u*si+v*co))*72)}`;
@@ -1667,6 +1808,7 @@ function buildPDF(dry){
     text(tx2,sy+.48,many?'Trim the left and top margins. Lay each tile on its neighbour, cut edge on the dashed line,':'Full size on one sheet.',7.5);
     if(many)text(tx2,sy+.63,'then line up the + marks and tape.',7.5);
     text(tx2,sy+(many?.81:.66),kind==='cartoon'?`Lines are ${gapLabel()} wide, the ${st.method==='foil'?'foil gap':'came heart'}.`:allowText(),7.5);
+    {const nt=[nsec?'Heavy lines: where the sections join (each section has its own border came).':'',kind==='cartoon'&&BR.length?'Grey dashes: reinforcing bars.':''].filter(Boolean).join(' ');if(nt)text(tx2,sy+(many?.96:.81),nt,7.5);}
     if(many){const cs=Math.min(.16,1/T.nc,.85/T.nr),mx=T.pw-ms-cs*T.nc,my=sy;for(let rr=0;rr<T.nr;rr++)for(let cc=0;cc<T.nc;cc++){const here=rr===r&&cc===c;o.push(`${here?'0.14 0.28 0.84':'0.9 0.9 0.92'} rg 0.6 G 0.4 w ${f((mx+cc*cs)*72)} ${f((ph-my-(rr+1)*cs)*72)} ${f(cs*72)} ${f(cs*72)} re B 0 g 0 G`);}
       text(T.pw-ms,my+T.nr*cs+.15,'Tile map',7,false,'r');}}
   if(st.pdfLayouts){const N=nest(),cells=[],tint=hex=>rgb(hex).split(' ').map(v=>(.45+.55*v).toFixed(3)).join(' ');for(const g of D.glass){const n=N.get(g.id);if(n)n.sheets.forEach((s,i)=>cells.push({g,s,i,n:n.sheets.length}));}
@@ -1722,7 +1864,7 @@ function buildKeyPDF(){const st=D.settings,f=v=>(+v).toFixed(2),pages=[],b=desig
     o.push(`${col?rgb(col):'1 1 1'} rg 0.4 G 0.5 w ${f(m*72)} ${f((ph-y-.2)*72)} 18 18 re B 0 g 0 G`);
     text(C[0],y+.07,label,9,true);if(sub)text(C[0],y+.21,sub,7);text(C[1],y+.07,String(ps.length),9,false,'r');text(C[2],y+.07,areaN(ps.reduce((s,p)=>s+p.ar,0)),9,false,'r');
     lines.forEach((l,i)=>text(m+5.1,y+.07+i*.14,l,8));y+=hgt;};
-  groups.forEach(({g,ps})=>row(g.color,g.name,TEX[g.tex]+(DIRTEX.has(g.tex)?', follow the grain arrows':''),ps));
+  groups.forEach(({g,ps})=>row(g.color,g.name,(g.code?catLabel(g)+', ':'')+TEX[g.tex]+(DIRTEX.has(g.tex)?', follow the grain arrows':''),ps));
   if(un.length)row(null,'No glass chosen yet','',un);
   return pdfFile(pages);}
 /* ---------- cutting-machine files ----------
@@ -1859,7 +2001,7 @@ function lightCol(hex,tex,L){const n=parseInt(String(hex).slice(1),16)||0,c=[n>>
   else{const tint=L==='warm'?[1.05,.88,.64]:[1,1,1],sat=op?1.05:1.3,br=op?.94:1.12;o=c.map((v,i)=>((y+(v-y)*sat)*br+(op?0:.04))*tint[i]);}
   return 'rgb('+o.map(v=>clamp(Math.round(v*255),0,255)).join(',')+')';}
 let prevC=null;
-const prevSig=L=>litSig()+'|'+L+'|'+[D.settings.foilW,D.settings.foilGap,D.settings.came,D.settings.edge,D.settings.edgeW].join();
+const prevSig=L=>litSig()+'|'+L+'|'+[D.settings.foilW,D.settings.foilGap,D.settings.came,D.settings.edge,D.settings.edgeW,D.settings.rebarAt].join();
 function renderPreview(k,L){L=LIGHTS[L]?L:'day';const sig=prevSig(L);if(prevC&&prevC.G===G&&prevC.sig===sig&&prevC.k===k)return prevC;
   const b=designBounds(),P=D.panel,night=L==='night',w=Math.max(1,Math.ceil((b[2]-b[0])*k)),h=Math.max(1,Math.ceil((b[3]-b[1])*k)),t=document.createElement('canvas');t.width=w;t.height=h;
   const g=t.getContext('2d'),pp=panelPath();g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);g.lineCap='round';g.lineJoin='round';
@@ -1871,6 +2013,8 @@ function renderPreview(k,L){L=LIGHTS[L]?L:'day';const sig=prevSig(L);if(prevC&&p
   g.save();g.globalCompositeOperation=night?'screen':'soft-light';g.fillStyle=gr;for(const p of G.pieces)g.fill(p.path,'evenodd');g.restore();
   /* lead lines at their finished width, kept inside the panel; the border at its own width */
   g.save();g.clip(pp.path);g.strokeStyle=night?'#2a292b':'#1c1c20';g.lineWidth=leadW();g.stroke(G.ep);g.lineWidth=2*rimW();g.stroke(pp.path);
+  if(G.divs.length){g.beginPath();for(const d of G.divs){g.moveTo(d.a[0],d.a[1]);g.lineTo(d.b[0],d.b[1]);}g.stroke();}
+  {const BR=barsOf();if(BR.length){g.save();g.strokeStyle=night?'rgba(0,0,0,.4)':'rgba(20,20,24,.3)';g.lineWidth=Math.max(leadW()*.6,.1);g.beginPath();for(const b of BR)b.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();}}
   if(night){g.strokeStyle='rgba(255,236,210,.1)';g.lineWidth=leadW()*.2;g.translate(-leadW()*.12,-leadW()*.12);g.stroke(G.ep);}g.restore();
   return prevC={G,sig,k,b,cv:t,w,h,L,data:null,id:++litN};}
 /* the preview on its own, with a margin: on white for daylight and warm light, on the dark room for night */
@@ -1922,7 +2066,7 @@ function buildProposal(){
   const row=(k,v)=>{text(m,yl,k,9,false,null,MUTE);text(vx,yl,v,9);yl+=.2;};
   row('Size',size);row('Shape',SHAPES[P.shape]);row('Pieces',String(G.pieces.length));row('Made with',st.method==='foil'?'Copper foil (Tiffany method)':'Lead came');
   text(m,yl,'Glass',9,false,null,MUTE);if(!shown.length){text(vx,yl,'To be chosen together',9);yl+=.2;}
-  shown.forEach(r=>{const tx=TEX[r.g.tex].toLowerCase();swatch(vx,yl-.01,r.g.color);text(vx+.17,yl,r.g.name+(r.g.tex!=='cathedral'&&!r.g.name.toLowerCase().includes(tx.slice(0,4))?', '+tx:''),9);yl+=.2;});
+  shown.forEach(r=>{const tx=TEX[r.g.tex].toLowerCase();swatch(vx,yl-.01,r.g.color);text(vx+.17,yl,glassOrd(r.g,9,PW-m-vx-.2,r.g.tex!=='cathedral'&&!r.g.name.toLowerCase().includes(tx.slice(0,4))?', '+tx:''),9);yl+=.2;});
   if(gl.length>7){text(vx,yl,`and ${gl.length-7} more`,9,false,null,MUTE);yl+=.2;}
   const bx=m+cw*.56,bw=PW-m-bx,px=bx+.2,rx=bx+bw-.2;o.push(`0.953 0.957 0.973 rg ${f(bx*72)} ${f((PH-y+.22-boxH)*72)} ${f(bw*72)} ${f(boxH*72)} re f`);
   let yr=y+.06;text(px,yr,'Price',9,false,null,MUTE);yr+=.37;text(px,yr,usd(price),22,true);yr+=.33;
@@ -1997,7 +2141,7 @@ function buildQuotePDF(){const cl=cutList(),st=D.settings,pr=D.proposal,P=D.pane
   const notes=pr.notes.trim()?d.wrap(pr.notes.trim(),9.5,cw):[],below=.37+.94+.05+(st.tax>0?.6:0)+.5+(pr.deposit>0?(pr.deposit<100?.6:.3):0)+(pr.weeks>0?.3:0)+(notes.length?.44+notes.length*.165:0)+.62;
   const pw=cw*.48,ph=clamp(d.PH-m-.15-d.y-.45-below,1.4,3.6),used=pr.qimg?d.picture(m,d.y,pw,ph):d.panel(m,d.y,pw,ph),gx=m+pw+.35,gw=PW-m-gx;let gy=d.y+.12;
   T(gx,gy,'Glass',10,true);gy+=.25;const gl=cl.rows,shown=gl.slice(0,16),two=shown.length>5,rows=two?Math.ceil(shown.length/2):shown.length,colW=two?gw/2:gw;
-  shown.forEach((r,i)=>{const x=gx+(two&&i>=rows?colW:0),yy=gy+(i%rows)*.2;d.swatch(x,yy-.01,r.g.color);T(x+.18,yy,d.fit(`${r.g.name}${r.g.tex!=='cathedral'&&!r.g.name.toLowerCase().includes(TEX[r.g.tex].toLowerCase().slice(0,4))?', '+TEX[r.g.tex].toLowerCase():''}`,9,colW-.25),9);});gy+=rows*.2;
+  shown.forEach((r,i)=>{const x=gx+(two&&i>=rows?colW:0),yy=gy+(i%rows)*.2;d.swatch(x,yy-.01,r.g.color);T(x+.18,yy,d.fit(glassOrd(r.g,9,colW-.25,r.g.tex!=='cathedral'&&!r.g.name.toLowerCase().includes(TEX[r.g.tex].toLowerCase().slice(0,4))?', '+TEX[r.g.tex].toLowerCase():''),9,colW-.25),9);});gy+=rows*.2;
   if(gl.length>16){T(gx,gy,`and ${gl.length-16} more`,9,false,null,MUTE);gy+=.2;}if(!gl.length){T(gx,gy,'To be chosen together',9);gy+=.2;}
   d.wrap('Real glass varies in colour and texture from the colours shown here.',8,gw).forEach(l=>{gy+=.16;T(gx,gy,l,8,false,null,MUTE);});gy+=.05;
   d.y=Math.max(d.y+used,gy)+.45;
@@ -2058,7 +2202,7 @@ function buildCostPDF(){const cl=cutList(),fp=finalPrice(cl),st=D.settings,pr=D.
   T(m,d.y,'Glass',11,true);d.y+=.24;
   T((C.wa+C.ws)/2-.22,d.y-.13,'Offcuts, % of',7.5,true,'c',MUTE);
   [['Glass',m],['Supplier / SKU',C.sup]].forEach(([t,x])=>T(x,d.y,t,8,true,null,MUTE));[['Pcs',C.pcs],['Sheets',C.sh],['Charged',C.buy],['layout',C.wa],['charged',C.ws],['$/'+au,C.pp],['Cost',rx]].forEach(([t,x])=>T(x,d.y,t,8,true,'r',MUTE));d.y+=.08;d.hline(d.y,m,PW-m);d.y+=.2;
-  cl.rows.forEach(r=>{d.need(.3);d.swatch(m,d.y-.01,r.g.color);T(m+.16,d.y,d.fit(r.g.name,8.5,1.1),8.5);T(C.sup,d.y,d.fit(r.it?(r.it.s?r.it.s+' ':'')+r.it.sku:(r.bad?'typed price (see below)':'typed price'),8,1.3),8,false,null,r.bad?'0.75 0.1 0.1':null);
+  cl.rows.forEach(r=>{d.need(.3);d.swatch(m,d.y-.01,r.g.color);T(m+.16,d.y,d.fit(r.g.name,8.5,1.1),8.5);T(C.sup,d.y,d.fit(r.it?(r.it.s?r.it.s+' ':'')+r.it.sku:r.bad?'typed price (see below)':r.g.code?catLabel(r.g):'typed price',8,1.3),8,false,null,r.bad?'0.75 0.1 0.1':null);
     T(C.pcs,d.y,String(r.n),8.5,false,'r');T(C.sh,d.y,`${r.sheets} (${dimsLabel(r.dims)})${r.big?' !':''}`,8,false,'r');T(C.buy,d.y,areaN(r.buy),8.5,false,'r');T(C.wa,d.y,Math.round(r.wasteAct*100)+'%',8.5,false,'r');T(C.ws,d.y,Math.round(r.waste*100)+'%',8.5,false,'r');T(C.pp,d.y,'$'+(r.pp*AREA_K()).toFixed(2),8.5,false,'r');T(rx,d.y,cents(r2(r.cost)),8.5,false,'r');d.y+=.21;});
   if(cl.un.n){T(m+.16,d.y,`No glass chosen: ${cl.un.n} piece${cl.un.n>1?'s':''}, ${areaN(cl.un.a)} ${au}, not costed`,8.5,false,null,'0.75 0.1 0.1');d.y+=.21;}
   d.hline(d.y-.1,m,PW-m);d.y+=.08;T(m,d.y,'Glass total',9,true);T(rx,d.y,cents(r2(cl.glass)),9,true,'r');d.y+=.45;
@@ -2085,7 +2229,7 @@ function buildCostPDF(){const cl=cutList(),fp=finalPrice(cl),st=D.settings,pr=D.
     `Came and foil include ${st.cameWaste}% extra for offcuts.${st.method==='foil'?' Foil goes round every piece edge, plus 1/2 in overlap per piece.':''}`,
     st.method==='foil'?`Solder: ${u?(st.solderOz*93.0102).toFixed(0)+' g per m':st.solderOz+' oz per ft'} of seam on each side.`:`Solder: ${u?(st.jointOz*28.3495).toFixed(1)+' g':st.jointOz+' oz'} per joint on each side (${G.joints||0} joints).`,
     st.patina?`Patina: ${u?(st.patFt*1.03066).toFixed(1)+' m':st.patFt+' ft'} of seam per ${u?'100 ml':'fl oz'}, both sides.`:'No patina.',
-    `Reinforcing bars are added when a side is over ${fmt(st.rebarAt)}.`,
+    st.rebarAt>0?`Reinforcing bars are added when a side${G.secs.length>1?' of a section':''} is over ${fmt(st.rebarAt)}, laid along a lead line where one runs across within ${fmt(BAR_REACH)}.`:'No reinforcing bars (set to Never).',
     PL.items.length?`Supplier price list: ${PL.items.length} items${PL.at?', imported '+PL.at:''}. Items without a SKU use the prices typed in Leadline.`:'No supplier price list: all prices are the ones typed in Leadline.'];
   why.forEach(s=>d.wrap(s,8,cw).forEach(l=>{d.need(.16);T(m,d.y,l,8,false,null,MUTE);d.y+=.15;}));
   const probs=[...cl.rows.filter(r=>r.bad).map(r=>`${r.g.name}: ${r.bad}.`),...cl.mats.filter(x=>x.bad).map(x=>`${x.name}: ${x.bad}.`)];
@@ -2858,7 +3002,7 @@ glist.addEventListener('input',e=>{const row=e.target.closest('.grow'),g=D.glass
   else if(c.contains('gw')||c.contains('gh')){const v=parseFloat(t.value)/(metric()?2.54:1);if(!(isFinite(v)&&v>=1&&v<=240))return;g[c.contains('gw')?'sw':'sh']=v;nestC=null;}
   else if(c.contains('gk')||c.contains('gsup')){if(c.contains('gk'))g.sku=t.value.trim().slice(0,60);else g.sup=t.value;rememberGlass(g);const pp=glassPrice(g),pi=document.getElementById('gp-'+g.id),kv=row.querySelector('.gkv');
     if(pi){pi.value=+(pp.per*AREA_K()).toFixed(2);pi.disabled=!!pp.it;pi.title=pp.it?'From the price list: '+(pp.it.s?pp.it.s+', ':'')+'SKU '+pp.it.sku:'';}if(kv){kv.textContent=gkText(g);kv.classList.toggle('bad',!!g.sku&&!pp.it);}}
-  else if(t.type==='number'){const v=parseFloat(t.value);if(isFinite(v)&&v>=0)g.price=v/AREA_K();else if(isFinite(v)&&v<0){t.value=+(g.price*AREA_K()).toFixed(2);toast('A glass price can’t be below $0.');}}else g.name=t.value.slice(0,40)||'Glass';
+  else if(t.type==='number'){const v=parseFloat(t.value);if(isFinite(v)&&v>=0){g.price=v/AREA_K();if(setCatPrice(g.uid,g.price)){const cn=row.querySelector('.gcat');if(cn)cn.textContent=catNote(g);}}else if(isFinite(v)&&v<0){t.value=+(g.price*AREA_K()).toFixed(2);toast('A glass price can’t be below $0.');}}else g.name=t.value.slice(0,40)||'Glass';
   gmap=new Map(D.glass.map(g=>[g.id,g]));if(full){renderGlass();document.getElementById('gs-'+g.id)?.focus();if(ui.mode==='sheets')fit();}renderSide();req();hint();saveSoon();});
 glist.addEventListener('change',()=>{if(pendingUndo){hist.push(pendingUndo);fut.length=0;pendingUndo=null;updUndo();}});
 $('#addg').addEventListener('click',()=>{pushUndo();const id='g'+Date.now().toString(36);D.glass.push({id,uid:newUid(),name:'New glass',color:NEWC[D.glass.length%NEWC.length],price:10,tex:'cathedral',sheet:'',sku:'',sup:''});ui.glass=id;renderGlass();post();setGlass(id);const el=document.getElementById('gn-'+id);if(el){el.focus();el.select();}});
@@ -2915,10 +3059,60 @@ $('#minesave').addEventListener('click',()=>{if(mine&&!confirm('Replace your sav
 $('#mineuse').addEventListener('click',()=>{pushUndo();const n=useMine();syncInputs();renderGlass();post();toast(`Prices for ${n} glass${n===1?'':'es'} and your rates brought up to date from your list. Undo takes it back.`);});
 $('#mineclr').addEventListener('click',()=>{if(!confirm('Forget your saved glass and prices in this browser? Projects keep their own.'))return;forgetMine();toast('Your saved glass and prices are forgotten. Projects keep their own.');});
 $('#addmine').addEventListener('change',e=>{const uid=e.target.value;e.target.value='';if(!uid)return;pushUndo();const g=addMine(uid);if(!g)return;ui.glass=g.id;renderGlass();post();setGlass(g.id);toast(`Added ${g.name} from your glass.`);});
+/* ---------- glass catalogue ----------
+   Catalogue glass comes in with a uid made from maker and code, so it is the same glass in every project. The catalogue has no prices:
+   a price the user types for one is remembered in this browser ($ per sq ft by uid) and used whenever it is added again. Until then it
+   comes in at a rough starting price for its texture, and its row says so. A price-list SKU for it still wins (glassPrice). */
+const CKEY=KEY+'-catprices',CATP0={cathedral:10,ripple:11,seedy:11,wispy:13,streaky:13,opal:12},CATU=new Map(CAT.map(c=>[c.uid,c]));
+let catPrices={};
+function loadCatPrices(){catPrices={};let s=null;try{s=JSON.parse(localStorage.getItem(CKEY)||'null');}catch(e){}
+  if(s&&typeof s==='object')for(const k in s)if(CATU.has(k)&&typeof s[k]==='number'&&isFinite(s[k])&&s[k]>=0)catPrices[k]=s[k];return catPrices;}
+loadCatPrices();
+/* remember the user's price for a catalogue glass; false for any other glass */
+function setCatPrice(uid,p){if(!CATU.has(uid)||!(typeof p==='number'&&isFinite(p)&&p>=0))return false;catPrices[uid]=p;try{localStorage.setItem(CKEY,JSON.stringify(catPrices));}catch(e){}return true;}
+const catStart=c=>c.uid in catPrices?catPrices[c.uid]:CATP0[c.tex];
+/* "Kokomo 182N": what to ask the supplier for */
+function catLabel(g){return g&&g.code?(g.mfr?g.mfr+' ':'')+g.code:'';}
+/* still at the starting price: never priced in this browser, no price-list SKU, and not changed since it was added */
+function catGuess(g){const c=CATU.get(g.uid);return !!c&&!(g.uid in catPrices)&&Math.abs(g.price-CATP0[c.tex])<1e-9&&!glassPrice(g).it;}
+function catNote(g){return catLabel(g)+(catGuess(g)?' · placeholder price until you set yours':'');}
+/* name (plus any suffix) with maker and code, e.g. "Olive-Amber Cathedral (Kokomo 182N)"; with a width (in) the name is shortened
+   to fit, and where even that is too narrow the name goes alone */
+function glassOrd(g,size,w,sfx){const t=catLabel(g),n0=g.name+(sfx||'');if(!t)return n0;let n=n0,cut=false;const s=()=>`${n}${cut?'...':''} (${t})`;
+  while(w&&n.length>12&&tw(s(),size)>w*72){n=n.slice(0,-1).trimEnd();cut=true;}return w&&tw(s(),size)>w*72?n0:s();}
+let catHay=null;
+/* every word must match the maker, code (with or without its dashes), name, texture or the colour's family */
+function catSearch(q,mk){if(!catHay)catHay=new Map(CAT.map(c=>{const n=parseInt(c.color.slice(1),16),h=`${CATMK[c.mk][1]} ${c.code} ${c.code.replace(/[^\w]/g,'')} ${c.name} ${c.tex} ${TEX[c.tex]} ${colorName(n>>16&255,n>>8&255,n&255)}`.toLowerCase();
+    return [c.uid,h+(/gr[ae]y/.test(h)?' grey gray':'')];}));
+  const w=String(q||'').toLowerCase().split(/[\s,]+/).filter(Boolean);return CAT.filter(c=>(!mk||c.mk===mk)&&w.every(t=>catHay.get(c.uid).includes(t)));}
+/* add a catalogue glass to the project (or find it if it is already there) and make it the current glass */
+function addCat(uid){const c=CATU.get(uid);if(!c||!D)return null;let g=D.glass.find(x=>x.uid===uid),added=false;
+  if(!g){pushUndo();let id='g'+Date.now().toString(36);while(D.glass.some(x=>x.id===id))id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    g={id,uid,name:c.name,color:c.color,price:catStart(c),tex:c.tex,sheet:'',sku:'',sup:'',mfr:c.mfr,code:c.code};libSkus([g]);D.glass.push(g);added=true;}
+  ui.glass=g.id;return {g,added};}
+function renderCat(){const L=catSearch($('#catq').value,$('#catmk').value),u=metric(),pu=u?'m²':'sq ft',$f=v=>'$'+ +(v*AREA_K()).toFixed(2)+'/'+pu;
+  $('#catn').textContent=L.length===CAT.length?`${CAT.length} glasses. Click one to add it.`:L.length?`${L.length} match${L.length===1?'':'es'}.`:'';
+  $('#catl').innerHTML=L.length?L.map(c=>{const inP=D.glass.some(g=>g.uid===c.uid),mine=c.uid in catPrices;
+    return `<button type=button data-u="${c.uid}"><span class=chip style="background:${c.color}"></span><b>${esc(c.name)}</b><span class=cp>${inP?'In this project':mine?`Your price<br>${$f(catPrices[c.uid])}`:`<span title="No price set yet: a rough starting price until you set yours">${$f(CATP0[c.tex])}<br>placeholder</span>`}</span><small>${esc(CATMK[c.mk][1])} ${esc(c.code)} · ${TEX[c.tex]}</small></button>`;}).join('')
+    :'<p class=muted>No glass matches that. Try a colour like “blue”, a code like “182N”, or all makers.</p>';}
+$('#catmk').innerHTML='<option value="">All makers</option>'+Object.entries(CATMK).map(([k,v])=>`<option value="${k}">${esc(v[1])} (${CAT.filter(c=>c.mk===k).length})</option>`).join('');
+function openCat(){$('#catm').hidden=false;renderCat();$('#catq').focus();$('#catq').select();}
+function pickCat(uid){const r=addCat(uid);if(!r)return;const g=r.g;$('#catm').hidden=true;renderGlass();post();setGlass(g.id);
+  if(!r.added)toast(`${g.name} is already in this project, so it’s now the current glass.`);
+  else if(catGuess(g)){toast(`Added ${g.name} (${catLabel(g)}). Its price is a placeholder: type yours and it’s kept for next time.`);const p=document.getElementById('gp-'+g.id);if(p){p.focus();p.select();}}
+  else toast(`Added ${g.name} (${catLabel(g)}) at your price.`);}
+$('#addcat').addEventListener('click',openCat);
+$('#catq').addEventListener('input',renderCat);$('#catmk').addEventListener('change',renderCat);
+$('#catl').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b)pickCat(b.dataset.u);});
+$('#catm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#catm').hidden=true;$('#addcat').focus();return;}
+  const B=$$('#catl button'),i=B.indexOf(document.activeElement);
+  if(e.target.id==='catq'&&(e.key==='ArrowDown'||e.key==='Enter')){if(B[0]){e.preventDefault();B[0].focus();}}
+  else if(i>=0&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();(e.key==='ArrowDown'?B[i+1]||B[i]:B[i-1]||$('#catq')).focus();}});
 function resetRates(){for(const k of RATES)D.settings[k]=SET0[k];}
 $('#ratesreset').addEventListener('click',()=>{pushUndo();resetRates();syncInputs();renderSide();saveSoon();toast('Offcut, solder, patina and reinforcing amounts are back to the defaults.');});
 $('#patina').addEventListener('change',e=>{D.settings.patina=e.target.checked;renderSide();saveSoon();});
-$('#rebarat').addEventListener('change',e=>{D.settings.rebarAt=+e.target.value;renderSide();saveSoon();});
+$('#rebarat').addEventListener('change',e=>{D.settings.rebarAt=+e.target.value;renderSide();req();saveSoon();});
+for(const ax of ['x','y'])$('#sec'+ax).addEventListener('change',e=>{pushUndo();e.target.value=String(setSplit(ax,+e.target.value));rebuild(true);hint();});
 $('#smg').addEventListener('change',e=>{D.settings.sheetMg=+e.target.value;nestC=null;renderSide();hint();if(ui.mode==='sheets')fit();req();saveSoon();});
 $('#plimp').addEventListener('click',()=>$('#fcsv').click());
 $('#fcsv').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();}catch(err){toast('Couldn’t read that file.');return;}
@@ -2931,7 +3125,7 @@ $('#paper').addEventListener('change',e=>{D.settings.paper=e.target.value;tileNo
 $('#sheets').addEventListener('change',e=>{D.settings.sheets=e.target.value;tileNote();saveSoon();});
 $('#cutlay').addEventListener('change',e=>{D.settings.cutLay=e.target.value;saveSoon();});
 $('#apply').addEventListener('click',()=>{const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
-  pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});D.panel={w,h};syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
+  pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});const sp=splitOf(),ns=normSplit({x:sp.x.map(v=>v*sx),y:sp.y.map(v=>v*sy)},w,h);D.panel={w,h,shape:D.panel.shape};if(ns)D.panel.split=ns;syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
 const doPDF=()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-pattern.pdf',buildPDF(),'application/pdf');};
 $('#pdf').addEventListener('click',doPDF);$('#pdf2').addEventListener('click',doPDF);
 $('#keypdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-colour-key.pdf',buildKeyPDF(),'application/pdf');});
@@ -3077,7 +3271,7 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({removeGlass,pieceFits,undo,orderQ,cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({removeGlass,pieceFits,undo,orderQ,cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }

@@ -1095,7 +1095,7 @@ function endPress(e){ptrs.delete(e.pointerId);
   if(!press)return;const p=press;press=null;const x=e.offsetX,y=e.offsetY;ui.dragging=false;
   if(p.kind==='pen'){penFinish(p,x,y);return;}
   if(p.kind==='photo'){savePhoto();return;}
-  if(p.kind==='wcorner'||p.kind==='wmove'){ui.winDrag=false;if(p.moved)saveWin();hint();const ht=winHit(x,y);cv.style.cursor=ht?(ht.m?'grab':'crosshair'):'default';req();return;}
+  if(p.kind==='wcorner'||p.kind==='wmove'){ui.winDrag=false;if(p.moved){if(tidyWin())toast('The corners were put back in order, top left first.');saveWin();}hint();const ht=winHit(x,y);cv.style.cursor=ht?(ht.m?'grab':'crosshair'):'default';req();return;}
   if(p.kind==='pan'||p.kind==='empty'){cv.style.cursor=ui.space?'grab':ui.tool==='select'?'default':'crosshair';if(p.kind==='empty'&&!p.moved){const pc=pieceAt(W(x,y));ui.selPt=pc?pc.lab.slice():null;ui.selSeg=null;renderSide();req();}return;}
   if(p.kind==='node'){if(p.started){const sn=snapAt(x,y,{exclude:p.group});if(sn.kind==='seg'){const q=splitAt(sn.ref);p.group.forEach(gi=>{if(gi[0]===sn.ref.s&&gi[1]>sn.ref.i)gi[1]++;});moveGroup(p.group,q);}else moveGroup(p.group,sn.p);rbq&&cancelAnimationFrame(rbq);rbq=0;rebuild(true);}ui.snap=null;req();return;}
   if(p.kind==='seg'){if(p.started){const st=D.strokes[p.seg.s],i=p.seg.i;if(st.c[i]&&dist(st.c[i],lerp(st.pts[i],st.pts[i+1],.5))<0.03)st.c[i]=null;rbq&&cancelAnimationFrame(rbq);rbq=0;rebuild(true);return;}
@@ -1106,7 +1106,7 @@ function endPress(e){ptrs.delete(e.pointerId);
   if(p.kind==='draw'&&!p.moved){drawClick(x,y,e.shiftKey);}
 }
 cv.addEventListener('pointerup',endPress);
-cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(press&&(press.kind==='wcorner'||press.kind==='wmove'))saveWin();press=null;pinch=null;ui.dragging=false;if(ui.winDrag){ui.winDrag=false;req();}});
+cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(press&&(press.kind==='wcorner'||press.kind==='wmove')){tidyWin();saveWin();}press=null;pinch=null;ui.dragging=false;if(ui.winDrag){ui.winDrag=false;req();}});
 cv.addEventListener('pointerleave',()=>{if(!press){ui.cursor=null;ui.hoverPiece=-1;ui.hoverSeg=null;ui.hoverNode=null;if(!ui.draw)ui.snap=null;status();req();}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0016)));status();},{passive:false});
@@ -1729,7 +1729,7 @@ function saveWin(){try{if(win)localStorage.setItem(WKEY,JSON.stringify(winData()
 function defQuad(w,h){const a=D.panel.w/D.panel.h;let qh=h*.5,qw=qh*a;if(qw>w*.6){qw=w*.6;qh=qw/a;}const x=(w-qw)/2,y=(h-qh)/2;return [[x,y],[x+qw,y],[x+qw,y+qh],[x,y+qh]];}
 function setWin(d){if(!d||typeof d.src!=='string'||!/^data:image\/(jpeg|png|webp|gif);/.test(d.src)){const had=!!win;win=null;wc[0]=wc[1]=null;syncWin();saveWin();if(had&&ui.mode==='window')fit();req();return Promise.resolve(false);}
   return new Promise(res=>{const img=new Image();img.onload=()=>{const w=img.naturalWidth,h=img.naturalHeight,fin=v=>typeof v==='number'&&isFinite(v),ok=Array.isArray(d.q)&&d.q.length===4&&d.q.every(p=>Array.isArray(p)&&p.length===2&&fin(p[0])&&fin(p[1]));
-    win={img,src:d.src,w,h,q:ok?d.q.map(p=>[p[0],p[1]]):defQuad(w,h)};wc[0]=wc[1]=null;syncWin();saveWin();if(ui.mode==='window')fit();req();res(true);};img.onerror=()=>res(false);img.src=d.src;});}
+    win={img,src:d.src,w,h,q:ok?d.q.map(p=>[p[0],p[1]]):defQuad(w,h)};tidyWin();wc[0]=wc[1]=null;syncWin();saveWin();if(ui.mode==='window')fit();req();res(true);};img.onerror=()=>res(false);img.src=d.src;});}
 function syncWin(){$('#winadd').textContent=win?'Replace window photo':'Add window photo';$('#winreset').hidden=$('#windel').hidden=!win;$('#mockdl').hidden=!win;hint();}
 const convexQ=q=>q.every((a,i)=>{const b=q[(i+1)%4],c=q[(i+2)%4];return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])>0;});
 function inQuad(p,q){let ins=false;for(let i=0,j=3;i<4;j=i++){const a=q[i],b=q[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
@@ -1747,6 +1747,13 @@ const homSide=(H,p)=>(H[6]*p[0]+H[7]*p[1]+1)<0?-1:1;
 function homMap(H,x,y,sg){const d=H[6]*x+H[7]*y+1;return d*sg>1e-6?[(H[0]*x+H[1]*y+H[2])/d,(H[3]*x+H[4]*y+H[5])/d]:null;}
 const panelCorners=()=>{const P=D.panel;return [[0,0],[P.w,0],[P.w,P.h],[0,P.h]];};
 /* Why the panel can't be placed on these corners, or null when it can. */
+/* Corners dragged into the wrong order (crossed over, or round the other way, which would show the panel mirrored) are put back
+   in order: round the middle clockwise from the top-left corner. Only four points that make a proper four-sided shape are
+   reordered; anything else is left for the warning. */
+function orderQ(q){const c=[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4];
+  const r=q.map(p=>[p[0],p[1]]).sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));if(!convexQ(r))return q;
+  let k=0;r.forEach((p,i)=>{if(p[0]+p[1]<r[k][0]+r[k][1])k=i;});return r.slice(k).concat(r.slice(0,k));}
+function tidyWin(){if(!win||convexQ(win.q))return false;const r=orderQ(win.q);if(r===win.q)return false;win.q=r;wc[0]=wc[1]=null;return true;}
 function winProblem(q){if(!convexQ(q))return 'The corners are crossed. Drag them back so they run around the window in order: top left, top right, bottom right, bottom left.';
   const s=panelCorners(),H=homog(s,q),Hi=homog(q,s);if(!H||!Hi||!H.every(isFinite)||!Hi.every(isFinite))return 'These corners are too close together or too lopsided to place the panel. Drag them further apart, or press Reset corners.';return null;}
 function warpLit(L,q,maxPx){if(!convexQ(q))return null;const P=D.panel,src=[[0,0],[P.w,0],[P.w,P.h],[0,P.h]].map(p=>[(p[0]-L.b[0])*L.k,(p[1]-L.b[1])*L.k]),H=homog(src,q),Hi=homog(q,src);if(!H||!Hi)return null;
@@ -2664,10 +2671,10 @@ function fixMerge(p,q,keepBig,onlyImp){if(!G.pieces.includes(p))return false;con
   return `Merged piece ${pn} into piece ${qn}`;}
 /* Round a sharp point: where a line ends on another at a shallow angle, its last part is turned so it meets the other line square.
    A sharp bend inside one line, with nothing else meeting there, is eased into a curve. */
-function fixPoint(it){const p=it.p;if(!G.pieces.includes(p))return false;const P=p.P,W=ringWalk(P),cs=cornerScan(P,W);
+function fixPoint(it,auto){const p=it.p;if(!G.pieces.includes(p))return false;const P=p.P,W=ringWalk(P),cs=cornerScan(P,W);
   let c=null;for(const x of cs)if(x.cr>0&&x.ang<Math.max(D.settings.sharpA+15,45)&&dist(x.at,it.at)<.5&&(!c||dist(x.at,it.at)<dist(c.at,it.at)))c=x;if(!c)return false;
   const V=P[c.k],unit=v=>{const l=len(v);return l>1e-12?[v[0]/l,v[1]/l]:[0,0];},fw=unit(sub(W.at(W.cum[c.k]+.05),V)),bw=unit(sub(W.at(W.cum[c.k]-.05),V));
-  for(let s=0;s<D.strokes.length;s++){const st=D.strokes[s],m=st.pts.length;for(const end of [false,true]){if(dist(end?st.pts[m-1]:st.pts[0],V)>TOL*2)continue;
+  for(let s=0;s<D.strokes.length;s++){const st=D.strokes[s],m=st.pts.length;if(auto&&!st.imp)continue;for(const end of [false,true]){if(dist(end?st.pts[m-1]:st.pts[0],V)>TOL*2)continue;
       const f=segPts(st,end?m-2:0),d=unit(sub(end?f[f.length-2]:f[1],V)),df=dot(d,fw),db=dot(d,bw),side=Math.max(df,db)<.97?0:df>db?-1:1;if(!side)continue;
       /* walk back along the line to A, then find where square across from A lands on the other line */
       const L0=strokeLen(st),dd=Math.min(.35,L0*.4);if(dd<.05)continue;let acc=0,ref=null;
@@ -2679,12 +2686,12 @@ function fixPoint(it){const p=it.p;if(!G.pieces.includes(p))return false;const P
       return `Rounded the sharp point of piece ${p.num}: the line now meets square`;}}
   /* a bend in the middle of one line */
   if(G.deg0[G.V.findIndex(v=>dist(v,V)<TOL)]!==2)return false;
-  for(const st of D.strokes)for(let j=1;j<st.pts.length-1;j++)if(dist(st.pts[j],V)<TOL&&!st.c[j-1]&&!st.c[j]){st.pts.splice(j,1);st.c.splice(j-1,2,V.slice());return `Eased the sharp bend at piece ${p.num} into a curve`;}
+  for(const st of D.strokes)for(let j=1;j<st.pts.length-1;j++)if((!auto||st.imp)&&dist(st.pts[j],V)<TOL&&!st.c[j-1]&&!st.c[j]){st.pts.splice(j,1);st.c.splice(j-1,2,V.slice());return `Eased the sharp bend at piece ${p.num} into a curve`;}
   return false;}
 const strokeLen=st=>{let L=0;for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length-1;k++)L+=dist(f[k],f[k+1]);}return L;};
 /* it.auto: made by auto-fix, which never takes out a line the user drew (a merge or a loose end cut back only goes through lines
    traced from a photo). A Fix the user clicks on one problem may: that is their choice. */
-function applyFix(it){try{return it.fix==='end'?fixEnd(it.at,!!it.auto):it.fix==='bridge'?fixBridge(it.p):it.fix==='corner'?fixCorner(it):it.fix==='pocket'?fixByLine(it):it.fix==='neck'?fixNeck(it):it.fix==='line'?(D.strokes.push(lineS(it.a,it.b)),`Added the suggested line at piece ${it.pn}`):it.fix==='merge'?fixMerge(it.p,null,false,!!it.auto):it.fix==='point'?fixPoint(it):false;}catch(e){return false;}}
+function applyFix(it){try{return it.fix==='end'?fixEnd(it.at,!!it.auto):it.fix==='bridge'?fixBridge(it.p):it.fix==='corner'?fixCorner(it):it.fix==='pocket'?fixByLine(it):it.fix==='neck'?fixNeck(it):it.fix==='line'?(D.strokes.push(lineS(it.a,it.b)),`Added the suggested line at piece ${it.pn}`):it.fix==='merge'?fixMerge(it.p,null,false,!!it.auto):it.fix==='point'?fixPoint(it,!!it.auto):false;}catch(e){return false;}}
 const FIXT={end:'Extend the line to the next line, or remove the loose end',bridge:'Add a lead line here',merge:'Take out the line between this piece and its neighbour',point:'Turn the line so it meets square',pocket:'Add a lead line here',corner:'Add a lead line here',neck:'Add a line across the narrow part, or merge the piece with a neighbour'};
 const FIXORD=['end','bridge','merge','pocket','neck','corner','point'];
 const fixText=it=>{const n=it.p?'piece '+it.p.num:'';return {end:'Closed a loose line end',bridge:`Joined the island inside ${n} to its edge`,pocket:`Split the deep inside curve of ${n} with a line`,corner:`Ran a line out from the sharp inside corner of ${n}`,neck:`Put a line across the narrow part of ${n}`}[it.fix]||'Fixed a cutting problem';};
@@ -3003,7 +3010,7 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({orderQ,cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }

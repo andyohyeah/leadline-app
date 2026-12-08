@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leadline Pattern Studio</title>
+<meta name="description" content="Design stained-glass patterns in your browser: draw or trace a photo, check every piece can be cut, lay pieces out on glass sheets, print full size and quote the job.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leadline">
+<meta property="og:title" content="Leadline Pattern Studio">
+<meta property="og:description" content="Design stained-glass patterns in your browser: draw or trace a photo, check every piece can be cut, lay pieces out on glass sheets, print full size and quote the job.">
+<meta property="og:url" content="https://andyohyeah.github.io/leadline-app/">
+<meta property="og:image" content="https://andyohyeah.github.io/leadline-app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leadline showing a 41-piece rose window pattern in glass colours, with its size, piece count and quote.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leadline Pattern Studio">
+<meta name="twitter:description" content="Design stained-glass patterns in your browser: draw or trace a photo, check every piece can be cut, lay pieces out on glass sheets, print full size and quote the job.">
+<meta name="twitter:image" content="https://andyohyeah.github.io/leadline-app/og.png">
 <meta name="claude:search" content="A stained-glass pattern designer that runs in the browser. Turns a photo into a glass pattern, traces over a photo, or starts from a pattern library; draw lead lines, curves and freehand pen lines with mirror and radial symmetry, in rectangle, arch, round or octagon panels. It finds every closed glass piece, numbers it, checks whether each piece can be cut and fixes problems in one click, previews glass textures and grain, nests pieces by their true shape on glass sheets to show how much glass each colour needs, and quotes glass, foil, labour and price. Shows the finished panel lit from behind in a photo of the customer’s window (perspective-fitted to four corners) and makes a one-click client proposal PDF with the mockup, price, deposit, timeline and approval line. Prints a full-size tiled cartoon, cutting pattern and sheet layouts as PDF, and imports SVG and exports SVG and DXF cut lines, similar to glass pattern CAD tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +64,8 @@ button{font:inherit;color:inherit}
 .rail hr{width:36px;border:0;border-top:1px solid var(--line);margin:6px 0}
 .stage{grid-area:stage;position:relative;background:var(--bench);overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.wempty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;pointer-events:none}.wempty[hidden]{display:none}
+.wcard{pointer-events:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:380px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}.wcard h2{margin:0;font-size:18px}.wcard p{margin:0;color:var(--mute);line-height:1.45}
 .ov{position:absolute;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
 .ov>*{pointer-events:auto}
 .tl{top:12px;left:12px;right:150px}
@@ -132,6 +153,22 @@ tr.un td{color:var(--mute)}
 .pop button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font-weight:600;cursor:pointer}
 .pop button:hover{background:var(--soft)}
 .pop button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+.split{display:inline-flex}
+.split>.btn:first-child{border-radius:9px 0 0 9px}
+.acts .split>.dd{width:28px;padding:0;border-left:0;border-radius:0 9px 9px 0}
+.dd svg{width:18px;height:18px}
+.hist{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.hist[hidden]{display:none}
+.histl{display:grid;gap:6px;max-height:min(440px,calc(100svh - 260px));overflow:auto;padding:2px}
+.histl button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 10px 6px 6px;cursor:pointer;font-weight:700}
+.histl button:hover{border-color:var(--acc)}
+.histl button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.histl img,.histl i{grid-row:span 2;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px}
+.histl small{font-weight:500;color:var(--mute);font-size:12px}
+.hpv{display:grid;gap:10px;justify-items:center}
+.hpv canvas{width:300px;max-width:100%;aspect-ratio:1;height:auto}
+.hpv p{margin:0;text-align:center}
+@media (max-width:700px){.hist{grid-template-columns:1fr}.hpv{order:-1}.hpv canvas{width:200px}}
 .tool span{font-size:12px;line-height:1.1;text-align:center}
 .rng{width:100%;accent-color:var(--acc);min-height:28px}
 .chk2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
@@ -168,6 +205,8 @@ tr.hd td{font-weight:700;color:var(--mute);font-size:13px;padding-top:12px}
 .catl small{color:var(--mute);font-size:13px}
 .catl .cp{grid-row:span 2;font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
 .catl .muted{padding:10px}
+.catl .catu{color:var(--warn)}
+.catl .catmore{display:block;text-align:center;font-weight:700;color:var(--acc)}
 .choices{display:grid;gap:8px}
 .choices button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;cursor:pointer;font-weight:700}
 .choices button:hover{background:var(--soft);border-color:var(--acc)}
@@ -224,11 +263,11 @@ body{overflow:auto}
     <div class="acts">
       <button id="undo" class="btn ib" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5L4 9l4 4"/></svg></button>
       <button id="redo" class="btn ib" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H15"/><path d="M16 5l4 4-4 4"/></svg></button>
-      <button id="new" class="btn">New</button>
-      <button id="lib" class="btn">Patterns</button>
-      <button id="imp" class="btn">Import</button>
-      <button id="save" class="btn">Save</button>
-      <button id="pdf" class="btn pri">Print PDF</button>
+      <button id="new" class="btn" title="Start a new panel: size, shape and border">New</button>
+      <button id="lib" class="btn" title="Open a ready-made pattern to start from">Patterns</button>
+      <button id="imp" class="btn" title="Import artwork (SVG, DXF, PDF), open a project file or trace a photo">Import</button>
+      <span class="split"><button id="save" class="btn" title="Save the project as a file you can open again (Ctrl+S)">Save</button><button id="savemenu" class="btn ib dd" aria-label="More save options" title="More save options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></span>
+      <button id="pdf" class="btn pri" title="Full-size pattern, cut pattern and lists, ready to print">Print PDF</button>
     </div>
   </header>
 
@@ -246,6 +285,7 @@ body{overflow:auto}
 
   <main class="stage" id="stage">
     <canvas id="cv" aria-label="Pattern drawing area"></canvas>
+    <div id="winempty" class="wempty" hidden><div class="wcard"><h2>Show the customer their window</h2><p>Add a photo of their window. Then drag the four corners onto the edges of the glass opening, and the panel is fitted in, lit as it will look.</p><button type="button" id="winadd2" class="btn pri">Add window photo</button></div></div>
     <div class="ov tl">
       <div class="segc" id="modes" role="group" aria-label="View">
         <button data-m="glass" title="Glass colours on the light table (1)">Glass</button>
@@ -255,8 +295,8 @@ body{overflow:auto}
         <button data-m="window" title="The panel lit up in the customer’s window (5)">Window</button>
         <button data-m="preview" title="The panel lit up: daylight, warm light or at night (6)">Preview</button>
       </div>
-      <label class="chk"><input type="checkbox" id="nums" checked>Numbers</label>
-      <label class="chk"><input type="checkbox" id="chks" checked>Checks</label>
+      <label class="chk" title="Show each piece’s number on the pattern"><input type="checkbox" id="nums" checked>Numbers</label>
+      <label class="chk" title="Mark pieces that are too narrow, too small, too sharp or too tightly curved to cut"><input type="checkbox" id="chks" checked>Cut warnings</label>
     </div>
     <div class="ov tr"><div class="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="fit" title="Fit panel (0)">Fit</button><button id="zi" aria-label="Zoom in">+</button></div></div>
     <div class="ov bar"><span class="hint"><span id="hint"></span><span class="drawbtns" id="drawbtns"><button id="fin">Finish</button><button id="can">Cancel</button></span></span><span id="stat" class="stat"></span></div>
@@ -407,6 +447,12 @@ body{overflow:auto}
       <p class="muted" id="secnote"></p>
     </div></details>
 
+    <details><summary>Piece numbers</summary><div class="sec">
+      <p class="muted">Each piece keeps its number when you split, merge or erase lines, so a pattern you have started cutting stays right. A new piece gets the next number up.</p>
+      <label class="fld" for="renby">Renumber every piece<select id="renby"><option value="place">By place: in rows from the top left</option><option value="glass">By glass, in the order of the glass list</option></select></label>
+      <div class="rowb"><button id="renum" class="btn">Renumber pieces</button></div>
+    </div></details>
+
     <details open><summary>Print and export</summary><div class="sec">
       <div class="grid2">
         <label class="fld" for="paper">Paper<select id="paper"><option value="letter">Letter</option><option value="a4">A4</option></select></label>
@@ -446,8 +492,8 @@ body{overflow:auto}
 <div id="catm" class="modal" hidden>
   <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="cath">
     <div class="selh"><h2 id="cath">Glass catalogue</h2><button type="button" class="lnk" data-close>Close</button></div>
-    <p class="muted">Sheet glass by the maker’s code. Oceanside, Wissmach and Youghiogheny glass here is from their 96 fusible ranges, and Kokomo codes are from an older catalogue, so check with your supplier. Colours on screen are only a guide. The catalogue has no prices: type yours on a glass once and it comes in at your price next time.</p>
-    <div class="catf"><input id="catq" type="search" placeholder="Colour, code or name, e.g. blue or 182N" aria-label="Search the catalogue" autocomplete="off"><select id="catmk" aria-label="Maker"></select></div>
+    <p class="muted">Sheet glass by the maker’s code: Wissmach, Kokomo, Youghiogheny, Oceanside and Bullseye stained glass, and their 90 and 96 COE fusible ranges. A code marked “check code with your supplier” isn’t on the maker’s current list. Colours on screen are only a guide. The catalogue has no prices: set yours on a glass once and it comes in at your price next time.</p>
+    <div class="catf"><input id="catq" type="search" placeholder="Colour, code or name, e.g. blue wispy or 4CLL" aria-label="Search the catalogue" autocomplete="off"><select id="catmk" aria-label="Maker and line"></select><select id="catty" aria-label="Stained glass or fusible"></select></div>
     <p class="muted" id="catn" aria-live="polite"></p>
     <div id="catl" class="catl"></div>
   </div>
@@ -456,10 +502,10 @@ body{overflow:auto}
   <div class="dlg" role="dialog" aria-labelledby="imph">
     <div class="selh"><h2 id="imph">Import</h2><button type="button" class="lnk" data-close>Close</button></div>
     <div class="choices">
-      <button type="button" data-i="trace">Trace over a photo<small>Put a photo under the panel and draw your lines on top.</small></button>
-      <button type="button" data-i="pt">From photo or sketch<small>A photo, a pencil sketch or a scanned pattern becomes lead lines, with the closest glass picked for each piece and every piece checked.</small></button>
-      <button type="button" data-i="svg">Vector drawing: SVG, DXF or PDF<small>Bring in lines from Inkscape, Illustrator, a CAD program or another pattern tool. Closed shapes become pieces you can check and price.</small></button>
-      <button type="button" data-i="json">Leadline project file<small>Open a design saved from Leadline.</small></button>
+      <button type="button" data-i="svg">Import artwork (SVG, DXF, PDF)<small>Bring in lines from Inkscape, Illustrator, a CAD program or another pattern tool. Closed shapes become pieces you can check and price.</small></button>
+      <button type="button" data-i="json">Open project file<small>Open a design saved from Leadline (a .json file).</small></button>
+      <button type="button" data-i="pt">Trace a photo<small>A photo, a pencil sketch or a scanned pattern becomes lead lines, with the closest glass picked for each piece and every piece checked.</small></button>
+      <button type="button" data-i="trace">Draw over a photo<small>Put a photo under the panel and draw your lines on top by hand.</small></button>
     </div>
   </div>
 </div>
@@ -503,7 +549,17 @@ body{overflow:auto}
     <div class="rowb"><button type="submit" class="btn pri">Import</button></div>
   </form>
 </div>
+<div id="histm" class="modal" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="histh">
+    <div class="selh"><h2 id="histh">Version history</h2><button type="button" class="lnk" data-close>Close</button></div>
+    <p class="muted">Leadline keeps a copy of this design each time you save it, and every few minutes while you work: the last 20, in this browser only, without photos. Restoring one replaces the current design; Undo brings it back.</p>
+    <div class="hist"><div id="histl" class="histl" aria-label="Versions, newest first"></div>
+      <div class="hpv"><canvas id="histc" width="300" height="300" aria-label="Preview of the selected version"></canvas><p class="muted" id="histi" aria-live="polite"></p><button type="button" class="btn pri" id="histgo">Restore this version</button></div></div>
+    <p class="muted" id="hist0" hidden>No versions yet. Save the project, or keep working for a few minutes, and a copy shows up here.</p>
+  </div>
+</div>
 <div id="sympop" class="pop" role="menu" hidden></div>
+<div id="savepop" class="pop" role="menu" aria-label="Save" hidden><button type="button" role="menuitem" data-a="save">Save project file</button><button type="button" role="menuitem" data-a="hist">Version history…</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <input type="file" id="fimg" accept="image/*" hidden>
@@ -535,17 +591,904 @@ const allowTxt=w=>`+${w}% waste allowance`,offTxt=v=>`Offcuts: ${Math.round(v*10
 const CUTLAY={place:'Where they sit in the panel',glass:'Grouped by glass',sheets:'Laid out on the glass sheets'};
 const SHEETS={'12x12':[12,12],'12x24':[24,12],'24x24':[24,24],'24x48':[48,24]};
 const TEX={cathedral:'Smooth cathedral',streaky:'Streaky',wispy:'Wispy',ripple:'Ripple',seedy:'Seedy',opal:'Opalescent'},DIRTEX=new Set(['streaky','wispy','ripple']);
-/* Glass catalogue: real sheet glass by maker's code, read from the makers' and glass retailers' published catalogues (2025-26).
-   The Oceanside, Wissmach and Youghiogheny entries are their 96 COE fusible lines; Kokomo codes come from an older Kokomo catalogue.
-   Colours are estimated display tints. Each entry: [maker, code, name, texture (c cathedral, o opal, w wispy, s streaky, d seedy, r ripple/textured), colour].
-   No prices here: see "glass catalogue" below for how the user's own are kept. */
-const CATMK={o:['Oceanside','Oceanside (96 fusible)'],k:['Kokomo','Kokomo'],w:['Wissmach','Wissmach (96 fusible)'],y:['Youghiogheny','Youghiogheny (96 fusible)']},CATTX={c:'cathedral',o:'opal',w:'wispy',s:'streaky',d:'seedy',r:'ripple'};
-const CAT=[
-['o','100S-F','Clear Smooth','c','f3f7f6'],['o','100SXTL-F','Crystal Clear Smooth','c','f6f9f9'],['o','100W-F','Clear Waterglass','r','eef3f2'],['o','100H-F','Clear Hammered','r','eef3f2'],['o','100G-F','Clear Granite','r','eef2f1'],['o','100RR-F','Clear Rough Rolled','r','eef3f2'],['o','100A-F','Clear Artique','r','eef3f2'],['o','100Seedy-F','Clear Seedy','d','f0f5f4'],['o','200S-F','Solid White Opal Smooth','o','f4f2ec'],['o','209S-F','Crystal Opal Smooth','o','f1eee6'],['o','309S-F','Clear/White, Wispy Smooth','w','e9eeee'],['o','201-61S-F','Ivory Opalescent Smooth','o','efe6cc'],['o','110-2S-F','Pale Amber Smooth Cathedral','c','f0d9a0'],['o','110-8S-F','Medium Amber Smooth Cathedral','c','d9953a'],['o','111W-F','Dark Amber Waterglass','r','a8601e'],['o','518-1S-F','Bronze Smooth Cathedral','c','9a6b3f'],['o','319-1S-F','Light Amber/White, Wispy Smooth','w','ecd2a2'],['o','211-76S-F','Chocolate Opal Smooth','o','5a3a2a'],['o','411-15S-F','Brown/Gold Streaky Smooth','s','b58a4a'],['o','121S-F','Light Green Smooth Cathedral','c','b9dba0'],['o','123S-F','Medium Green Smooth Cathedral','c','5fa55a'],['o','125S-F','Dark Green Smooth Cathedral','c','1f6b3a'],['o','526-2S-F','Moss Green Smooth Cathedral','c','7d9a4a'],['o','528-1S-F','Sea Green Smooth Cathedral','c','7fc4ad'],['o','523-2S-F','Teal Green Smooth Cathedral','c','1f8a85'],['o','329-2S-F','Light Green/White, Wispy Smooth','w','bfdcc0'],['o','222-72S-F','Pastel Green Opal Smooth','o','b8d9b0'],['o','130-8S-F','Pale Blue Smooth Cathedral','c','cfe6f2'],['o','132S-F','Light Blue Smooth Cathedral','c','8fc3e6'],['o','533-1S-F','Sky Blue Smooth Cathedral','c','6ab6dc'],['o','533-3S-F','Deep Aqua Smooth Cathedral','c','1f9bb0'],['o','538-4S-F','Steel Blue Smooth Cathedral','c','4f7fa6'],['o','136S-F','Dark Blue Smooth Cathedral','c','1d4fa0'],['o','339-2S-F','Light Blue/White, Wispy Smooth','w','b7d3e6'],['o','230-72S-F','Medium Blue Opal Smooth','o','5a8fc0'],['o','233-75S-F','Mariner Blue Opal Smooth','o','2f4f8f'],['o','142S-F','Light Purple Smooth Cathedral','c','b99ad0'],['o','543-2S-F','Grape Smooth Cathedral','c','6a3a8a'],['o','349-2S-F','Light Purple/White, Wispy Smooth','w','cdbbdc'],['o','240-74S-F','Lilac Opal Smooth','o','b9a0cc'],['o','151S-F','Cherry Red Smooth Cathedral','c','c0302e'],['o','152S-F','Ruby Red Smooth Cathedral','c','8a1020'],['o','250-72S-F','Red Opal Smooth','o','b3302a'],['o','891-61S-F','Pink Champagne Opal Smooth','o','e7b9b4'],['o','291-61S-F','Champagne Opal Smooth','o','e9d2c0'],['o','161S-F','Yellow Smooth Cathedral','c','f2d94a'],['o','260-72S-F','Yellow Opal Smooth','o','f0cf50'],['o','171S-F','Orange Smooth Cathedral','c','ee8a2a'],['o','270-72S-F','Orange Opal Smooth','o','e8742a'],['o','180-8S-F','Pale Gray Smooth Cathedral','c','cfd0d0'],['o','1009S-2MM-F','Thin Black Opal Smooth 2MM','o','1c1c1e'],
-['k','33A','Clear Seedy','d','f0f5f4'],['k','33F','Clear Flemish','r','eef3f2'],['k','33G','Clear Granite','r','eef2f1'],['k','33H','Clear Hammered','r','eef3f2'],['k','33R','Clear Ripple','r','eef3f2'],['k','33V','Clear Vertigo','r','eef3f2'],['k','33WAV','Clear Wavolite','r','eef3f2'],['k','181','Lt. Amber Cathedral','c','f0d9a0'],['k','185','Pale Amber Cathedral','c','f5e6b8'],['k','182N','Olive-Amber Cathedral','c','b9a24a'],['k','216LL','Yellow Cathedral','c','f2d94a'],['k','225LL','Ruby Red Cathedral','c','8a1020'],['k','257LL','Red-Orange Cathedral','c','d8451f'],['k','509','Lt. Blue-Green Cathedral','c','8fd0c8'],['k','611','Medium Blue Cathedral','c','3f78c0'],['k','620','Nickel Blue Cathedral','c','6f98b8'],['k','642','Darkest Navy Blue Cathedral','c','14284f'],['k','650','Dk. Olive Cathedral','c','4f5a28'],['k','654','Teal Green Cathedral','c','1f7f78'],['k','657','Holly Green Cathedral','c','1f6b3a'],['k','661','Medium Green Cathedral','c','4f9a5a'],['k','701','Blue-Grey Cathedral','c','8da0ad'],['k','789','Smoke Grey Cathedral','c','8a8a8a'],['k','807','Medium Purple Cathedral','c','7a4fa0'],['k','810','Light Purple Cathedral','c','b99ad0'],['k','860','Med. Violet Cathedral','c','6a3f9a'],['k','905','Dk. Bronze Cathedral','c','6b4524'],['k','915','Lt. Bronze Cathedral','c','b08a56'],['k','225D','Red Opalume','o','b3302a'],['k','254D','Orange Opalume','o','e8742a'],['k','231','Pale Pink Opalume','o','f0cfd2'],['k','622D','Dark Blue Opalume','o','1f3f80'],['k','627D','Powder Blue Opalume','o','b9d3e6'],['k','657D','Holly Green Opalume','o','3f7f55'],['k','789D','Grey Opalume','o','9a9a9a'],['k','166','Yellow, White','o','f0d870'],['k','192','Violet, White Opal','o','a98ac0'],['k','629SPL','Pale Blue, White Wispy','w','cfdfea'],['k','305','Pale Green, Wispy White','w','d3e6cc'],['k','881SPL','Pale Pink, White Wispy w/Shrimp','w','f0d0cc'],['k','623SPL','Wedgwood Blue, White Translucent','w','9fb9d3'],['k','4CLL','Cobalt Blue, Clear Streaky','s','2f5aa8'],['k','142LL','Blue, Green, Clear Streaky','s','5fa0b8'],['k','249LL','Blue, Purple, Clear Streaky','s','6f7fc0'],['k','48LL','Dk. Green, Clear Streaky','s','2f7a4f'],
-['w','96-01','Clear','c','f3f7f6'],['w','96-03','White Opal','o','f4f2ec'],['w','96-04','Violet Opal','o','7a5aa0'],['w','96-05','Blue Opal','o','3f6fb0'],['w','96-06','Pale Green Opal','o','b9dbb0'],['w','96-07','Olive Opal','o','7a8a3a'],['w','96-08','Ivory Opal','o','efe6cc'],['w','96-09','Tan Opal','o','c8b08a'],['w','96-10','Yellow Opal','o','f0cf50'],['w','96-14','Robins Egg Blue Opal','o','8fd0d8'],['w','96-11','Honey Transparent','c','e0a840'],['w','96-15','Cornflower Blue Transparent','c','4f78c0'],['w','96-16','Sapphire Blue Transparent','c','2f4fa8'],['w','96-18','Emerald Coast Transparent','c','2f9a78'],['w','96-20','Midnight Blue Transparent','c','1a2f6a'],['w','96-47','Steel Blue Transparent','c','5a82a8'],['w','96-25','Chocolate Streaky','s','5a3a2a'],['w','96-30','Cobalt Streaky','s','2f4fa0'],['w','96-26','White/Clear Opal','w','e9eeee'],['w','96-21','White/Sky Blue Opal','w','bcd8ea'],['w','96-29','White/Cobalt Opal','w','8fa8d0'],['w','96-31','Violet/White Opal','w','b9a0cc'],['w','96-33','White/Hunter Green Opal','w','a8c8b0'],['w','96-49','Steel Blue Wispy','w','9ab5cc'],['w','96-40','Solid Opal Orange Red Striker','o','e0552a'],['w','96-41','Solid Red Opal Striker','o','b3302a'],['w','96-42','Solid Orange Opal','o','e8742a'],
-['y','Y96-360','Violet Translucent','c','8a5fb0'],['y','Y96-509','Tangerine Translucent','c','ee8a2a'],['y','Y96-667','True Blue Translucent','c','2f5fb8'],['y','Y96-670','Navy Blue Translucent','c','1a2f6a'],['y','Y96-737','Black','o','1c1c1e'],['y','Y96-1000','White Opal','o','f4f2ec'],['y','Y96-4000','Mint Green','o','b8dcc0'],['y','Y96-4003','Fern Opal','o','7aa060'],['y','Y96-4004','Kelly Green','o','3f9a4f'],['y','Y96-4100','Jadeite','o','8fc0a8'],['y','Y96-4300','Olive Green','o','7a8a3a'],['y','Y96-4600','Hyptis Mint','o','a8d8c8'],['y','Y96-5000','Yellow Opal','o','f0cf50'],['y','U51-00-96','Clear Granite Ripple','r','eef2f1'],['y','U51-56-96','Black Granite Ripple','r','2a2a2c'],['y','Y96-6000','Deep Cobalt','o','1f3f90'],['y','Y96-6100','Baby Blue Opal','o','b9d6ea'],['y','Y96-6400','Wedgewood Blue','o','8fb0cc'],['y','Y96-7007','Pink Opal','o','e8a8b8'],['y','Y96-7100','Elephant Gray','o','8a8a8a'],['y','Y96-9100','Primary Red Opal','o','b3302a'],['y','Y96-9194-M','Rose Garden','s','c87a90']
-].map(([m,code,name,t,hex])=>({uid:'cat-'+(CATMK[m][0]+'-'+code).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),mk:m,mfr:CATMK[m][0],code,name,tex:CATTX[t],color:'#'+hex}));
+/* Glass catalogue: real sheet glass by maker's code. No prices here: see "glass catalogue" below for how the user's own are kept.
+   Sources (read 2025-26): Ed Hoy's Glass Catalog 2026 vol. 47 (Wissmach; Youghiogheny Oceana YOC, Virtuoso HS, Reproduction RG, Stipple SP and
+   Granite G; Oceanside Baroque and clear iridescent), bradstreetglass.com product pages (a few more Wissmach, Youghiogheny and Oceanside Baroque
+   codes), kog.com sheet-glass pages (Kokomo), bullseyeglass.com and Bullseye Glass Catalog 14 (Bullseye 3 mm, COE 90), and the makers' 96 COE
+   fusible lists (Oceanside -F, Wissmach 96-, Youghiogheny Y96). Colours are estimated display tints, only a guide.
+   Format: "#maker|line|COE" starts a group (COE empty: not rated for fusing); then one glass a line, "code|name|family|colour[|flags[|words]]".
+   Codes are exactly as published. family: c cathedral, o opal, w wispy, s streaky, d seedy, r ripple, g granite, h hammered, k glue chip,
+   b baroque, a waterglass, i iridescent, x other. flags: u = code not confirmed with the maker; g / n = has a grain / has none where the family
+   says otherwise (wispy, streaky, ripple and baroque have one). words: only for search, what a name lost when shortened to 40 characters.
+   TODO(catalogue): confirm with maker — every glass flagged u: the Bullseye codes found only in Catalog 14 and not on bullseyeglass.com now,
+   and the Kokomo codes from an older Kokomo catalogue that kog.com does not list (it shows only about 32 sheets, so they may still be made).
+   Never invent a code: leave a glass out rather than guess one. */
+const CATMK={o:'Oceanside',k:'Kokomo',w:'Wissmach',y:'Youghiogheny',b:'Bullseye'};
+const CATFAM={c:'cathedral',o:'opal',w:'wispy',s:'streaky',d:'seedy',r:'ripple',g:'granite',h:'hammered',k:'glue chip',b:'baroque',a:'waterglass',i:'iridescent',x:'other'};
+const CATRAW=`
+#o|96 fusible|96
+100S-F|Clear Smooth|c|f3f7f6
+100SXTL-F|Crystal Clear Smooth|c|f6f9f9
+100W-F|Clear Waterglass|a|eef3f2|g
+100H-F|Clear Hammered|h|eef3f2|g
+100G-F|Clear Granite|g|eef2f1|g
+100RR-F|Clear Rough Rolled|x|eef3f2|g
+100A-F|Clear Artique|x|eef3f2|g
+100Seedy-F|Clear Seedy|d|f0f5f4
+200S-F|Solid White Opal Smooth|o|f4f2ec
+209S-F|Crystal Opal Smooth|o|f1eee6
+309S-F|Clear/White, Wispy Smooth|w|e9eeee
+201-61S-F|Ivory Opalescent Smooth|o|efe6cc
+110-2S-F|Pale Amber Smooth Cathedral|c|f0d9a0
+110-8S-F|Medium Amber Smooth Cathedral|c|d9953a
+111W-F|Dark Amber Waterglass|a|a8601e|g
+518-1S-F|Bronze Smooth Cathedral|c|9a6b3f
+319-1S-F|Light Amber/White, Wispy Smooth|w|ecd2a2
+211-76S-F|Chocolate Opal Smooth|o|5a3a2a
+411-15S-F|Brown/Gold Streaky Smooth|s|b58a4a
+121S-F|Light Green Smooth Cathedral|c|b9dba0
+123S-F|Medium Green Smooth Cathedral|c|5fa55a
+125S-F|Dark Green Smooth Cathedral|c|1f6b3a
+526-2S-F|Moss Green Smooth Cathedral|c|7d9a4a
+528-1S-F|Sea Green Smooth Cathedral|c|7fc4ad
+523-2S-F|Teal Green Smooth Cathedral|c|1f8a85
+329-2S-F|Light Green/White, Wispy Smooth|w|bfdcc0
+222-72S-F|Pastel Green Opal Smooth|o|b8d9b0
+130-8S-F|Pale Blue Smooth Cathedral|c|cfe6f2
+132S-F|Light Blue Smooth Cathedral|c|8fc3e6
+533-1S-F|Sky Blue Smooth Cathedral|c|6ab6dc
+533-3S-F|Deep Aqua Smooth Cathedral|c|1f9bb0
+538-4S-F|Steel Blue Smooth Cathedral|c|4f7fa6
+136S-F|Dark Blue Smooth Cathedral|c|1d4fa0
+339-2S-F|Light Blue/White, Wispy Smooth|w|b7d3e6
+230-72S-F|Medium Blue Opal Smooth|o|5a8fc0
+233-75S-F|Mariner Blue Opal Smooth|o|2f4f8f
+142S-F|Light Purple Smooth Cathedral|c|b99ad0
+543-2S-F|Grape Smooth Cathedral|c|6a3a8a
+349-2S-F|Light Purple/White, Wispy Smooth|w|cdbbdc
+240-74S-F|Lilac Opal Smooth|o|b9a0cc
+151S-F|Cherry Red Smooth Cathedral|c|c0302e
+152S-F|Ruby Red Smooth Cathedral|c|8a1020
+250-72S-F|Red Opal Smooth|o|b3302a
+891-61S-F|Pink Champagne Opal Smooth|o|e7b9b4
+291-61S-F|Champagne Opal Smooth|o|e9d2c0
+161S-F|Yellow Smooth Cathedral|c|f2d94a
+260-72S-F|Yellow Opal Smooth|o|f0cf50
+171S-F|Orange Smooth Cathedral|c|ee8a2a
+270-72S-F|Orange Opal Smooth|o|e8742a
+180-8S-F|Pale Gray Smooth Cathedral|c|cfd0d0
+1009S-2MM-F|Thin Black Opal Smooth 2MM|o|1c1c1e
+#o|Baroque|
+OGT BR 308|White & Clear|b|f3f5f0
+OGT BR 400|Black & Clear|b|5d5e5e
+OGT BR 430|Dark Blue & Clear|b|5f7b9e
+OGT BR 6000|Black, White & Clear|b|808180
+OGT BR BURGUNDY|Burgundy & Clear|b|9e5e6b
+OGT BR CINNAMON|Cinnamon & Clear|b|967e69
+OGT BR CLEAR|Clear & Clear|b|f1f6f5
+BR600|Burgundy and Clear Baroque|b|9e5e6b
+BR591.1|Champagne and Clear Baroque|b|eedcc5
+#o|Clear Iridescent|
+OGT 100 HIR|Clear Hammered Iridescent|i|f1f6f5
+OGT 100 GIR|Clear Granite Iridescent|i|f1f6f5
+OGT 309 IR|Clear White Iridescent|i|f2f5f3
+#k|Clear Textures|
+33A|Clear Seedy|d|f0f5f4
+33F|Clear Flemish|x|eef3f2|g
+33G|Clear Granite|g|eef2f1|g
+33H|Clear Hammered|h|eef3f2|g
+33R|Clear Ripple|r|eef3f2
+33V|Clear Vertigo|x|eef3f2|g
+33WAV|Clear Wavolite|x|eef3f2|g
+#k|Cathedral|
+181|Lighter Amber Cathedral|c|dfb980
+185|Pale Amber Cathedral|c|dfb980
+182N|Olive-Amber Cathedral|c|b9a24a|u
+216LL|Yellow Cathedral|c|f2d94a|u
+225LL|Ruby Red Cathedral|c|8a1020|u
+257LL|Red-Orange Cathedral|c|d8451f|u
+509|Light Blue Green Cathedral|c|6ea2ac
+611|Medium True Blue Cathedral|c|2f6bb8
+620|Nickel Blue Cathedral|c|6f98b8|u
+642|Darkest Navy Blue Cathedral|c|14284f|u
+650|Dk. Olive Cathedral|c|4f5a28|u
+654|Teal Green Cathedral|c|1f7f78|u
+657|Holly Green Cathedral|c|1f6b3a|u
+661|Medium Green Cathedral|c|4f9a5a|u
+701|Blue-Grey Cathedral|c|8da0ad|u
+789|Smoke Grey Cathedral|c|8a8a8a|u
+807|Medium Purple Cathedral|c|7a4fa0|u
+810|Light Purple Cathedral|c|b99ad0|u
+860|Med. Violet Cathedral|c|6a3f9a|u
+905|Dk. Bronze Cathedral|c|6b4524|u
+915|Lt. Bronze Cathedral|c|b08a56|u
+605|Medium Copper/Cobalt Blue Cathedral|c|2c6ab2
+18D|Dark Amber Cathedral|c|835a1c
+18L|Lighter Amber Cathedral|c|dfb980
+609|Dark Turquoise Blue Cathedral|c|24728a
+18|Medium Amber Cathedral|c|c98a2b
+183|Lighter Amber Cathedral|c|dfb980
+18SPL|Medium Amber Cathedral|c|c98a2b
+653|Forest Green Cathedral|c|286d3e
+182|Light Amber Cathedral|c|dfb980
+510|Light Blue Green Cathedral|c|6ea2ac
+184|Lighter Amber Cathedral|c|dfb980
+#k|Opalume|
+225D|Red Opalume|o|b3302a|u
+254D|Orange Opalume|o|e8742a|u
+231|Pale Pink Opalume|o|f0cfd2|u
+622D|Dark Blue Opalume|o|1f3f80|u
+627D|Powder Blue Opalume|o|b9d3e6|u
+657D|Holly Green Opalume|o|3f7f55|u
+789D|Grey Opalume|o|9a9a9a|u
+1|White Opalume|o|f4f4ee
+1D|Dense White Opalume|o|f4f4ee
+3D|Purple Opalume|o|9f81b8
+1MD|White Opalume|o|f4f4ee
+#k|Opalescent|
+166|Yellow, White|o|f0d870|u
+192|Violet, White Opal|o|a98ac0|u
+629SPL|Pale Blue, White Wispy|w|cfdfea|u
+305|Pale Green, Wispy White|w|d3e6cc|u
+881SPL|Pale Pink, White Wispy w/Shrimp|w|f0d0cc|u
+623SPL|Wedgwood Blue, White Translucent|w|9fb9d3|u
+11|Medium Amber, White Opal|o|d6aa66
+270|Sky Blue, Light Amber, White Opal|o|97b5ca
+14SPL|Light Blue, Light Amber, White Opal|o|b2bdc7
+61|Brown, White Opal|o|977e67
+1L|Opal, Clear|o|f1f6f5
+23ML|Caramel Opal|o|b8782f
+61ML|Brown, Lighter White Opal|o|987f69
+#k|Streaky|
+4CLL|Cobalt Blue, Clear Streaky|s|547ab9
+142LL|Blue, Green, Clear Streaky|s|5fa0b8|u
+249LL|Blue, Purple, Clear Streaky|s|6f7fc0|u
+48LL|Dk. Green, Clear Streaky|s|2f7a4f|u
+68|Dark Amber, Light Amber Streaky|s|9f773a
+90|Cerise Ruby, Violet Streaky|s|912758
+28LL|Amber, Green, Clear Streaky|s|b2a763
+61LL|Brown, Clear Streaky|s|967e69
+#w|96 fusible|96
+96-01|Clear|c|f3f7f6
+96-03|White Opal|o|f4f2ec
+96-04|Violet Opal|o|7a5aa0
+96-05|Blue Opal|o|3f6fb0
+96-06|Pale Green Opal|o|b9dbb0
+96-07|Olive Opal|o|7a8a3a
+96-08|Ivory Opal|o|efe6cc
+96-09|Tan Opal|o|c8b08a
+96-10|Yellow Opal|o|f0cf50
+96-14|Robins Egg Blue Opal|o|8fd0d8
+96-11|Honey Transparent|c|e0a840
+96-15|Cornflower Blue Transparent|c|4f78c0
+96-16|Sapphire Blue Transparent|c|2f4fa8
+96-18|Emerald Coast Transparent|c|2f9a78
+96-20|Midnight Blue Transparent|c|1a2f6a
+96-47|Steel Blue Transparent|c|5a82a8
+96-25|Chocolate Streaky|s|5a3a2a
+96-30|Cobalt Streaky|s|2f4fa0
+96-26|White/Clear Opal|w|e9eeee
+96-21|White/Sky Blue Opal|w|bcd8ea
+96-29|White/Cobalt Opal|w|8fa8d0
+96-31|Violet/White Opal|w|b9a0cc
+96-33|White/Hunter Green Opal|w|a8c8b0
+96-49|Steel Blue Wispy|w|9ab5cc
+96-40|Solid Opal Orange Red Striker|o|e0552a
+96-41|Solid Red Opal Striker|o|b3302a
+96-42|Solid Orange Opal|o|e8742a
+#w|Cathedral|
+W 0001 SEEDY|Pale Amber Seedy|d|dfb980
+W 0002 CLASSIC|Light Amber Corella Classic – Pale Amber|x|dfb980
+WI 0002 RIPPLE|Light Amber Ripple – Pale Amber|r|dfb980
+W 18 CLASSIC|Scarlet Corella Classic – Red|c|b8222a
+W 18 DR|Scarlet – Red Double Rolled|c|b8222a
+W 18 F|Scarlet Flemish – Red|c|b8222a
+W 18 G|Scarlet Granite – Red|g|b8222a
+W 18 H|Scarlet Hammered – Red|h|b8222a
+W 25 DR|Robin’s Egg – Turquoise Double Rolled|c|2fb3b5
+W 31 CLASSIC|Dandelion Corella Classic – Yellow|c|f1d23a
+W 31 DR|Dandelion – Yellow Double Rolled|c|f1d23a
+W 31 G|Dandelion Granite – Yellow|g|f1d23a
+W 34 CLASSIC|Warm Vanilla – Lt. Amber Corella Classic|x|dfb980
+W 34 DR|Warm Vanilla – Lt. Amber Double Rolled|c|dfb980
+W 34 R|Warm Vanilla Ripple – Lt. Amber|r|dfb980
+W 35 SEV|Wheat Seville – Lt. Amber|c|dfb980
+W 40CX DR|Mimosa – Pale Olive Double Rolled|c|a6af80
+W 47 CLASSIC|Butterscotch Corella Classic|c|c98a2b||med. amber
+W 47 G|Butterscotch Granite – Med. Amber|g|c98a2b
+W 49 CLASSIC|Apricot Corella Classic – Med. Amber|c|c98a2b
+W 49 DR|Apricot – Med. Amber Double Rolled|c|c98a2b
+W 49 R|Apricot Ripple – Med. Amber|r|c98a2b
+W 50 DR|Apple Blossom – Dusty Rose Double Rolled|c|c98e96
+W 51DD IRID|Dense White Irid|i|f4f4ee
+W 51DDXXM G|Iceberg Granite – White, Clear Opal|g|f3f5f0
+W 135 CLASSIC|Begonia Corella Classic – Lt. Purple|c|af95c6
+W 135 SEV|Begonia Sevilla – Lt. Purple|c|af95c6
+W 145SPL G|Tiger Eye Granite|g|dcae60||honey amber white translucent
+W 51DDXXM IRID|Iceberg Irid – White, Clear Opal|i|f3f5f0
+W 55D G|Celery Granite|g|89ab6c||green amber white opal
+W 158 DR|Tahitian Blue Double Rolled|c|197999||peacock
+W 158 SEV|Tahitian Blue Seville – Peacock Blue|c|197999
+W 161 DR|Pistachio – Pale Green Double Rolled|c|8cc295
+W 58D G|Buttered Popcorn Granite|g|d6aa66||amber white opal
+W 58D IRID|Buttered Popcorn Irid|i|d6aa66||amber white opal
+W 65 DR|Bermuda – Aqua Double Rolled|c|6cc5c9
+W 189 M|Hydrangea Moss – Lt. Blue|c|82a6d4
+W 189 SEV|Hydrangea Seville – Lt. Blue|c|82a6d4
+W 190 DR|Caribbean Blue – Sea Blue Double Rolled|c|3781ad
+W 195 DR|Citron – Chardonnay Double Rolled|c|e8dc9a
+W 100 SP|Laurel – Dk. Green, White Translucent|o|67906c
+W 101D G|Fern Granite – Dk. Green, White Opal|g|67906c
+W 218 DR|Lilac – Lt. Violet Double Rolled|c|b095d3
+W 118 CLASSIC|French Grey Corella Classic – Pale Blue|c|82a6d4
+W 118 SEV|French Grey Seville – Pale Blue|c|82a6d4
+W 134 DR|Tulip – Lt. Purple Double Rolled|c|af95c6
+W 220 CLASSIC|Cobalt Blue Corella Classic|c|2454a7
+W 220 G|Cobalt Blue Granite|g|2454a7
+W 220 SEV|Cobalt Blue Seville|c|2454a7
+W 221 DR|Navy – Cobalt Blue Double Rolled|c|2454a7
+W 230|Sail – Lt. Blue Solid Opal|o|82a6d4
+W 231|Ivory|o|f2ead2
+W 238NL SP|Purple, Blue, Green, White Opal|o|f4f4ee
+W 241 CLASSIC|Pomegranate Corella Classic – Dk. Purple|c|4f3368
+W 343 H|Irish Green Hammered – Med. Green|h|3f9a4f
+W 343 SEV|Irish Green Seville – Med. Green|c|3f9a4f
+WI 346 DR|Olive Green – Double Rolled|c|5e8437
+W 364 CLASSIC|Teal Corella Classic – Teal Blue|c|248195
+W 364 DR|Teal Blue Cathedral Double Rolled|c|248195
+W 276 DR|Desert Sand – Bronze-Peach Double Rolled|c|aa7c50
+W 378 CLASSIC|Midnight Corella Classic – Navy Blue|c|1c3c6f
+W 378 DR|Midnight – Navy Blue Double Rolled|c|1c3c6f
+W 418 CLASSIC|Rose Corella Classic – Pale Purple|c|af95c6
+W 418 DR|Rose – Pale Purple Double Rolled|c|af95c6
+W 435LSP|Forest Green, Violet Opal|o|3b6659
+W 287 DR|Asparagus – Sage Green Double Rolled|c|759f6d
+W 300 DR|Ice – Lt. Aqua Double Rolled|c|a7dcdf
+W 309 DR|Grass Green – Lt. Green Double Rolled|c|8cc295
+W 310 CLASSIC|Ocher Corella Classic – Dk. Amber|c|835a1c
+W 310 DR|Ocher – Dk. Amber Double Rolled|c|835a1c
+W 555 SEV|Light Grey Seville – Lt. Grey|c|b9b9b9
+W 310 H|Ocher Hammered – Dk. Amber|h|835a1c
+W 310 M|Ocher Moss – Dk. Amber|c|835a1c
+W 311A CLASSIC|Terra Cotta Corella Classic|c|835a1c||dk. amber
+W 311A DR|Terra Cotta Double Rolled|c|835a1c||dk. amber
+W 311V DR|Violet – Double Rolled|c|7b4fb5
+W 568 DR|Champagne – Pink Double Rolled|c|ebc1b1
+W 311V G|Violet Granite|g|7b4fb5
+W 320 DR|Parsley – Forest Green Double Rolled|c|286d3e
+W 341 DR|Blue Lake – Med. Blue Double Rolled|c|2f6bb8
+W 341 H|Blue Lake Hammered – Med. Blue|h|2f6bb8
+W 342 DR|Mediterranean Double Rolled|c|295f84||dk. sea blue
+W 343 CLASSIC|Irish Green Corella Classic – Med. Green|c|3f9a4f
+W 343 DR|Irish Green – Med. Green Double Rolled|c|3f9a4f
+W 343 G|Irish Green Granite – Med. Green|g|3f9a4f
+W 1118 R|Mariner Ripple – Dk. Blue|r|1f4678
+W 1146 DR|Pear – Apple Green Double Rolled|c|73b440
+WI01CLAIR|Clear Corella Classic Iridescent|i|f1f6f5
+145DG|Dark Amber Opal Dense Granite|g|835a1c
+50 CLA|Dusky Rose Corella Classic Cathedral|c|d98a9a
+418S|Mauve Seedy|d|b78a9f
+134 CLA|Medium Purple Corella Classic|x|7a4fa0
+300 CLA|Medium Sky Blue|x|65a1d6
+0001RP|Pale Amber Ripple|r|dfb980
+WI87DIR|Sky Blue Opal Dense Iridescent|i|65a1d6
+#w|Opal|
+W 1D|Gold Tips – Silver Yellow, White Opal|o|ece192
+W 2D|Bright Yellow – Yellow, White Opal|o|f2dc71
+W 12L|Wine Berry|o|bd6d5e||copper red swirled white
+W 27D|Sunrise Orange – Orange, White Opal|o|eca566
+W 43L|Torch – Burgundy, Opal Translucent|o|7a1b2e
+W 51DD|Dense White|o|f4f4ee
+W 51DDXXM|Iceberg – White, Clear Opal|o|f3f5f0
+W 145SPL|Tiger Eye|o|dcae60||honey amber white translucent
+W 155L|Bramble|o|727881||dk. purple green white translucent
+W 55D|Celery – Green, Amber, White Opal|o|89ab6c
+W 57D|Spring Rain – Apple Green, White Opal|o|91c369
+W 163D|Watermelon – Purple, Green, White Opal|o|89879f
+W 58D|Buttered Popcorn – Amber, White Opal|o|d6aa66
+W 71 L|Green, Brown, White|o|749c6c
+W 170L|Cloud Sky|o|9eacbb||lt. blue pale amber
+W 171L|Pale Blue Lily|o|9eacbb||lt. amber
+W 172L|Edgewater|o|c2b39a||pale amber lt. blue
+W 178L|Celestial|o|a6a18d||amber sky blue white translucent
+W 188L|Pastel Blue|o|6b95c8||med. white translucent
+W 85D|Neptune – Sky Blue, Purple, White Opal|o|84a1d0
+W 87D|Cornflower – Sky Blue, White Opal|o|87b4dc
+W 94 D|Rosy Brown – Purple, Amber, White Opal|o|a98397
+W 196 L|Dk. Blue, Purple, Green, White|x|f4f4ee
+W 101D|Fern – Dk. Green, White Opal|o|67906c
+W 112L|Jungle|o|44612c||dk. green amber translucent
+W 197 D|Deep Sea – Blue, Green, White Opal|o|6196ac
+W 118D|Royal Blue – Cobalt Blue, White Opal|o|5479b8
+W 250D|Seafoam – Aqua, White Opal|o|95d3d4
+W 257D|Manatee|o|8085a3||blue purple amber white
+W 266L|Pink Swan – Mauve, White Translucent|o|caaab7
+W 502D|Hurricane – Med. Grey-Brown, White Opal|o|9c948b
+W 503D|Carbon – Dk. Grey-Brown, White Opal|o|827a72
+W 562D|Moonstone – White, Steel Blue Opal|o|a3bad1
+W 563D|Slate Grey Blue – Steel Blue, White Opal|o|7799bc
+W 565D|Jet Stream – Grey, White Opal|o|aaaaa8
+W 600D|Moon – Pale Grey, White Opal|o|cbcbc9
+W 317D|Peach Orange – Dk. Amber, White Opal|o|a5895c
+W 325D|Eggshell – Pale Amber, White Opal|o|e5cba1
+W 2180D|Hoki – Violet, White Opal|o|a081c6
+204|Pink Cast Opal|o|e8a0b4
+17D|White Opal Swirl with Red Orange|o|e3a993
+#w|Streaky|
+W 11LL G|Chili Pepper Granite|s|bd422a||red amber
+W 12LL|Milano Red – Copper Red, Clear Streaky|s|bc6e60
+W 41LL|Tequila Sunrise|s|9e5e6b||burgundy clear
+W 51LL|White|o|f4f4ee
+W 155LL|Muesli|s|717983||dk. purple green clear
+W 97LL|Wild Rose – Dk. Blue, Dk. Purple Streaky|s|2d4073
+W 97LL G|Wild Rose Granite|s|2d4073||dk. blue purple
+W 101LL|Evergreen – Dk. Green, Clear Streaky|s|66916e
+W 197NLL G|Viridian Granite|s|6096ae||blue green clear
+W 199LL|Russet – Brown, Amber Streaky|s|8a5d2c
+W 199LL G|Russet Granite – Brown, Amber Streaky|s|8a5d2c
+W 118LL|Cobalt Haze – Cobalt Blue, Clear Streaky|s|547ab9
+W 223LL|Beech – Lt. Amber, Dk. Brown Streaky|s|b18f62
+W 238NLL G|Kaleidoscope Granite|s|7782a5||purple blue green clear
+W 243LL|Dk. Blue, Dk. Green Streaky|s|224f63
+W 701LL|Lotus|s|8074aa||med. purple dk. blue clear
+W 702LL|Lotus – Green, Dk. Blue Streaky|s|35805b
+W 703LL|Blue Raspberry|s|3a4884||dk. purple
+W 704LL|Palm Frond – Med. Green, Brown Streaky|s|4d8244
+W 705LL|Eggplant – Violet, Med. Amber Streaky|s|93618b
+W 706LL|Sedona – Lt. Amber, Brown Streaky|s|bc9766
+W 707LL|Electric Blue|s|6489b8||lt. dk.
+W 708LL|Mantis – Lt. Green, Dk. Green Streaky|s|6ea678
+W 709LL|Sap – Green, Amber Streaky|s|699544
+163LL|Medium Purple Medium Green Streaky|s|686687
+#w|Clear Textures|
+W 01 AEROLITE|Clear Aerolite|x|f1f6f5
+W 01 CLASSIC|Clear Corella Classic|x|f1f6f5
+W 01 CORTEX|Clear Cortex|x|f1f6f5
+W 01 CUBE|Clear Cube|x|f1f6f5
+W 01 DEW DROP|Clear Dew Drop|x|f1f6f5
+W 01 DEW DROP IRID|Clear Dew Drop Iridescent|i|f1f6f5
+W 01 DR|Clear Double Rolled|x|f1f6f5
+W 01 FIG C|Clear Figure C|x|f1f6f5
+W 01 FLEMISH|Clear Flemish|x|f1f6f5
+W 01 FLORENTINE|Clear Florentine|x|f1f6f5
+W 01 GRANITE|Clear Granite|g|f1f6f5
+W 01 GRANITE IRID|Clear Granite Iridescent|i|f1f6f5
+W 01 HAMMERED|Clear Hammered|h|f1f6f5
+W 01 HAMMERED IRID|Clear Hammered Iridescent|i|f1f6f5
+W 01 MATRIX|Clear Matrix|x|f1f6f5
+W 01 MOSS|Clear Moss|x|f1f6f5
+W 01 MOSS IRID|Clear Moss Iridescent|i|f1f6f5
+WI 01 RIPPLE|Clear Ripple|r|f1f6f5
+W 01 RIPPLE IRID|Clear Ripple Iridescent|i|f1f6f5
+W 01 SEEDY|Clear Seedy|d|f1f6f5
+W 01 SEVILLE|Clear Seville|x|f1f6f5
+W 01 STREAM X|Clear Stream-X|x|f1f6f5
+#w|Wispy|
+WO 051|Seashell – White, Clear Wispy|w|f3f5f0
+WO 2|Golden Fizz – Yellow, White Wispy|w|f2dc71
+WO 25|Copper Canyon|w|c3a360||orange green white
+WO 709|Hazel – Green, Amber, White Wispy|w|89ab6c
+WO 2180|Fog – Violet, White Wispy|w|a081c6
+WO 2180 IRID|Fog Irid – Violet, White Wispy|i|a081c6
+WO 28|Red-Orange, White Wispy|w|d16a58
+WO 29|Red, White Wispy|w|ca6266
+WO 58|Dark Sand – Amber, White Wispy|w|d6aa66
+WO 59|Thatch – Dk. Brown, Green, White Wispy|w|6e7759
+WO 67|Orchid Flare – Purple, White Wispy|w|9f81b8
+WO 85|Nebula – Sky Blue, Purple, White Wispy|w|84a1d0
+WO 87|Blizzard – Sky Blue, White Wispy|w|87b4dc
+WO 101|Highland – Dk. Green, White Wispy|w|67906c
+WO 101 IRID|Highland Irid – Dk. Green, White Wispy|i|67906c
+WO 118|High Tide – Dk. Blue, White Wispy|w|607b9c
+WO 191|Apple – Med. Green, White Wispy|w|76b57f
+WO 197|Ocean – Blue, Green, White Wispy|w|6196ac
+WO 250|Lagoon – Aqua, White Wispy|w|95d3d4
+WO 264|Green, Purple, Blue, White – Wispy|w|699490
+WO 437|Blue, Amber, Purple, White – Wispy|w|8085a3
+WO 502|Latte – Med. Grey-Brown, White Wispy|w|9c948b
+WO 503|Carbon – Dk. Grey-Brown, White Wispy|w|827a72
+WO 701|Whiskey|w|8d6fa5||med. purple dk. white
+WO 702|Persian Green|w|629b7e||dk. blue white
+WO 703|Egyptian Blue|w|6e84bf||purple white
+WO 704|Pine – Med. Green, Brown, White Wispy|w|749c6c
+WO 705|Eggplant|w|a983a2||violet med. amber white
+WO 706|Nutmeg – Lt. Amber, Brown, White Wispy|w|c9ad86
+WO 707|Blue Orchid|w|86a2c5||lt. dk. white
+WO 708|Clover|w|8db893||lt. green dk. white
+WO 051 IRID|Seashell Iridescent|i|e8e6e0|g
+WO 58 IRID|Dark Sand Iridescent|i|e8e6e0|g
+WO 87 IRID|Blizzard Iridescent|i|e8e6e0|g
+WO 118 IRID|High Tide Iridescent|i|e8e6e0|g
+WO2IR|Cadmium Yellow Wispy Opal Iridized|i|f2cb19
+WO707 MY|Light Blue Dark Blue White Wispy Mystic|w|86a2c5
+WO78|Medium Amber Green Wispy Opal|w|9f8f36
+WO704MY|Medium Green Brown Opal Mystic|w|4d8244
+WO217|Medium Purple Yellow Green Clear|w|9c968d
+WO27|Selenium Orange Wispy Opal|w|e8832a
+#w|English Muffle|
+EM4568|Champagne English Muffle|c|ecd0b0
+EM4927|Coronation Gold English Muffle|c|d4a72c
+EM4906|English Muffle Flaxen Tint Cathedral|c|e8e6e0
+EM322|Green Tea English Muffle|c|5fa760
+EM4926|Majestic Blue English Muffle|c|2c54a7
+EM4912|Manchester Red English Muffle|c|b8222a
+EM4922|Midnight Blue English Muffle|c|1e3a77
+EM4905|Scottish Heather English Muffle|c|9a78a8
+EM4134|Spring Lavender English Muffle|c|b9a0d8
+#w|Mystic|
+704LLMY|Medium Green and Brown Streaky Mystic|s|4d8244
+701LL MY|Medium Purple Streaky Dark Purple Mystic|s|6d478f
+705LLMY|Violet Medium Amber Streaky Mystic|s|93618b
+#y|96 fusible|96
+Y96-360|Violet Translucent|c|8a5fb0
+Y96-509|Tangerine Translucent|c|ee8a2a
+Y96-667|True Blue Translucent|c|2f5fb8
+Y96-670|Navy Blue Translucent|c|1a2f6a
+Y96-737|Black|o|1c1c1e
+Y96-1000|White Opal|o|f4f2ec
+Y96-4000|Mint Green|o|b8dcc0
+Y96-4003|Fern Opal|o|7aa060
+Y96-4004|Kelly Green|o|3f9a4f
+Y96-4100|Jadeite|o|8fc0a8
+Y96-4300|Olive Green|o|7a8a3a
+Y96-4600|Hyptis Mint|o|a8d8c8
+Y96-5000|Yellow Opal|o|f0cf50
+U51-00-96|Clear Granite Ripple|g|eef2f1|g
+U51-56-96|Black Granite Ripple|g|2a2a2c|g
+Y96-6000|Deep Cobalt|o|1f3f90
+Y96-6100|Baby Blue Opal|o|b9d6ea
+Y96-6400|Wedgewood Blue|o|8fb0cc
+Y96-7007|Pink Opal|o|e8a8b8
+Y96-7100|Elephant Gray|o|8a8a8a
+Y96-9100|Primary Red Opal|o|b3302a
+Y96-9194-M|Rose Garden|s|c87a90
+#y|Virtuoso|
+Y 333 HSIR|True Black Mottled Iridescent|i|1c1c1c
+Y 700 HS|Steel Grey Opal Mottled|o|7a8590
+Y 800 HSIR|Clear Mottled Iridescent|i|f1f6f5
+Y 1000 HS|Soft White Opal Mottled|o|f8f8f5
+Y 1000 HSIR|Soft White Opal Iridescent|i|f8f8f5
+Y 4302 HS|Avocado Green Opal, White, Brown Mottled|o|7f9557
+Y 4444 HS|Green Combinations Mottled|o|3f9a4f
+Y 5000 HS|Lemon Yellow Opal Mottled|o|f2dd45
+Y 5002 HS|Soft Bone Opal Mottled|o|f0eada
+Y 5501 HS|Marigold, White Opal Mottled|o|f1c866
+Y 1000 HSL|Soft White Opal Cottonball|o|f8f8f5
+Y 1002 HS|White Opal, Amber Mottled|o|e7d4b3
+Y 1003 HS|White Opal, Purple Mottled|o|cfc2d6
+Y 1004 HS|White Opal, Med. Green Mottled|o|bdd9be
+Y 1006 HS|White Opal, Cobalt Blue Mottled|o|94accf
+Y 6000 HS|Cobalt Blue Opal Mottled|o|2454a7
+Y 6010 HS|Lt. Blue Opal Mottled|o|82a6d4
+Y 6064 HS|Lt. Blue Opal, Dk. Blue, Green Mottled|o|5b8da0
+Y 6064 HSIR|Lt. Blue Opal, Dk. Blue, Green Irid.|i|5b8da0||mottled
+Y 6106 HS|Lt. Blue Opal, Cobalt Blue Mottled|o|5883c2
+Y 1006 HSIR|White Opal, Cobalt Blue Iridescent|i|94accf||mottled
+Y 1025 HS|White Opal, Yellow, Amber Mottled|o|e9d396
+Y 1025 HSIR|White Opal, Yellow, Amber Iridescent|i|e9d396||mottled
+Y 1062 HS|White Opal, Cobalt Blue, Amber Mottled|o|9ea6b0
+Y 1313 HS|Soft White Opal, Chocolate Brown Mottled|o|afa194
+Y 6600 HS|Turquoise Blue Opal Mottled|o|2f9db6
+Y 6606 HS|Turquoise Blue Opal, Cobalt Blue Mottled|o|2c84b2
+Y 6666 HS|Dk. Turquoise Blue Opal Mottled|o|24728a
+Y 7000 HS|Pale Pink Opal Mottled|o|f1c6d2
+Y 9011 HS|Red, Orange, White Opal Mottled|o|d16a58
+Y 1313 HSIR|Soft White Opal, Chocolate Brown Irid.|i|afa194||mottled
+Y 1717 HS|White Opal, Steel Grey Mottled|o|cfd2d1
+Y 2004 HS|Off-White, Green Mottled|o|bdd9be
+Y 2021 HS|Rust Brown, White Opal Mottled|o|a67258
+Y 2021 HSIR|Rust Brown, White Opal Iridescent|i|a67258||mottled
+Y 9052 HS|Beige Opal Mottled|o|d8c8a8
+Y 9500 HS|Bright Orange Opal Mottled|o|e8832a
+Y 2120 HS|White Opal, Rust Brown Mottled|o|c0a593
+Y 3000 HS|Rose Opal Mottled|o|d98a9a
+Y 3060 HS|Rose Opal, Cobalt Blue Mottled|o|8674a2
+Y 3601 HS|Lavender Opal, White Mottled|o|cbbadf
+Y 4000 HS|Mint Green Opal Mottled|o|86c89e
+Y 4004 HS|Emerald Green Opal Mottled|o|278f4c
+Y 4009 HS|Emerald Green Opal, Red-Orange Mottled|o|67783f
+Y 4050 HS|Emerald Green Opal, Yellow Mottled|o|569f47
+Y 4300 HS|Avocado Green Opal Mottled|o|608f37
+Y 4301 HS|Avocado Green Opal, White Mottled|o|83a661
+#y|Reproduction|
+Y 1007 RG|White, Gold Bubblegum Pink Mottled|o|ecc9b2
+Y 1025 RG|White Opal, Amber, Silver Yellow Mottled|o|e7d5a2
+Y 1027 RG|White Opal, Amber, Gold Pink Mottled|o|e7c9ae
+Y 1046 RG|White Opal, Dk. Green, Cobalt Blue|o|809fb2||mottled
+Y 1054 RG|White Opal, Silver Yellow, Green Mottled|o|c7d9aa
+Y 1062 RG|White, Cobalt Blue, Silver Amber Mottled|o|a5acb5
+Y 1067 RG|White Opal, Gold Purple, Gold Pink|o|dcbdc4||mottled
+Y 1074 RG|White Opal, Dk. Green, Gold Pink Mottled|o|c2c0b0
+Y 1077 RG|White Opal, Gold Pink, Bubblegum Pink|o|f0c9cd||mottled
+Y 1097 RG|White, Copper Ruby, Gold Pink Mottled|o|d4afae
+Y 1364 RG|White, Purple, Blue, Dk. Green Mottled|o|91a0b2
+Y 1431 RG|White, Lime Green, Emerald Green Mottled|o|98c78f
+Y 1444 RGIR|White Opal, Green Combinations Irid.|i|bdd9be
+Y 1499 RG|White, Dk. Green, Copper Ruby Mottled|o|a8a095
+Y 1627 RG|White, Blue, Amber, Gold Pink Mottled|o|c4b7b0
+Y 1647 RG|White, Green, Blue, Gold Pink Mottled|o|aabab7
+Y 1664 RG|White Opal, Turquoise, Green Mottled|o|9cd0bc
+Y 1667 RG|White, Lt. Turquoise, Gold Pink Mottled|o|d6d9d5
+Y 1669 RG|White, Turquoise, Yellow, Brown Mottled|o|b5c19c
+Y 1706 RG|White Opal, Gold Pink, Cobalt Blue|o|a4abc6||mottled
+Y 1956 RG|White, Turquoise, Copper Ruby etc.|o|b5baa5||silver yellow mottled
+Y 3307 RG|Lavender, Gold Pink, Purple Mottled|o|b58ebe
+Y 3344 RG|Lavender, Green, Dk. Purple Mottled|o|84859e
+Y 3644 RG|Lavender, Green, Dk. Blue Mottled|o|7889a2
+Y 4403 RG|Emerald Green, Lime Green Mottled|o|429d48
+Y 5069 RG|White Opal, Silver Yellow, Gold Purple|o|dccab8||mottled
+Y 5574 RG|Silver Yellow, Green, Gold Pink Mottled|o|c0be70
+Y 5594 RG|Silver Yellow, Red, Green Mottled|o|b5a055
+Y 5643 RG|Silver Yellow, Turquoise Blue, Green|o|82b182||mottled
+Y 5667 RG|Silver Yellow, Turquoise Blue, Gold Pink|o|a2b391||mottled
+Y 5669 RG|Silver Yellow, Copper Red, Turquoise|o|ada96a||mottled
+Y 6642 RG|White Opal, Turquoise, Green etc.|o|aad2ac||silver yellow mottled
+Y 6647 RG|White, Turquoise, Green, Gold Pink|o|aac8b6||mottled
+Y 6664 RG|Turquoise, Cobalt Blue, Green Mottled|o|2f8d9e
+1043RG|White Opal Dark Green Chocolate Brown|o|94937e
+1049RG|White Opal Dark Green Red Orange|o|c09c81
+#y|Stipple|
+Y 700 SP|Grey Ice Stipple|x|a9abab
+Y 1000 SP|Ice White Stipple|x|f2f5f3
+Y 1000 SPIR|Ice White Stipple Iridescent|i|f2f5f3
+Y 1000 R SP|Ice White Stipple Ripple|r|f2f5f3
+Y 1002 SP|Ice White, Amber Stipple|x|e8dcc4
+Y 1007 SP|Ice White, Gold Pink Stipple|x|efe2e0
+Y 1025 SP|Ice White, Amber, Silver Yellow Stipple|x|e8dcb3
+Y 1053 SP|Ice White, Silver Yellow, Purple Stipple|x|d9d1c9
+Y 1054 SP|Ice White, Silver Yellow, Green Stipple|x|cedfba
+Y 1057 SP|Ice White, Gold Peach Stipple|x|f1e7da
+Y 1074 SP|Ice White, Green, Pink Stipple|x|ced4c8
+Y 1097 SP|Ice White, Copper Ruby, Bubblegum Pink|x|dbb8c0
+Y 1097 R SP|Ice White, Copper Ruby etc. (Ripple)|r|dbb8c0||bubblegum pink
+Y 1100 SP|Ice White, Dense White Opal Stipple|x|f2f5f2
+Y 1107 SP|Ice White, Dense White Opal, Gold Pink|x|f0e6e2
+Y 1109 SP|Ice White, Dense White Opal, Red Stipple|x|e7cdcc
+Y 1137 SP|Ice White, Dense White, Gold Purple etc.|x|e3cfd4||pink
+Y 1144 SP|Ice White, Dense White, Dk. Green|x|ccdace
+Y 1165 SP|Ice White, Blue, Peach Stipple|x|cdd0d6
+Y 1167 SP|Ice White, Dense White, Gold Pink etc.|x|e3cfd4||purple
+Y 1174 SP|Ice White, Dense White, Green etc.|x|d8cfc7||gold pink bubblegum
+Y 1176 SP|Ice White, Dense White, Gold Pink etc.|x|cfccd1||dk. blue
+Y 1300 SP|Ice White, Purple Stipple|x|d6cfe0
+Y 1302 SP|Silver Yellow Ice, Amber, Brown Stipple|x|cdb46d
+Y 1309 SP|Ice White, Purple, Copper Red Stipple|x|cdb1bb
+Y 1364 SP|Ice White, Violet Purple, Green Stipple|x|afb2c2
+Y 1431 SP|Ice White, Lime Green, Emerald Stipple|x|b9d9b0
+Y 4554 SP|Lime Green Ice, Silver Yellow etc.|x|92c266||emerald
+Y 4566 SP|Lime Green Ice, Turquoise Blue Stipple|x|83bc8d
+Y 4637 SP|Pale Green Ice, Cobalt Blue etc.|x|81a0a3||bubblegum pink
+Y 4644 SP|Ice White, Blue, Green Combinations|x|abcac9
+Y 4676 SP|Pale Green Ice, Copper Blue etc.|x|7fa397||gold purple dk.
+Y 5000 SP|Lemon Yellow Ice Stipple|x|f2e36e
+Y 5002 SP|Beige Ice Stipple|x|e0d6bf
+Y 5002 SPIR|Beige Ice Stipple Iridescent|i|e0d6bf
+Y 5009 SP|Silver Yellow Ice, Red Stipple|x|dfb57c
+Y 5033 SP|Lemon Yellow Ice, Black Stipple|x|cabd5f
+Y 1499 SP|Ice White, Dk. Green, Copper Red Stipple|x|bdb5a7
+Y 1537 SP|Ice White, Silver Yellow, Purple etc.|x|dcc9c3||gold pink
+Y 1567 SP|Ice White, Silver Yellow, Dk. Blue etc.|x|c1bcb9||gold purple
+Y 1574 SP|Ice White, Gold Pink etc.|x|d6cbb5||bubblegum green silver yellow
+Y 1634 SP|Ice White, Green, Blue, Purple Stipple|x|a3b6c2
+Y 5040 SP|Lemon Yellow Ice, Emerald Green Stipple|x|b4c963
+Y 5090 SP|Lemon Yellow Ice, Red Stipple|x|e7be61
+Y 5409 SP|Silver Yellow Ice, Green Red Stipple|x|c1b073
+Y 5502 SP|Beige Ice, Dense Beige Opal Stipple|x|ded3ba
+Y 5506 SP|Silver Yellow Ice, Blue, Orange, Brown|x|b9a878
+Y 1660 SP|Ice White, Sea Blue Opal Stipple|x|aac7da
+Y 1663 SP|Ice White, Blue, Purple Stipple|x|b6bcd8
+Y 1665 SP|Ice White, Turquoise, Cobalt Blue etc.|x|9ebec4||silver yellow
+Y 1697 SP|Ice White, Red, Blue, Gold Pink Stipple|x|c8b1bc
+Y 1717 SP|Ice White, Steel Grey Stipple|x|d6dbdc
+Y 5562 SP|Beige Ice, Dense Beige Opal, Cobalt Blue|x|a4acb6
+Y 5642 SP|Beige Ice, Copper Cobalt Blue, Green|x|8daaaa
+Y 5697 SP|Silver Yellow Ice, Blue, Red Stipple|x|bea787
+Y 6010 SP|Lt. Blue Ice Stipple|x|a4bede
+Y 6016 SP|Lt. Blue Ice, Dk. Blue Stipple|x|85a2c6
+Y 3000 SP|Mauve Ice Stipple|x|c9abb9
+Y 3000R SP|Mauve Ice Stipple Ripple|r|c9abb9
+Y 3000 SPIR|Mauve Ice Stipple Iridescent|i|c9abb9
+Y 3457 SP|Ice White, Green, Purple, Gold Peach|x|c2c3bb
+Y 3600 SP|Violet Ice Stipple|x|9f82c8
+Y 3603 SP|Violet Ice, Rose Opal Stipple|x|ac84be
+Y 6064 SP|Lt. Blue Ice, Dk. Green, Dk. Blue|x|7397ab
+Y 6237 SP|Lt. Blue, Lt. Beige Stipple etc.|x|a595ba||violet cathedral gold pink purple
+Y 6314 SP|Ice White, Blue, Purple, Green Stipple|x|a3b6c2
+Y 6456 SP|Turquoise Ice, Lime Green, Cobalt Blue|x|5da5a9
+Y 6600 SP|Turquoise Ice Stipple|x|6ac7c8
+Y 3610 SP|Violet Ice, White Opal Stipple|x|b39cd1
+Y 3613 SP|Violet Ice, White Opal, Rose Opal|x|ba99c7
+Y 4000 SP|Pale Green Ice Stipple|x|abd2b2
+Y 4117 SP|Ice White, Green, Blue Grey Stipple|x|a6c0bf
+Y 4302 SP|Ice White, Avocado Green, Black Stipple|x|9fb397
+Y 6600 SPIR|Turquoise Ice Stipple Iridescent|i|6ac7c8
+Y 6616 SP|Turquoise Ice, White, Cobalt Blue|x|6bacc5
+Y 6617 SP|Turquoise Ice, White, Gold Pink Stipple|x|9cc9c8
+Y 6645 SP|Turquoise Ice, Lime Green Opal Stipple|x|76c8a7
+Y 7000 SP|Pale Pink Ice Stipple|x|f1d5dd
+Y 4444 SP|Pale Green Ice, Dense Green Opal Stipple|x|91c59b
+Y 4500 SP|Lime Green Ice Stipple|x|b6d874
+Y 4500 SPIR|Lime Green Ice Stipple Iridescent|i|b6d874
+Y 4504 SP|Lime Green Ice, Emerald Green Opal|x|82be65
+Y 4507 SP|Pale Green Ice, Silver Yellow etc.|x|b9b28b||red highlight
+Y 9000 SP|Cherry Red Ice Stipple|x|ba4d5a
+Y 9010 SP|Cherry Red Ice, White Opal Stipple|x|c56d76
+Y 9500 SP|Orange Ice Stipple|x|eba668
+#y|Granite|
+Y 1007 G|White Opal, Gold Pink Streaky Granite|s|f0dcd6
+Y 1067 G|White Opal, Gold Purple, Gold Pink|g|dcbdc4
+Y 1663 G|White Opal, Blue, Purple Streaky Granite|s|aaaecf
+Y 3001 G|Purple Cathedral, White Streaky Granite|s|9f81b8
+Y 4606 G|Teal Cathedral, Cobalt Blue Streaky|s|237498
+Y 5242 G|Beige Opal, Dk. Green, Brown Granite|g|969370
+Y 5691 G|Amber, Blue, Red, Green, White Granite|g|9f8866
+Y 6347 G|White Opal, Blue, Green, Purple etc.|g|a2a9b3||gold pink
+U65-95IR|Blue, Amber, Red, Orange, Green Irid.|i|7d7064
+U65-49|Gold-Purple and White Granite|g|b589a8
+#y|Oceana|
+YOC 301|Lt. Copper Blue|o|7fbcd0
+YOC 302|Cobalt Blue|o|2454a7
+YOC 303|Silver Yellow|o|e8d96a
+YOC 324|Teal Green|o|298f75
+YOC 350|Orange|o|e8832a
+YOC 302 IR|Cobalt Blue Iridescent|i|2454a7
+YOC 325|Dk. Green|o|296433
+YOC 363|Dk. Copper Red|o|6b2014
+YOC 390|White|o|f4f4ee
+YOC 600|Silver Yellow, Dk. Red|o|c69e52
+YOC 601|White, Gold Pink|o|f0dcd6
+YOC 603|White, Dk. Green|o|b6c8b5
+YOC 604|Silver Yellow, Cobalt Blue|o|8e9e89
+YOC 390 IR|White Iridescent|i|f4f4ee
+YOC 602|White, Gold Purple|o|d9c5d0
+YOC 605|White, Dk. Red|o|ceb0ae
+YOC 607|Copper Blue, Silver Yellow|o|64a69b
+YOC 609|Dk. Red, Cobalt Blue|o|52365f
+YOC 610|Dk. Green, Dk. Brown|o|32542c
+YOC 611|Dk. Red, Dk. Green|o|602e23
+YOC 608|Copper Blue, Cobalt Blue|o|2976ae
+YOC 615|Dk. Green, Cobalt Blue|o|28606c
+YOC 619|White, Silver Yellow|o|f0ecc6
+YOC 621|White, Orange|o|f0d2b2
+YOC 624|White, Purple|o|cfc2d6
+YOC 625|Copper Blue, Purple|o|427cab
+YOC 620|White, Copper Blue|o|b7d5db
+YOC 622|Silver Yellow, Orange|o|e8bf57
+YOC 627|Silver Yellow, Dk. Green|o|aeb559
+YOC 628|Teal Green, Dk. Green|o|298566
+YOC 633|Orange, Green|o|b58a35
+YOC 700|White, Red, Silver Yellow|o|e3bda1
+YOC 701|White, Silver Yellow, Gold Pink|o|eedbbd
+YOC 627 IR|Silver Yellow, Dk. Green Iridescent|i|aeb559
+YOC 702|Copper Blue, Yellow, Gold Pink|o|85a491
+YOC 710|White, Lt. Red, Dk. Green|o|bdb6a9
+YOC 714 IR|Red, Cobalt Blue, Green Iridescent|i|6a4e62
+YOC 718|White, Green, Brown|o|aab79c
+YOC 724|White, Orange, Green|o|c7c59b
+YOC 706|White, Green, Cobalt Blue|o|84a9b7
+YOC 712|Copper Blue, Green, Red|o|50787a
+YOC 720|Silver Yellow, Red, Cobalt Blue|o|968777
+YOC 730|Silver Yellow, Red, Green|o|b5a055
+#b|Opalescent|90
+000224-0030|Deep Red|o|78161b
+000124-0030|Red|o|b8222a
+000305-0030|Salmon Pink|o|ee958c
+000309-0030|Cinnabar|o|c0392b
+000329-0030|Burnt Orange|o|e8832a
+000337-0030|Butterscotch|o|d49a3a
+000321-0030|Pumpkin Orange|o|e27d24
+000320-0030|Marigold Yellow|o|f0be2f
+000203-0030|Woodland Brown|o|6b4a2c
+000310-0030|Umber|o|6a4a30
+000227-0030|Golden Green|o|3f9a4f
+000241-0030|Moss Green|o|3f9a4f|u
+000212-0030|Olive Green|o|5e8437|u
+000222-0030|Avocado Green|o|608f37
+000312-0030|Pea Pod Green|o|7eb457|u
+000221-0030|Citronelle|o|b6c43a
+000126-0030|Spring Green|o|3f9a4f
+000131-0030|Artichoke|o|7a8a5a|u
+000141-0030|Dark Forest Green|o|215830|u
+000117-0030|Mineral Green|o|5d9a78|u
+000207-0030|Celadon Green|o|93c592|u
+000145-0030|Jade Green|o|479e6d
+000144-0030|Teal Green|o|298f75
+000345-0030|Steel Jade|o|598e9a
+000112-0030|Mint Green|o|86c89e
+000161-0030|Robin’s Egg Blue|o|67b1c8
+000024-0030|Tomato Red|o|ca332b
+000225-0030|Pimento Red|o|b5252b|u
+000125-0030|Orange|o|e8832a
+000025-0030|Tangerine Orange|o|ee8826
+000220-0030|Sunflower Yellow|o|f2c92b
+000120-0030|Canary Yellow|o|f3d93a
+000146-0030|Steel Blue|o|507ead
+000208-0030|Dusty Blue|o|7f9ab5|u
+000108-0030|Powder Blue|o|8fb3d8|u
+000116-0030|Turquoise Blue|o|2f9db6
+000216-0030|Light Cyan|o|9ce3ec
+000118-0030|Periwinkle|o|8f98d8
+000142-0030|Neo-Lavender|o|b9a0d8|u
+000334-0030|Gold Purple|o|9a5a8a
+000332-0030|Plum|o|6b2f6b|u
+000303-0030|Dusty Lilac|o|b9a0b8
+000101-0030|Stiff Black|o|1c1c1c|u
+000100-0030|Black|o|1c1c1c
+000336-0030|Deep Gray|o|5a5a5a|u
+000236-0030|Slate Gray|o|74787d|u
+000136-0030|Deco Gray|o|7f8083|u
+000104-0030|Glacier Blue|o|83afd4
+000148-0030|Indigo Blue|o|374a98|u
+000147-0030|Deep Cobalt Blue|o|1c4280|u
+000164-0030|Egyptian Blue|o|2c49a3
+000114-0030|Cobalt Blue|o|2454a7
+000304-0030|Lavender|o|b9a0d8|u
+000301-0030|Pink|o|e8a0b4
+000421-0030|Petal Pink|o|efb9c5|u
+000034-0030|Light Peach Cream|o|f7dcc5|u
+000139-0030|Almond|o|e0c9a6|u
+000119-0030|Mink|o|8a7466|u
+000206-0030|Elephant Gray|o|8d8d8e|u
+000349-0030|Gray Green|o|738f78|u
+000132-0030|Driftwood Gray|o|998e83|u
+000138-0030|Marzipan|o|e6cf9a|u
+000113-0030|White|o|f4f4ee
+000013-0030|Opaque White|o|f4f4ee
+000313-0030|Dense White|o|f4f4ee
+000243-0030|Translucent White|o|f4f4ee|u
+000143-0030|Lacy White|o|f4f4ee|u
+000920-0030|Warm White|o|f4f4ee|u
+000420-0030|Cream|o|f5ecd0|u
+000137-0030|French Vanilla|o|f3e6b8
+000009-0030|Reactive Cloud|o|e8e6e0
+#b|Transparent|90
+001322-0030|Garnet Red|c|981e2b
+001109-0030|Dark Rose Brown|c|845553|u
+001119-0030|Sienna|c|8a4b2a
+001419-0030|Tan|c|c9ad82|u
+001439-0030|Khaki|c|bfae7a|u
+001409-0030|Light Bronze|c|b9a184|u
+001126-0030|Chartreuse|c|b6d33a
+001112-0030|Aventurine Green|c|3c8f57|u
+001412-0030|Light Aventurine Green|c|72af85
+001241-0030|Pine Green|c|2c6d40
+001145-0030|Kelly Green|c|309a42
+001417-0030|Emerald Green|c|278f4c
+001107-0030|Light Green|c|8cc295|u
+001217-0030|Leaf Green|c|4a9a40
+001408-0030|Light Aquamarine Blue|c|88bed2
+001416-0030|Light Turquoise Blue|c|69b2cb
+001116-0030|Turquoise Blue|c|2f9db6
+001246-0030|Copper Blue|c|2a8fb0|u
+001118-0030|Midnight Blue|c|1e3a77|u
+001334-0030|Gold Purple|c|9a5a8a
+001128-0030|Deep Royal Purple|c|383a80|u
+001228-0030|Amethyst|c|8a4fb0|u
+001105-0030|Deep Plum|c|461f46|u
+001234-0030|Violet|c|7b4fb5
+001122-0030|Red|c|b8222a
+001311-0030|Cranberry Pink|c|bb4763
+001215-0030|Light Pink|c|f1c6d2
+001332-0030|Fuchsia|c|c2288c
+001405-0030|Light Plum|c|a682a6|u
+001321-0030|Carnelian|c|d0502e
+001125-0030|Orange|c|e8832a
+001025-0030|Light Orange|c|f1b57f
+001305-0030|Sunset Coral|c|e8705f
+001205-0030|Light Coral|c|f1a99f
+001138-0030|Dark Amber|c|835a1c
+001320-0030|Marigold Yellow|c|f0be2f
+001137-0030|Medium Amber|c|c98a2b
+001120-0030|Yellow|c|f1d23a
+001437-0030|Light Amber|c|dfb980|u
+001141-0030|Olive Green|c|5e8437|u
+001226-0030|Lily Pad Green|c|3f9a4f
+001207-0030|Fern Green|c|478f4c
+001422-0030|Lemon Lime|c|d9db45
+001426-0030|Spring Green|c|3f9a4f|u
+001140-0030|Aventurine Blue|c|378177|u
+001108-0030|Aquamarine Blue|c|63b1c3
+001176-0030|Peacock Blue|c|197999|u
+001444-0030|Sea Blue|c|3781ad|u
+001406-0030|Steel Blue|c|507ead|u
+001114-0030|Deep Royal Blue|c|214288|u
+001164-0030|Caribbean Blue|c|2481be
+001464-0030|True Blue|c|2f6bb8
+001414-0030|Light Sky Blue|c|89b4de|u
+001442-0030|Neo-Lavender Shift|c|b9a0d8|u
+001428-0030|Light Violet|c|b095d3|u
+001229-0030|Pewter|c|7a7e82|u
+001129-0030|Charcoal Gray|c|5d5d60|u
+001449-0030|Oregon Gray|c|7f8a90|u
+001429-0030|Light Silver Gray|c|c4c6c8|u
+001101-0030|Clear|c|f1f6f5|u
+001401-0030|Crystal Clear|c|f1f6f5|u
+001015-0030|Alchemy Clear Silver to Gold|c|e1dabd
+001016-0030|Alchemy Clear Silver to Bronze|c|cfcabf
+001009-0030|Reactive Ice Clear Reactive|c|f1f6f5
+001019-0030|Red Reactive Clear Red|c|c55359
+#b|Transparent Tint|90
+001824-0030|Ruby Red Tint|c|a4192e
+001831-0030|Ruby Pink Tint|c|b23f58
+001821-0030|Erbium Pink Tint|c|e8a0b4|u
+001823-0030|Burnt Scarlet Tint|c|d1202b
+001857-0030|Red Amber Tint|c|bd422a|u
+001834-0030|Coral Orange Tint|c|e8764f|u
+001934-0030|Copper Tint|c|b0602f|u
+001819-0030|Brown Topaz Tint|c|6e4a2c|u
+001837-0030|Medium Amber Tint|c|c98a2b|u
+001827-0030|Light Amber Tint|c|dfb980|u
+001820-0030|Pale Yellow Tint|c|f7e489|u
+001920-0030|Lemon Tint|c|f3e24a|u
+001826-0030|Green Tea Tint|c|5fa760|u
+001859-0030|Rhubarb Shift Tint|c|b0405a|u
+001858-0030|Lt Rhubarb Shift Tint|c|d08c9c|u
+001867-0030|Olive Smoke Tint|c|747f49|u
+001877-0030|Olivine Tint|c|d8dcd8|u
+001977-0030|Pine Green Tint|c|2c6d40|u
+001917-0030|Cilantro Green Tint|c|528f40|u
+001841-0030|Spruce Green Tint|c|306d47|u
+001807-0030|Grass Green Tint|c|479a40|u
+001845-0030|Ming Green Tint|c|3f9a4f|u
+001806-0030|Juniper Blue Tint|c|3775a3|u
+001808-0030|Aqua Blue Tint|c|59aac4
+001816-0030|Turquoise Blue Tint|c|2f9db6|u
+001818-0030|Indigo Tint|c|3b3b8a|u
+001814-0030|Sapphire Blue Tint|c|2454a3|u
+001844-0030|Lavender Green Shift Tint|c|949eae|u
+001842-0030|Light Neo-Lavender Shift Tint|c|d5c6e8|u
+001948-0030|Purple Blue Tint|c|6358a7|u
+001932-0030|Fuchsia Tint|c|c2288c|u
+001964-0030|Lavender Gray Tint|c|ab99c0|u
+001864-0030|Gray Blue Tint|c|6e8198|u
+001829-0030|Gray Tint|c|8a8a8a|u
+#b|Mixes|90
+002024-0030|Clear, Red Opal|s|e0b5b7|u
+002125-0030|Yellow, Red|s|e09c35|u
+002971-0030|Petrified Wood|s|e8e6e0|u
+002237-0030|Warm White, Light Amber|s|ede2cc|u
+002037-0030|Clear, French Vanilla Opal|s|f2f1e2|u
+002026-0030|Clear, Spring Green Opal|s|bbdac2|u
+002176-0030|Peacock Blue, White|s|4c96ad|u
+002218-0030|Aqua Blue Tint, White|s|7ebbce|u
+003086-0030|White, Turquoise Blue, Midnight Blue|s|739dbc|u
+003045-0030|Azure Blue Opal, Jade Green Opal etc.|s|4a8fae|u|neo-lavender
+002164-0030|Caribbean Blue, White|s|549cc9|u
+002140-0030|Aventurine Blue, Clear|s|629c94|u
+002047-0030|Clear, Deep Cobalt Blue Opal|s|90a7c6|u
+002311-0030|Cranberry Pink, White|s|c96f83|u
+003126-0030|Cranberry, Royal Blue, Spring Green|s|654d6e|u
+003026-0030|Cranberry Pink, Royal Blue etc.|s|8b6f89|u|spring green white
+003346-0030|Cranberry Pink, Azure Blue, White|s|977399|u
+003334-0030|Cranberry Pink, Gold Purple, White|s|c06b84|u
+003345-0030|Cranberry Pink, Emerald Green, White|s|977a72|u
+002137-0030|Medium Amber, White|s|d6aa66|u
+003203-0030|Woodland Brown Opal, Ivory Opal, Black|s|766048|u
+002020-0030|Clear, Sunflower Yellow Opal|s|f1e299|u
+002212-0030|Olive Green Opal, Forest Green|s|4c803b|u
+002312-0030|Aventurine Green, White Opal|s|67a67a|u
+003212-0030|Olive Green Opal, Forest Green etc.|s|4b7336|u|deep brown
+002146-0030|Copper Blue, White|s|67aec3|u
+002116-0030|Turquoise Blue, Deep Royal Blue|s|2b7faa|u
+002416-0030|Light Turquoise Blue, True Blue|s|5ba2c6|u
+002064-0030|Clear, Egyptian Blue Opal|s|95aad2|u
+003116-0030|Clear, Turquoise Blue, White|s|a8cfdc|u
+003100-0030|Clear, White, Black|s|c0c3c1|u
+`;
+/* the app's texture for a catalogue glass (drawing, starting price, grain arrows): the family where the app has it, other textured glass
+   as ripple, iridescent and "other" glass by what its name says; glass with a grain always gets a texture that has one (DIRTEX) */
+const CATTXR=/flemish|vertigo|wavolite|rough rolled|artique|ripple|granite|hammered|waterglass|glue chip|baroque|moss|florentine|cortex|cube|dew drop|matrix|aerolite|stream-?x|figure c/i;
+function catTex(f,name,line,grain){let t={c:'cathedral',o:'opal',w:'wispy',s:'streaky',d:'seedy',r:'ripple',g:'ripple',h:'ripple',k:'ripple',b:'ripple',a:'ripple'}[f];
+  if(!t){const s=name+' '+line;t=/wispy/i.test(s)?'wispy':/streaky/i.test(s)?'streaky':/opal|mottled/i.test(s)?'opal':/seedy/i.test(s)?'seedy':CATTXR.test(s)?'ripple':'cathedral';}
+  return grain&&!DIRTEX.has(t)?(t==='opal'?'wispy':CATTXR.test(name)?'ripple':'streaky'):t;}
+/* each glass: {maker, line, code, name, family, colour, hasGrain, coe (90, 96 or null), confirmed}, plus the app's uid, mk, mfr, color and tex.
+   The uid is made from maker and code, so a glass keeps it (and the user's price for it) whatever else changes here. */
+const CAT=(()=>{const L=[];let G=null;
+  for(const r of CATRAW.split('\n')){const p=r.split('|');if(!r)continue;if(r[0]==='#'){G={mk:p[0].slice(1),line:p[1],coe:+p[2]||null};continue;}
+    const [code,name,f,hex,fl='',alt='']=p,{mk,line,coe}=G,maker=CATMK[mk],hasGrain=fl.includes('g')||!fl.includes('n')&&'wsrb'.includes(f);
+    L.push({uid:'cat-'+(maker+'-'+code).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),mk,maker,mfr:maker,line,code,name,family:CATFAM[f],
+      colour:'#'+hex,color:'#'+hex,hasGrain,coe,confirmed:!fl.includes('u'),tex:catTex(f,name,line,hasGrain),alt});}
+  return L;})();
 const SHAPES={rect:'Rectangle',arch:'Arched top',gothic:'Pointed arch',round:'Circle or oval',octagon:'Octagon'};
 const SYMS=[['off','Off'],['v','Mirror left and right'],['h','Mirror top and bottom'],['vh','Mirror four ways'],['r6','Repeat around the centre ×6'],['r8','Repeat around the centre ×8'],['r12','Repeat around the centre ×12'],['k8','Kaleidoscope ×8']];
 const NEWC=['#6a3d9a','#d95f02','#1b9e77','#e7298a','#66a61e','#a6761d','#386cb0','#8c564b'];
@@ -827,6 +1770,8 @@ function normalize(d){
   d=d&&typeof d==='object'?d:{};const num=v=>typeof v==='number'&&isFinite(v),pt=p=>Array.isArray(p)&&p.length===2&&num(p[0])&&num(p[1]);
   const o={name:typeof d.name==='string'?d.name.slice(0,80):'Untitled panel',units:d.units==='cm'?'cm':'in',panel:{w:num(d.panel?.w)&&d.panel.w>0&&d.panel.w<MAXP?d.panel.w:12,h:num(d.panel?.h)&&d.panel.h>0&&d.panel.h<MAXP?d.panel.h:16,shape:SHAPES[d.panel?.shape]?d.panel.shape:'rect'},strokes:[],fills:[],glass:[],settings:{...SET0}};
   const spl=normSplit(d.panel?.split,o.panel.w,o.panel.h);if(spl)o.panel.split=spl;
+  /* the project's id, which its version history is kept under: files from before version history get one when opened */
+  o.pid=typeof d.pid==='string'&&/^[\w-]{3,48}$/.test(d.pid)?d.pid:newUid();
   const far=Math.max(o.panel.w,o.panel.h)*2,nearP=p=>p[0]>-far&&p[0]<far&&p[1]>-far&&p[1]<far;
   (Array.isArray(d.strokes)?d.strokes:[]).forEach(s=>{if(!s||!Array.isArray(s.pts)||!s.pts.every(pt)||s.pts.length<2||!s.pts.every(nearP))return;const pts=s.pts.map(p=>[p[0],p[1]]);const ns={pts,c:pts.slice(1).map((_,i)=>Array.isArray(s.c)&&pt(s.c[i])?[s.c[i][0],s.c[i][1]]:null)};if(s.imp===1)ns.imp=1;o.strokes.push(ns);});
   const uids=new Set();
@@ -838,6 +1783,8 @@ function normalize(d){
     for(const k of ['mfr','code']){const v=typeof g[k]==='string'?g[k].trim().slice(0,30):'';if(v)go[k]=v;}
     o.glass.push(go);});
   (Array.isArray(d.fills)?d.fills:[]).forEach(f=>{if(f&&num(f.x)&&num(f.y)&&typeof f.g==='string')o.fills.push(num(f.a)&&f.a?{x:f.x,y:f.y,g:f.g,a:((f.a%180)+180)%180}:{x:f.x,y:f.y,g:f.g});});
+  /* piece numbers (v5): each number at a point inside its piece. Files before v5 have none, and are numbered by place as they always were */
+  if(Array.isArray(d.nums)){o.nums=[];d.nums.forEach(a=>{if(a&&num(a.x)&&num(a.y)&&Number.isInteger(a.n)&&a.n>0&&a.n<1e6)o.nums.push({x:a.x,y:a.y,n:a.n});});}
   const s=d.settings||{};for(const k in SET0)if(typeof s[k]===typeof SET0[k])o.settings[k]=s[k];
   if(!SHEETS[o.settings.sheet])o.settings.sheet='12x24';
   if(!GLASSBY[o.settings.glassBy])o.settings.glassBy='area';if(!CUTLAY[o.settings.cutLay])o.settings.cutLay='place';
@@ -857,9 +1804,42 @@ function normalize(d){
   o.proposal={style:pr.style==='lump'?'lump':'items',client:typeof pr.client==='string'?pr.client.slice(0,80):'',price:rng(pr.price,0,1e7,0),weeks:rng(pr.weeks,0,104,4),deposit:rng(pr.deposit,0,100,50),valid:rng(pr.valid,1,365,30),notes:typeof pr.notes==='string'?pr.notes.slice(0,1200):'',lit:LIGHTS[pr.lit]?pr.lit:pr.light!==undefined&&+pr.light<.2?'night':'day',qimg:pr.qimg!==false,pimg:pr.pimg!==false};
   return o;
 }
-const snapDoc=()=>JSON.stringify({app:'leadline',v:4,name:D.name,units:D.units,panel:D.panel,strokes:D.strokes,fills:D.fills,glass:D.glass,settings:D.settings,proposal:D.proposal,job:D.job});
+const snapDoc=()=>JSON.stringify({app:'leadline',v:5,pid:D.pid,name:D.name,units:D.units,panel:D.panel,strokes:D.strokes,fills:D.fills,nums:D.nums,glass:D.glass,settings:D.settings,proposal:D.proposal,job:D.job});
 
 /* ---------- rebuild ---------- */
+/* Piece numbers stay with their pieces: D.nums holds each number at a point inside its piece, taken again after every change.
+   A piece that is the same as before keeps its number. Otherwise each old piece's number goes to the new piece that covers most
+   of it, so of a split piece the bigger part keeps the number, and a merged piece keeps the lower one; a number still left goes
+   to a new piece that covers some of its old piece. Pieces left without a number get the next ones up, in place order. A design
+   with no numbers yet (new, or a file from before numbers were kept) is numbered by place. Only Renumber changes the rest. */
+const numSrc=new WeakMap();  /* the pieces a D.nums list was taken from, while that list is still the one in use */
+const placeOrd=(a,b)=>(Math.floor(a.lab[1])-Math.floor(b.lab[1]))||(a.lab[0]-b.lab[0]);
+const numPts=p=>{const [x0,y0,x1,y1]=p.bb,S=[p.lab];for(let i=0;i<7;i++)for(let j=0;j<7;j++){const s=[x0+(x1-x0)*(i+.5)/7,y0+(y1-y0)*(j+.5)/7];if(insideP(s,p))S.push(s);}return S;};
+function numPieces(ps){const N=Array.isArray(D.nums)?D.nums:[],base=numSrc.get(N),K=q=>q[0].toFixed(4)+','+q[1].toFixed(4),used=new Set(),byK=new Map(),free=[];
+  const old=N.map((a,i)=>({n:a.n,at:[a.x,a.y],q:base&&base[i]})),inBB=(s,b)=>s[0]>=b[0]&&s[0]<=b[2]&&s[1]>=b[1]&&s[1]<=b[3];
+  for(const o of old)if(!byK.has(K(o.at)))byK.set(K(o.at),o);
+  /* the same piece: at the same point (and, with the old pieces at hand, the same size and outline, as a part split off can have the same label point) */
+  const same=(o,p)=>!o.q||(o.q.P.length===p.P.length&&Math.abs(o.q.ar-p.ar)<=1e-9*Math.max(1,p.ar));
+  for(const p of ps){p.num=0;const o=byK.get(K(p.lab));if(o&&!o.done&&!used.has(o.n)&&same(o,p)){p.num=o.n;o.done=1;used.add(o.n);}else free.push(p);}
+  const O=old.filter(o=>!o.done&&!used.has(o.n));
+  if(free.length&&O.length){const ov=new Map(),add=(o,p,a)=>{let L=ov.get(o);if(!L)ov.set(o,L=[]);L.push({p,a});};
+    /* with the old pieces at hand, how much of each old piece each new one covers (from points spread over the new piece);
+       with only the stored points, the new piece each point is in */
+    if(base)for(const p of free){const S=numPts(p),w=p.ar/S.length,cnt=new Map();
+      for(const s of S){const o=O.find(o=>inBB(s,o.q.bb)&&insideP(s,o.q));if(o)cnt.set(o,(cnt.get(o)||0)+1);}for(const [o,c] of cnt)add(o,p,c*w);}
+    else for(const o of O){const p=free.find(p=>inBB(o.at,p.bb)&&insideP(o.at,p));if(p)add(o,p,1);}
+    const best=new Map();for(const [o,L] of ov){const b=L.reduce((x,y)=>y.a>x.a?y:x);let B=best.get(b.p);if(!B)best.set(b.p,B=[]);B.push(o);}
+    for(const p of free){const o=(best.get(p)||[]).filter(o=>!used.has(o.n)).sort((a,b)=>a.n-b.n)[0];if(o){p.num=o.n;used.add(o.n);}}
+    for(const o of O.filter(o=>!used.has(o.n)).sort((a,b)=>a.n-b.n)){const L=(ov.get(o)||[]).filter(x=>!x.p.num).sort((a,b)=>b.a-a.a);if(L[0]){L[0].p.num=o.n;used.add(o.n);}}}
+  let mx=0;for(const p of ps)if(p.num>mx)mx=p.num;for(const p of ps)if(!p.num)p.num=++mx;
+  ps.sort((a,b)=>a.num-b.num);}
+function syncNums(){D.nums=G.pieces.map(p=>({x:+p.lab[0].toFixed(4),y:+p.lab[1].toFixed(4),n:p.num}));numSrc.set(D.nums,G.pieces);}
+/* Renumber 1 to N, the only change that gives pieces other numbers: by place (rows from the top left, as before numbers were kept),
+   or by glass (each glass in the glass list's order, its pieces by place; pieces with no glass last). */
+function renumber(by){if(!G||!G.pieces.length)return false;const gi=new Map(D.glass.map((g,i)=>[g.id,i])),gk=p=>p.g&&gi.has(p.g)?gi.get(p.g):D.glass.length;
+  const L=G.pieces.slice().sort((a,b)=>(by==='glass'?gk(a)-gk(b):0)||placeOrd(a,b)),how=by==='glass'?'by glass':'by place';
+  if(L.every((p,i)=>p.num===i+1)){toast(`The pieces are already numbered ${how}, 1 to ${L.length}.`);return false;}
+  pushUndo();L.forEach((p,i)=>p.num=i+1);G.pieces=L;ui.hoverPiece=-1;post();toast(`Renumbered ${L.length} pieces ${how}, 1 to ${L.length}. Print the pattern again before cutting.`);return true;}
 function rebuild(inherit){
   const flat=D.strokes.map(st=>st.pts.slice(1).map((_,i)=>segPts(st,i))),segs=[];
   flat.forEach(fs=>fs.forEach(f=>{for(let k=0;k<f.length-1;k++)if(dist(f[k],f[k+1])>1e-7)segs.push([f[k],f[k+1]]);}));
@@ -871,8 +1851,7 @@ function rebuild(inherit){
     p.bb=[x0,y0,x1,y1];p.ar=p.a-p.holes.reduce((s,h)=>s+Math.abs(area(h)),0);p.per=perim(p.P)+p.holes.reduce((s,h)=>s+perim(h),0);
     const L=pole(p);p.lab=[L[0],L[1]];p.r=L[2];
     const path=new Path2D();[p.P,...p.holes].forEach(R=>{path.moveTo(R[0][0],R[0][1]);for(let i=1;i<R.length;i++)path.lineTo(R[i][0],R[i][1]);path.closePath();});p.path=path;});
-  A.pieces.sort((a,b)=>(Math.floor(a.lab[1])-Math.floor(b.lab[1]))||(a.lab[0]-b.lab[0]));
-  A.pieces.forEach((p,i)=>p.num=i+1);
+  A.pieces.sort(placeOrd);numPieces(A.pieces);
   {const sp=splitOf();A.pieces.forEach(p=>{const c=sp.x.filter(v=>v<p.lab[0]).length,r=sp.y.filter(v=>v<p.lab[1]).length;p.sec=(SC.secs.find(s=>s.r===r&&s.c===c)||SC.secs[0]||{i:0}).i;});}
   const prev=inherit&&G?G.pieces:null;G=A;
   G.pieces.forEach(p=>p.g=null);
@@ -887,7 +1866,7 @@ let quiet=0;
 function hush(f){quiet++;try{return f();}finally{quiet--;}}
 function post(){nestC=null;
   gmap=new Map(D.glass.map(g=>[g.id,g]));
-  G.pieces.forEach(p=>{if(p.g&&!gmap.has(p.g))p.g=null;});syncFills();
+  G.pieces.forEach(p=>{if(p.g&&!gmap.has(p.g))p.g=null;});syncFills();syncNums();
   runChecks();if(quiet)return;
   const sp=selPiece();ui.selPt=sp?sp.lab.slice():null;
   if(ui.selSeg&&!segValid(ui.selSeg))ui.selSeg=null;
@@ -1055,7 +2034,7 @@ function pushUndo(){hist.push(snapU());if(hist.length>150)hist.shift();fut.lengt
 function undo(){if(!hist.length)return;fut.push(snapU());const h=hist.pop();load(JSON.parse(h),true);fxBack(h);}
 function redo(){if(!fut.length)return;hist.push(snapU());const h=fut.pop();load(JSON.parse(h),true);fxBack(h);}
 function updUndo(){$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;}
-let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,snapDoc());}catch(e){}},400);}
+let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{saveDoc();histAuto();},400);}
 function load(d,keepView){D=normalize(d);seenInv(D.job.inv);if(!keepView&&typeof fixLog!=='undefined'){fixNo=new Map();fixPj++;if(fixLog.length){fixLog=[];renderFixLog();}}adoptNames(D.glass);if(!D.glass.some(g=>g.id===ui.glass))ui.glass=D.glass[0]?.id??null;ui.draw=null;ui.selPt=null;ui.selSeg=null;ui.hoverSeg=null;ui.hoverNode=null;ui.hoverPiece=-1;G=null;
   syncInputs();renderGlass();rebuild(false);hint();if(!keepView)fit();}
 
@@ -1124,7 +2103,7 @@ function finishDraw(){const d=ui.draw;ui.draw=null;if(!d)return;
   hint();req();}
 function cancelDraw(){if(!ui.draw)return;ui.draw=null;const h=hist.pop();if(h)load(JSON.parse(h),true);hint();req();}
 function setTool(t){if(ui.draw&&t!==ui.tool)finishDraw();ui.tool=t;$$('.tool[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));ui.hoverSeg=null;ui.hoverNode=null;ui.snap=null;cv.style.cursor=t==='select'?'default':'crosshair';hint();req();}
-function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if((m==='window'||m==='preview')&&was!==m)$('#winsec').open=true;hint();status();if(was!==m&&(own(was)||own(m)))fit();req();}
+function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=m;winEmpty();$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if((m==='window'||m==='preview')&&was!==m)$('#winsec').open=true;hint();status();if(was!==m&&(own(was)||own(m)))fit();req();}
 function setGlass(id){ui.glass=id||null;$$('.grow').forEach(r=>r.setAttribute('aria-current',(r.dataset.id||null)===ui.glass));if(ui.tool!=='fill')setTool('fill');else hint();}
 function hint(){const t=ui.tool,d=ui.draw;let h='';
   if(ui.mode==='window')h=win&&winProblem(win.q)?winProblem(win.q):win?`Drag the four corners onto the corners of the window opening (for an arch or circle, the corners of the box around it). Drag inside the outline to move it. Lit ${LIGHTW[D.proposal.lit]}: change the light in Preview, mockup and proposal.`:'The panel lit as in the Preview view. Add a photo of the customer’s window in Preview, mockup and proposal to see it in place.';
@@ -1514,7 +2493,9 @@ function renderSel(){const p=selPiece(),el=$('#selcard');
   if(ui.selSeg&&segValid(ui.selSeg)){const st=D.strokes[ui.selSeg.s],f=segPts(st,ui.selSeg.i),curved=!!st.c[ui.selSeg.i];let L=0;for(let k=0;k<f.length-1;k++)L+=dist(f[k],f[k+1]);el.hidden=false;
     el.innerHTML=`<div class=selh><b>${curved?'Curved line':'Line'}</b><button type=button class=lnk data-a=clear>Done</button></div><dl class=dl><div><dt>Length</dt><dd>${fmt(L)}</dd></div><div><dt>Starts at</dt><dd>${fmtN(f[0][0])}, ${fmtN(f[0][1])}</dd></div></dl><div class=rowb>${curved?'<button type=button class=btn data-a=straight>Straighten</button>':''}<button type=button class=btn data-a=del>Delete line</button></div>`;return;}
   el.hidden=true;el.innerHTML='';}
-function supOpts(sel){const L=plSuppliers();if(sel&&!L.some(s=>s.toLowerCase()===sel.toLowerCase()))L.push(sel);return `<option value="">Any supplier</option>`+L.map(s=>`<option value="${esc(s)}"${sel&&s.toLowerCase()===sel.toLowerCase()?' selected':''}>${esc(s)}</option>`).join('');}
+/* the supplier dropdown's shortcut to the price list: open its section and put the Import button in reach */
+function openPL(sel){sel.value='';pendingUndo=null;const d=$('#plsec');for(let e=d;e;e=e.parentElement?.closest('details'))e.open=true;d.scrollIntoView({block:'center',behavior:'smooth'});$('#plimp').focus({preventScroll:true});toast('Import a CSV from your supplier with SKU and price columns: prices then come from it.');}
+function supOpts(sel){const L=plSuppliers(),none=!PL.items.length;if(sel&&!L.some(s=>s.toLowerCase()===sel.toLowerCase()))L.push(sel);return `<option value="">${none?'Any supplier — import a price list':'Any supplier'}</option>${none?'<option value="__pl">Import a supplier price list…</option>':''}`+L.map(s=>`<option value="${esc(s)}"${sel&&s.toLowerCase()===sel.toLowerCase()?' selected':''}>${esc(s)}</option>`).join('');}
 function gkText(g){const d=sheetOf(g),r=skuPrice({s:g.sup||'',sku:g.sku},'sqft',d[0]*d[1]);return r?(r.per!=null?`${r.it.item||r.it.sku}${r.it.s&&!(r.it.item||'').toLowerCase().includes(r.it.s.toLowerCase())?' ('+r.it.s+')':''}: ${perTxt(r.per,'sqft')}`:r.bad):'';}
 function renderGlass(){const u=metric(),k=u?2.54:1,dl=dimsLabel(SHEETS[D.settings.sheet]);
   const more=g=>{const sk=g.sheet==='custom'?'custom':SHEETS[g.sheet]?g.sheet:'',e=esc(g.id),t=gkText(g),bad=g.sku&&!glassPrice(g).it;
@@ -1769,7 +2750,7 @@ async function saveFile(name,data,mime){
   if(window.claude){const d=await dls();if(!d){toast('Downloads aren’t available in this view.');return;}
     try{await d.save({filename:name,data});toast('Saved '+name);}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file'+(e&&e.message?': '+e.message:'.'));}return;}
   const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Saved '+name);}
-function saveProject(){const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();saveFile(slug()+'.json',JSON.stringify(d,null,1),'application/json');}
+function saveProject(){snapHist('save');const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();saveFile(slug()+'.json',JSON.stringify(d,null,1),'application/json');}
 function asc(s){return String(s).replace(/×/g,'x').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/°/g,' deg').replace(/²/g,'2').replace(/[^\x20-\x7e]/g,'?');}
 const pesc=s=>asc(s).replace(/[\\()]/g,m=>'\\'+m);
 function tw(s,size){let w=0;for(const ch of asc(s))w+=/[0-9]/.test(ch)?.556:ch===' '?.278:/[A-Z]/.test(ch)?.68:/[ilj.,:;'|!]/.test(ch)?.26:/[mwMW]/.test(ch)?.85:.53;return w*size;}
@@ -1986,7 +2967,9 @@ function defQuad(w,h){const a=D.panel.w/D.panel.h;let qh=h*.5,qw=qh*a;if(qw>w*.6
 function setWin(d){if(!d||typeof d.src!=='string'||!/^data:image\/(jpeg|png|webp|gif);/.test(d.src)){const had=!!win;win=null;wc[0]=wc[1]=null;syncWin();saveWin();if(had&&ui.mode==='window')fit();req();return Promise.resolve(false);}
   return new Promise(res=>{const img=new Image();img.onload=()=>{const w=img.naturalWidth,h=img.naturalHeight,fin=v=>typeof v==='number'&&isFinite(v),ok=Array.isArray(d.q)&&d.q.length===4&&d.q.every(p=>Array.isArray(p)&&p.length===2&&fin(p[0])&&fin(p[1]));
     win={img,src:d.src,w,h,q:ok?d.q.map(p=>[p[0],p[1]]):defQuad(w,h)};tidyWin();wc[0]=wc[1]=null;syncWin();saveWin();if(ui.mode==='window')fit();req();res(true);};img.onerror=()=>res(false);img.src=d.src;});}
-function syncWin(){$('#winadd').textContent=win?'Replace window photo':'Add window photo';$('#winreset').hidden=$('#windel').hidden=!win;$('#mockdl').hidden=!win;hint();}
+/* the Window view's empty state: a card with the one thing to do, while there is no window photo */
+const winEmpty=()=>{$('#winempty').hidden=!(ui.mode==='window'&&!win);};
+function syncWin(){winEmpty();$('#winadd').textContent=win?'Replace window photo':'Add window photo';$('#winreset').hidden=$('#windel').hidden=!win;$('#mockdl').hidden=!win;hint();}
 const convexQ=q=>q.every((a,i)=>{const b=q[(i+1)%4],c=q[(i+2)%4];return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])>0;});
 function inQuad(p,q){let ins=false;for(let i=0,j=3;i<4;j=i++){const a=q[i],b=q[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
 function winHit(x,y){if(!win)return null;const r=ui.touch?24:14;let best=-1,bd=r;win.q.forEach((p,i)=>{const s=S(p),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=i;}});return best>=0?{c:best}:inQuad(W(x,y),win.q)?{m:true}:null;}
@@ -2036,7 +3019,7 @@ function paintScene(g,full){g.drawImage(win.img,0,0,win.w,win.h);const tint=WROO
   if(tint){g.save();g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,win.w,win.h);g.restore();}const r=warpFor(full);if(!r)return false;g.drawImage(r.cv,r.x,r.y,r.w,r.h);const L=WGLOW[D.proposal.lit]||0;
   if(L>0){g.save();g.globalCompositeOperation='screen';g.globalAlpha=L;g.drawImage(r.bl,r.bx,r.by,r.bw,r.bh);g.restore();}return true;}
 function drawWindow(c,dpr){const s=view.s;
-  if(!win){drawPreview(c,dpr,cv.clientWidth,cv.clientHeight);return;}
+  if(!win){drawPreview(c,dpr,cv.clientWidth,cv.clientHeight);c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='rgba(32,28,24,.5)';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore();return;}
   c.save();c.setTransform(dpr*s,0,0,dpr*s,dpr*view.ox,dpr*view.oy);c.imageSmoothingQuality='high';paintScene(c,!ui.winDrag);c.restore();
   const Q=win.q.map(S),ok=!winProblem(win.q),col=ok?C.acc:C.err;c.lineJoin='round';c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
   c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.stroke();c.setLineDash([6,5]);c.lineWidth=1.5;c.strokeStyle=col;c.stroke();c.setLineDash([]);
@@ -2757,7 +3740,7 @@ function placeVector(imp,how,unit){let raw=mapRaw(imp.raw,p=>[p[0]*unit,p[1]*uni
   else{T=p=>[p[0]-b[0],p[1]-b[1]];panel={w,h,shape:'rect'};}
   raw=chainRaw(dedupeRaw(mapRaw(raw,T)));const healed=healRaw(raw,0.03);raw=raw.filter(st=>perim(st.pts)>.02||st.c.some(Boolean));
   if(how!=='fit')panel.shape=guessShape(raw,w,h);
-  pushUndo();const d=JSON.parse(snapDoc());load({...d,panel,strokes:[frameStroke(panel.shape,panel.w,panel.h),...raw],fills:[]},false);
+  pushUndo();const d=JSON.parse(snapDoc());load({...d,pid:newUid(),panel,strokes:[frameStroke(panel.shape,panel.w,panel.h),...raw],fills:[],nums:null},false);
   return {lines:raw.length,healed,shape:panel.shape,pieces:G.pieces.length};}
 
 /* ---------- pattern library ---------- */
@@ -2806,7 +3789,7 @@ function patTulip(){const W=12,H=18,b=1,R=[b,b,W-b,H-b],S=borderStrokes('rect',W
   return mkDoc('Tulip',W,H,'rect',S,(p)=>{if(inBorder(p,W,H,b))return 'g1';if(inPoly(p,[B,L,N1,M,N2,Rt]))return p[0]<5.4||p[0]>6.6?'g2':'g3';if(inPoly(p,[[6,15.5],TL,[6,13.3]])||inPoly(p,[[6,14.6],TR,[6,12.4]]))return 'g7';return 'g5';});}
 const LIB=[['Sunrise panel','12 × 16 in · beginner',sample],['First panel','10 × 10 in · 9 pieces',patFirst],['Leaded diamonds','12 × 18 in · classic quarries',patDiamonds],['Prairie column','10 × 24 in · geometric',patPrairie],['Tulip','12 × 18 in · floral',patTulip],['Sunset waves','18 × 12 in · landscape',patWaves],['Eight-point star','16 × 16 in · symmetric',patStar],['Rose window','20 in circle',patRose],['Fan transom','24 × 16 in arched',patFan]];
 let libDocs=null;
-function thumb(doc,cv2){const A=piecesOf(doc.strokes),g=cv2.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),S2=130*dpr;cv2.width=cv2.height=S2;const P=doc.panel,k=(S2-8*dpr)/Math.max(P.w,P.h),ox=(S2-P.w*k)/2,oy=(S2-P.h*k)/2,gm=new Map(doc.glass.map(x=>[x.id,x.color]));
+function thumb(doc,cv2,px){const A=piecesOf(doc.strokes),g=cv2.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),S2=(px||130)*dpr;cv2.width=cv2.height=S2;const P=doc.panel,k=(S2-8*dpr)/Math.max(P.w,P.h),ox=(S2-P.w*k)/2,oy=(S2-P.h*k)/2,gm=new Map(doc.glass.map(x=>[x.id,x.color]));
   g.setTransform(k,0,0,k,ox,oy);for(const p of A.pieces){const f=doc.fills.find(f=>insideP([f.x,f.y],p));g.fillStyle=f?gm.get(f.g)||'#ccc':'#eee';g.beginPath();[p.P,...p.holes].forEach(Rr=>{Rr.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();});g.fill('evenodd');}
   g.strokeStyle='#202024';g.lineWidth=Math.max(1.4*dpr/k,.09);g.lineJoin='round';g.lineCap='round';g.beginPath();A.E.forEach(([u,v])=>{g.moveTo(A.V[u][0],A.V[u][1]);g.lineTo(A.V[v][0],A.V[v][1]);});g.stroke();}
 function openLib(){$('#modal').hidden=true;$('#libm').hidden=false;if(!libDocs){libDocs=LIB.map(([n,note,make])=>({n,note,doc:make()}));const box=$('#libg');box.innerHTML='';
@@ -2846,8 +3829,8 @@ function fixCorner(it){const p=it.p,{a,at:b,c}=it.cn,u=v=>{const l=len(v);return
     const r1=[b],r2=[h.p];for(let i=(ib+1)%n;;i=(i+1)%n){r1.push(P[i]);if(i===je)break;}r1.push(h.p);for(let i=(je+1)%n;;i=(i+1)%n){if(i===ib)break;r2.push(P[i]);}r2.push(b);
     return Math.abs(area(r1))>=lim&&Math.abs(area(r2))>=lim;};
   /* and makes no new problem: fewer warnings than before, so no sliver, sharp point or narrow neck in place of the corner */
-  const bad=()=>G.issues.filter(i=>i.t!=='info').length,b0=bad(),f0=JSON.stringify(D.fills);
-  for(const h of cand.filter(ok)){D.strokes.push(lineS(b,h.p));rebuild(true);if(bad()<b0){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);}
+  const bad=()=>G.issues.filter(i=>i.t!=='info').length,b0=bad(),f0=JSON.stringify(D.fills),n0=D.nums;
+  for(const h of cand.filter(ok)){D.strokes.push(lineS(b,h.p));rebuild(true);if(bad()<b0){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);D.nums=n0;}
   return false;}
 /* Lines that could fix a problem, each from an existing line to another: out from a sharp inside corner; across from the deepest
    point of a deep or tight inside curve (straight, or turned up to 25° either way); or across the narrowest part of a neck. */
@@ -2872,7 +3855,7 @@ function lineOK(it,a,b){const P=it.p.P,n=P.length,st=D.settings,near=q=>{let j=-
 /* Auto-fix with a line: the shortest that leaves fewer warnings than before. Across a neck it must also leave no piece too small
    to cut and no new error, which the fix would be refused for anyway, so the other ways of widening the neck are still tried. */
 function fixByLine(it){const c=sugCands(it).filter(([a,b])=>lineOK(it,a,b)).slice(0,it.nk?1:9);if(!c.length)return false;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills),e0=it.nk&&errN(),m0=it.nk&&smallN();
-  for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);if(badN()<b0&&(!it.nk||(errN()<=e0&&smallN()<=m0))){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);}
+  for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);if(badN()<b0&&(!it.nk||(errN()<=e0&&smallN()<=m0))){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);D.nums=K.n;}
   K.back();return false;}
 const fixPocket=fixByLine;
 const errN=()=>G.issues.filter(i=>i.t==='err').length,smallN=()=>G.issues.filter(i=>i.fix==='merge').length;
@@ -2932,7 +3915,7 @@ function nudgeNeck(it,p,good){const {at:c,dir,w}=it.nk,L=len(dir),st=D.settings;
 /* A suggestion for a problem Leadline won't fix by itself: the candidate line that leaves the fewest warnings, shortest first.
    Each is tried and taken out again; nothing is changed. */
 function suggestLine(it){const c=sugCands(it);if(!c.length)return null;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills);let best=null;
-  hush(()=>{for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);const n=badN();D.strokes.pop();D.fills=JSON.parse(f0);if(!best||n<best.n)best={a,b,n};}});
+  hush(()=>{for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);const n=badN();D.strokes.pop();D.fills=JSON.parse(f0);D.nums=K.n;if(!best||n<best.n)best={a,b,n};}});
   K.back();if(!quiet)post();return {...best,b0,len:dist(best.a,best.b),p:it.p.num};}
 const MINFIX=0.3;
 /* Merge: take out the lead between a piece and the neighbour it shares most edge with (one of the same glass first). Lines that run
@@ -2959,7 +3942,7 @@ function fixMerge(p,q,keepBig,onlyImp){if(!G.pieces.includes(p))return false;con
   /* the merged piece keeps the neighbour's glass (or, asked to keep the bigger one's, the glass of whichever is bigger) */
   const lose=keepBig&&p.g&&p.ar>q.ar?q:p;D.fills=D.fills.filter(f=>!insideP([f.x,f.y],lose));
   del.sort((a,b)=>b[0]-a[0]||b[1]-a[1]).forEach(([si,i])=>deleteSeg({s:si,i}));D.strokes=D.strokes.filter(st=>st.pts.length>=2);
-  return `Merged piece ${pn} into piece ${qn}`;}
+  return `Merged piece ${Math.max(pn,qn)} into piece ${Math.min(pn,qn)}`;}
 /* Round a sharp point: where a line ends on another at a shallow angle, its last part is turned so it meets the other line square.
    A sharp bend inside one line, with nothing else meeting there, is eased into a curve. */
 function fixPoint(it,auto){const p=it.p;if(!G.pieces.includes(p))return false;const P=p.P,W=ringWalk(P),cs=cornerScan(P,W);
@@ -2993,16 +3976,16 @@ const bagDiff=(a,b)=>{const m=new Map();for(const x of b)m.set(x,(m.get(x)||0)+1
 /* A trial put back as it was: the lines, the glass, and the pieces worked out from them. Putting back the pieces worked out before
    gives the same as working them out again from the same lines, without the wait. */
 let fixFresh=null;  /* a fix that ends on a rebuild of its own new lines sets this, so the same rebuild isn't done twice */
-function keepState(){const g=G,fl=G.flat.slice(),s=D.strokes.map(x=>JSON.stringify(x)),f=D.fills.map(x=>JSON.stringify(x));
-  return {s,f,back(){D.strokes=s.map(x=>JSON.parse(x));D.fills=f.map(x=>JSON.parse(x));g.flat=fl.slice();G=g;}};}
+function keepState(){const g=G,fl=G.flat.slice(),s=D.strokes.map(x=>JSON.stringify(x)),f=D.fills.map(x=>JSON.stringify(x)),n=D.nums;
+  return {s,f,n,back(){D.strokes=s.map(x=>JSON.parse(x));D.fills=f.map(x=>JSON.parse(x));D.nums=n;g.flat=fl.slice();G=g;}};}
 /* where the errors are (loose ends, islands, pieces that vanish once cut) */
 const errAt=()=>G.issues.filter(i=>i.t==='err').map(i=>({fix:i.fix,at:i.at.slice()})),errIn=(x,L)=>L.some(y=>y.fix===x.fix&&dist(y.at,x.at)<.02);
-function runFix(it){const K=keepState(),s0=K.s,f0=K.f,e0=errAt(),msg=fixText(it),small=()=>G.issues.filter(i=>i.fix==='merge').length,m0=small();pushUndo();fixFresh=null;let r=hush(()=>applyFix(it));
+function runFix(it){const K=keepState(),s0=K.s,f0=K.f,n0=(D.nums||[]).map(x=>JSON.stringify(x)),e0=errAt(),msg=fixText(it),small=()=>G.issues.filter(i=>i.fix==='merge').length,m0=small();pushUndo();fixFresh=null;let r=hush(()=>applyFix(it));
   /* a new line that leaves a piece too small to cut is no fix */
   if(r){if(fixFresh===G){if(!quiet)post();}else rebuild(true);if((it.fix==='corner'||it.fix==='pocket'||it.fix==='neck'||it.fix==='bridge')&&small()>m0)r=false;}
   fixFresh=null;
-  if(!r){K.back();hist.pop();updUndo();if(!quiet)post();return null;}const s1=D.strokes.map(x=>JSON.stringify(x)),f1=D.fills.map(x=>JSON.stringify(x));
-  const e={id:++fixId,msg:typeof r==='string'?r:msg,add:bagDiff(s1,s0),del:bagDiff(s0,s1),fadd:bagDiff(f1,f0),fdel:bagDiff(f0,f1),err0:e0};fixLog.push(e);renderFixLog();return e;}
+  if(!r){K.back();hist.pop();updUndo();if(!quiet)post();return null;}const s1=D.strokes.map(x=>JSON.stringify(x)),f1=D.fills.map(x=>JSON.stringify(x)),n1=(D.nums||[]).map(x=>JSON.stringify(x));
+  const e={id:++fixId,msg:typeof r==='string'?r:msg,add:bagDiff(s1,s0),del:bagDiff(s0,s1),fadd:bagDiff(f1,f0),fdel:bagDiff(f0,f1),nadd:bagDiff(n1,n0),ndel:bagDiff(n0,n1),err0:e0};fixLog.push(e);renderFixLog();return e;}
 const fixKey=i=>i.fix+':'+i.at.map(v=>v.toFixed(2)).join(',');
 /* Auto-fix remembers each problem it tried and couldn't fix, with everything the try depended on: the lines, glass and settings
    around the piece and the pieces beside it (a fix there only ever changes those), or, for a loose end or an island, the whole
@@ -3047,7 +4030,9 @@ function undoFix(k){const e=fixLog[k];if(!e||e.undone)return false;e.why='';cons
   const K=keepState(),E1=errAt(),put=e.del.map(x=>JSON.parse(x));pushUndo();let pk=0;
   D.strokes=D.strokes.flatMap((st,t)=>!used.has(t)?[st]:pk<put.length?[put[pk++]]:[]).concat(put.slice(pk));
   const fc=D.fills.map(x=>JSON.stringify(x)),fu=new Set();for(const a of e.fadd){const j=fc.findIndex((x,t)=>!fu.has(t)&&x===a);if(j>=0)fu.add(j);}
-  D.fills=D.fills.filter((_,t)=>!fu.has(t)).concat(e.fdel.map(x=>JSON.parse(x)));rebuild(true);
+  D.fills=D.fills.filter((_,t)=>!fu.has(t)).concat(e.fdel.map(x=>JSON.parse(x)));
+  const nc=(D.nums||[]).map(x=>JSON.stringify(x)),nu=new Set();for(const a of e.nadd||[]){const j=nc.findIndex((x,t)=>!nu.has(t)&&x===a);if(j>=0)nu.add(j);}
+  D.nums=(D.nums||[]).filter((_,t)=>!nu.has(t)).concat((e.ndel||[]).map(x=>JSON.parse(x)));rebuild(true);
   const bad=errAt().filter(x=>!errIn(x,E1)&&!errIn(x,e.err0||[]));
   if(bad.length){K.back();hist.pop();updUndo();post();const by=[...new Set(bad.flatMap(x=>laterNear(k,x.at)))].sort((a,b)=>fixLog.indexOf(a)-fixLog.indexOf(b));
     e.why=`Can’t take this back on its own: ${by.length?fixName(by):'a later fix'} changed the lines next to it, so it would leave a line that stops without meeting another. Undo ${by.length>1?'those first, newest first':'that one first'}.`;renderFixLog();return false;}
@@ -3068,6 +4053,7 @@ $$('.tool[data-t]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.
 $('#gridb').addEventListener('click',toggleGrid);
 $$('#modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
 $('#nums').addEventListener('change',e=>{ui.nums=e.target.checked;hint();req();});
+$('#renum').addEventListener('click',()=>renumber($('#renby').value));
 $('#chks').addEventListener('change',e=>{ui.checks=e.target.checked;req();});
 $('#zi').addEventListener('click',()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,1.25));
 $('#zo').addEventListener('click',()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,.8));
@@ -3085,7 +4071,7 @@ glist.addEventListener('click',e=>{const row=e.target.closest('.grow');if(!row)r
   if(e.target.closest('.gx')){removeGlass(id);return;}
   if(ui.glass!==id||ui.tool!=='fill')setGlass(id);});
 glist.addEventListener('focusin',e=>{if(e.target.matches('input,select'))pendingUndo=snapDoc();});
-glist.addEventListener('input',e=>{const row=e.target.closest('.grow'),g=D.glass.find(g=>g.id===row?.dataset.id);if(!g)return;const t=e.target;
+glist.addEventListener('input',e=>{if(e.target.value==='__pl'){openPL(e.target);return;}const row=e.target.closest('.grow'),g=D.glass.find(g=>g.id===row?.dataset.id);if(!g)return;const t=e.target;
   const c=t.classList;let full=false;
   if(t.type==='color')g.color=t.value;else if(c.contains('gt')){g.tex=t.value;nestC=null;renderSel();}
   else if(c.contains('gs')){g.sheet=t.value;if(t.value==='custom'&&!(g.sw>0&&g.sh>0))[g.sw,g.sh]=SHEETS[D.settings.sheet];nestC=null;full=true;}
@@ -3168,35 +4154,48 @@ const catStart=c=>c.uid in catPrices?catPrices[c.uid]:CATP0[c.tex];
 function catLabel(g){return g&&g.code?(g.mfr?g.mfr+' ':'')+g.code:'';}
 /* still at the starting price: never priced in this browser, no price-list SKU, and not changed since it was added */
 function catGuess(g){const c=CATU.get(g.uid);return !!c&&!(g.uid in catPrices)&&Math.abs(g.price-CATP0[c.tex])<1e-9&&!glassPrice(g).it;}
-function catNote(g){return catLabel(g)+(catGuess(g)?' · placeholder price until you set yours':'');}
+/* the glass row's note: maker and code, the line when the name doesn't already say it, and what is still to do */
+function catNote(g){const c=CATU.get(g.uid),l=c&&!c.name.toLowerCase().includes(c.line.toLowerCase())?' · '+c.line:'';
+  return catLabel(g)+l+(c&&!c.confirmed?' · check code with your supplier':'')+(catGuess(g)?' · Set your price':'');}
 /* name (plus any suffix) with maker and code, e.g. "Olive-Amber Cathedral (Kokomo 182N)"; with a width (in) the name is shortened
    to fit, and where even that is too narrow the name goes alone */
 function glassOrd(g,size,w,sfx){const t=catLabel(g),n0=g.name+(sfx||'');if(!t)return n0;let n=n0,cut=false;const s=()=>`${n}${cut?'...':''} (${t})`;
   while(w&&n.length>12&&tw(s(),size)>w*72){n=n.slice(0,-1).trimEnd();cut=true;}return w&&tw(s(),size)>w*72?n0:s();}
-let catHay=null;
-/* every word must match the maker, code (with or without its dashes), name, texture or the colour's family */
-function catSearch(q,mk){if(!catHay)catHay=new Map(CAT.map(c=>{const n=parseInt(c.color.slice(1),16),h=`${CATMK[c.mk][1]} ${c.code} ${c.code.replace(/[^\w]/g,'')} ${c.name} ${c.tex} ${TEX[c.tex]} ${colorName(n>>16&255,n>>8&255,n&255)}`.toLowerCase();
-    return [c.uid,h+(/gr[ae]y/.test(h)?' grey gray':'')];}));
-  const w=String(q||'').toLowerCase().split(/[\s,]+/).filter(Boolean);return CAT.filter(c=>(!mk||c.mk===mk)&&w.every(t=>catHay.get(c.uid).includes(t)));}
+let catHay=null,catMore=false;
+const CATKIND={'':'Stained glass and fusible',stained:'Stained glass (not fusible-rated)',fuse:'Fusible (COE 90 / 96)'},CATN=150;
+/* every word must match the maker, line, code (with or without its spaces and dashes), name, family, texture or the colour's family;
+   mk is a maker key, or "key|line" for one line; kind "stained" is glass with no COE rating, "fuse" glass with one. A code typed whole
+   ("W 18 DR", "w18dr") comes first, then codes starting with it */
+function catSearch(q,mk,kind){if(!catHay)catHay=new Map(CAT.map(c=>{const n=parseInt(c.color.slice(1),16),h=`${c.maker} ${c.line} ${c.code} ${c.name} ${c.alt} ${c.family} ${c.tex} ${TEX[c.tex]} ${colorName(n>>16&255,n>>8&255,n&255)} ${c.coe?'fusible coe'+c.coe:'stained'}`.toLowerCase();
+    return [c.uid,[h+(/gr[ae]y/.test(h)?' grey gray':''),c.code.toLowerCase().replace(/[^a-z0-9]/g,'')]];}));
+  const [m,ln]=String(mk||'').split('|'),w=String(q||'').toLowerCase().split(/[\s,]+/).filter(Boolean).map(t=>[t,t.replace(/[^a-z0-9]/g,'')]);
+  const L=CAT.filter(c=>{if(m&&c.mk!==m||ln&&c.line!==ln||kind==='stained'&&c.coe||kind==='fuse'&&!c.coe)return false;const [h,k]=catHay.get(c.uid);
+    return w.every(([t,x])=>h.includes(t)||x&&k.includes(x));}),qs=w.map(t=>t[1]).join(''),r=c=>{const k=catHay.get(c.uid)[1];return k===qs?0:k.startsWith(qs)?1:2;};
+  return qs.length>1?L.sort((a,b)=>r(a)-r(b)):L;}
 /* add a catalogue glass to the project (or find it if it is already there) and make it the current glass */
 function addCat(uid){const c=CATU.get(uid);if(!c||!D)return null;let g=D.glass.find(x=>x.uid===uid),added=false;
   if(!g){pushUndo();let id='g'+Date.now().toString(36);while(D.glass.some(x=>x.id===id))id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     g={id,uid,name:c.name,color:c.color,price:catStart(c),tex:c.tex,sheet:'',sku:'',sup:'',mfr:c.mfr,code:c.code};libSkus([g]);D.glass.push(g);added=true;}
   ui.glass=g.id;return {g,added};}
-function renderCat(){const L=catSearch($('#catq').value,$('#catmk').value),u=metric(),pu=u?'m²':'sq ft',$f=v=>'$'+ +(v*AREA_K()).toFixed(2)+'/'+pu;
+/* only the matches are drawn, and only the first CATN of them until "Show all" */
+function renderCat(){const L=catSearch($('#catq').value,$('#catmk').value,$('#catty').value),V=catMore?L:L.slice(0,CATN),u=metric(),pu=u?'m²':'sq ft',$f=v=>'$'+ +(v*AREA_K()).toFixed(2)+'/'+pu;
   $('#catn').textContent=L.length===CAT.length?`${CAT.length} glasses. Click one to add it.`:L.length?`${L.length} match${L.length===1?'':'es'}.`:'';
-  $('#catl').innerHTML=L.length?L.map(c=>{const inP=D.glass.some(g=>g.uid===c.uid),mine=c.uid in catPrices;
-    return `<button type=button data-u="${c.uid}"><span class=chip style="background:${c.color}"></span><b>${esc(c.name)}</b><span class=cp>${inP?'In this project':mine?`Your price<br>${$f(catPrices[c.uid])}`:`<span title="No price set yet: a rough starting price until you set yours">${$f(CATP0[c.tex])}<br>placeholder</span>`}</span><small>${esc(CATMK[c.mk][1])} ${esc(c.code)} · ${TEX[c.tex]}</small></button>`;}).join('')
-    :'<p class=muted>No glass matches that. Try a colour like “blue”, a code like “182N”, or all makers.</p>';}
-$('#catmk').innerHTML='<option value="">All makers</option>'+Object.entries(CATMK).map(([k,v])=>`<option value="${k}">${esc(v[1])} (${CAT.filter(c=>c.mk===k).length})</option>`).join('');
-function openCat(){$('#catm').hidden=false;renderCat();$('#catq').focus();$('#catq').select();}
+  $('#catl').innerHTML=L.length?V.map(c=>{const inP=D.glass.some(g=>g.uid===c.uid),mine=c.uid in catPrices;
+    return `<button type=button data-u="${c.uid}"><span class=chip style="background:${c.color}"></span><b>${esc(c.name)}</b><span class=cp>${inP?'In this project':mine?`Your price<br>${$f(catPrices[c.uid])}`:`<span title="No price set yet: a rough starting price until you set yours">${$f(CATP0[c.tex])}<br>Set your price</span>`}</span><small>${esc(c.maker)} ${esc(c.code)} · ${esc(c.line)}${c.coe&&!c.line.includes(c.coe)?' · COE '+c.coe:''}${c.confirmed?'':' · <span class=catu>check code with your supplier</span>'}</small></button>`;}).join('')
+    +(V.length<L.length?`<button type=button class=catmore data-more>Show all ${L.length}</button>`:'')
+    :'<p class=muted>No glass matches that. Try a colour like “blue”, a code like “W 18 DR”, or all makers.</p>';}
+$('#catmk').innerHTML='<option value="">All makers</option>'+Object.entries(CATMK).map(([k,v])=>{const C=CAT.filter(c=>c.mk===k);
+  return `<optgroup label="${esc(v)}"><option value="${k}">All ${esc(v)} (${C.length})</option>${[...new Set(C.map(c=>c.line))].map(l=>`<option value="${k}|${esc(l)}">${esc(v)} ${esc(l)} (${C.filter(c=>c.line===l).length})</option>`).join('')}</optgroup>`;}).join('');
+$('#catty').innerHTML=Object.entries(CATKIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function openCat(){$('#catm').hidden=false;catMore=false;renderCat();$('#catq').focus();$('#catq').select();}
 function pickCat(uid){const r=addCat(uid);if(!r)return;const g=r.g;$('#catm').hidden=true;renderGlass();post();setGlass(g.id);
   if(!r.added)toast(`${g.name} is already in this project, so it’s now the current glass.`);
-  else if(catGuess(g)){toast(`Added ${g.name} (${catLabel(g)}). Its price is a placeholder: type yours and it’s kept for next time.`);const p=document.getElementById('gp-'+g.id);if(p){p.focus();p.select();}}
-  else toast(`Added ${g.name} (${catLabel(g)}) at your price.`);}
+  else{const chk=CATU.get(uid).confirmed?'':' Check the code with your supplier.';
+    if(catGuess(g)){toast(`Added ${g.name} (${catLabel(g)}). Set your price: type it once and it’s kept for next time.${chk}`);const p=document.getElementById('gp-'+g.id);if(p){p.focus();p.select();}}
+    else toast(`Added ${g.name} (${catLabel(g)}) at your price.${chk}`);}}
 $('#addcat').addEventListener('click',openCat);
-$('#catq').addEventListener('input',renderCat);$('#catmk').addEventListener('change',renderCat);
-$('#catl').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b)pickCat(b.dataset.u);});
+const catNew=()=>{catMore=false;renderCat();};$('#catq').addEventListener('input',catNew);$('#catmk').addEventListener('change',catNew);$('#catty').addEventListener('change',catNew);
+$('#catl').addEventListener('click',e=>{if(e.target.closest('button[data-more]')){catMore=true;renderCat();$$('#catl button')[CATN]?.focus();return;}const b=e.target.closest('button[data-u]');if(b)pickCat(b.dataset.u);});
 $('#catm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#catm').hidden=true;$('#addcat').focus();return;}
   const B=$$('#catl button'),i=B.indexOf(document.activeElement);
   if(e.target.id==='catq'&&(e.key==='ArrowDown'||e.key==='Enter')){if(B[0]){e.preventDefault();B[0].focus();}}
@@ -3211,14 +4210,14 @@ $('#plimp').addEventListener('click',()=>$('#fcsv').click());
 $('#fcsv').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();}catch(err){toast('Couldn’t read that file.');return;}
   const r=importPrices(t);if(!r.added&&!r.upd){toast('No prices found. The CSV needs SKU and price columns.');return;}renderPL();renderGlass();renderSide();toast(`Price list: ${r.added} added, ${r.upd} updated${r.skipped?`, ${r.skipped} row${r.skipped>1?'s':''} skipped`:''}.`);});
 $('#plclr').addEventListener('click',()=>{if(!confirm('Remove the supplier price list from this browser? Glass and materials go back to the prices typed in Leadline.'))return;setPL({mat:PL.mat});savePL();renderPL();renderGlass();renderSide();});
-$('#plmat').addEventListener('input',e=>{const k=e.target.dataset.k;if(!MATS[k])return;const r={s:'',sku:'',...PL.mat[k]},v=e.target.value.trim().slice(0,60);if(e.target.dataset.f==='s')r.s=v;else r.sku=v;if(r.sku)PL.mat[k]=r;else delete PL.mat[k];savePL();skuViews();renderSide();});
+$('#plmat').addEventListener('input',e=>{if(e.target.value==='__pl'){openPL(e.target);return;}const k=e.target.dataset.k;if(!MATS[k])return;const r={s:'',sku:'',...PL.mat[k]},v=e.target.value.trim().slice(0,60);if(e.target.dataset.f==='s')r.s=v;else r.sku=v;if(r.sku)PL.mat[k]=r;else delete PL.mat[k];savePL();skuViews();renderSide();});
 $('#qpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-quote.pdf',pdfBytes(buildQuotePDF()),'application/pdf');});
 $('#cpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cost-sheet.pdf',buildCostPDF(),'application/pdf');});
 $('#paper').addEventListener('change',e=>{D.settings.paper=e.target.value;tileNote();saveSoon();});
 $('#sheets').addEventListener('change',e=>{D.settings.sheets=e.target.value;tileNote();saveSoon();});
 $('#cutlay').addEventListener('change',e=>{D.settings.cutLay=e.target.value;saveSoon();});
 $('#apply').addEventListener('click',()=>{const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
-  pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});const sp=splitOf(),ns=normSplit({x:sp.x.map(v=>v*sx),y:sp.y.map(v=>v*sy)},w,h);D.panel={w,h,shape:D.panel.shape};if(ns)D.panel.split=ns;syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
+  pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});if(D.nums)D.nums=D.nums.map(a=>({...a,x:a.x*sx,y:a.y*sy}));const sp=splitOf(),ns=normSplit({x:sp.x.map(v=>v*sx),y:sp.y.map(v=>v*sy)},w,h);D.panel={w,h,shape:D.panel.shape};if(ns)D.panel.split=ns;syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
 const doPDF=()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-pattern.pdf',buildPDF(),'application/pdf');};
 $('#pdf').addEventListener('click',doPDF);$('#pdf2').addEventListener('click',doPDF);
 $('#keypdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-colour-key.pdf',buildKeyPDF(),'application/pdf');});
@@ -3322,7 +4321,7 @@ $('#sheet').addEventListener('change',e=>{D.settings.sheet=e.target.value;nestC=
 $('#glassby').addEventListener('change',e=>{D.settings.glassBy=GLASSBY[e.target.value]?e.target.value:'area';$('#wasteL').hidden=D.settings.glassBy!=='area';renderSide();saveSoon();});
 $('#pdflay').addEventListener('change',e=>{D.settings.pdfLayouts=e.target.checked;tileNote();saveSoon();});
 $('#dxf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cut-lines.dxf',buildDXF(),'application/dxf');});
-$('#winadd').addEventListener('click',()=>$('#fwin').click());
+$('#winadd').addEventListener('click',()=>$('#fwin').click());$('#winadd2').addEventListener('click',()=>$('#fwin').click());
 $('#fwin').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;readImage(fl).then(src=>setWin({src})).then(ok=>{if(!ok)throw 0;setMode('window');fit();toast('Window photo added. Drag the four corners onto the window opening.');}).catch(()=>toast('Couldn’t read that image.'));});
 $('#winreset').addEventListener('click',()=>{if(!win)return;win.q=defQuad(win.w,win.h);saveWin();if(ui.mode!=='window')setMode('window');hint();req();});
 $('#windel').addEventListener('click',()=>{setWin(null);toast('Window photo removed.');});
@@ -3357,6 +4356,81 @@ document.fonts?.ready.then(()=>{if(!ui.moved)fit();});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
 new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
 
+/* ---------- version history ----------
+   Kept in this browser under HKEY, apart from the project: for each project (D.pid) up to HMAX copies of the design, newest first,
+   each {at, why: 'save' or 'auto', name, pieces, thumb (a small JPEG), doc (snapDoc, without photos)}. A copy is kept on every Save,
+   and when autosaving at most every HAUTO, and only if the design changed. At most HPROJ projects (the least recently kept dropped
+   first), and under HBUDGET characters in all; if the browser's storage is full the oldest copies go first. Saving the design itself
+   (KEY) always comes before its history. */
+const HKEY=KEY+'-hist',HMAX=20,HPROJ=10,HAUTO=5*60e3,HBUDGET=1.5e6;
+let histC=null;
+function histLoad(){if(histC)return histC;let h=null;try{h=JSON.parse(localStorage.getItem(HKEY)||'null');}catch(e){}
+  const ok=e=>e&&typeof e==='object'&&typeof e.at==='string'&&!isNaN(Date.parse(e.at))&&e.doc&&typeof e.doc==='object'&&Array.isArray(e.doc.strokes);
+  histC=(h&&Array.isArray(h.p)?h.p:[]).filter(p=>p&&typeof p.pid==='string'&&Array.isArray(p.list)).map(p=>({pid:p.pid,list:p.list.filter(ok).slice(0,HMAX)})).filter(p=>p.list.length).slice(0,HPROJ);
+  return histC;}
+function histList(pid=D.pid){return histLoad().find(p=>p.pid===pid)?.list||[];}
+/* drop the oldest copies until the history is under budget characters; the newest copy of project keep always stays */
+function histFit(keep,budget){const all=[];let tot=0;
+  for(const p of histC)p.list.forEach((e,i)=>{const n=JSON.stringify(e).length+1;tot+=n;if(!(p.pid===keep&&i===0))all.push({p,e,n});});
+  all.sort((a,b)=>a.e.at<b.e.at?-1:a.e.at>b.e.at?1:0);
+  for(const x of all){if(tot<=budget)break;x.p.list.splice(x.p.list.indexOf(x.e),1);tot-=x.n;}
+  histC=histC.filter(p=>p.list.length);return tot;}
+const histN=()=>histC.reduce((a,p)=>a+p.list.length,0);
+function histWrite(keep){histFit(keep,HBUDGET);
+  for(let k=0;k<12;k++){const s=JSON.stringify({v:1,p:histC});try{localStorage.setItem(HKEY,s);return true;}catch(e){const n=histN();histFit(keep,s.length*.6);if(histN()===n)return false;}}
+  return false;}
+/* when the browser's storage is full, the history gives way to the design: halve it (returns false once there's none left) */
+function histShrink(){histLoad();if(!histN())return false;histFit(null,JSON.stringify({v:1,p:histC}).length/2);
+  try{if(histC.length)localStorage.setItem(HKEY,JSON.stringify({v:1,p:histC}));else localStorage.removeItem(HKEY);}catch(e){}return true;}
+function saveDoc(){const s=snapDoc();for(let k=0;k<20;k++){try{localStorage.setItem(KEY,s);return true;}catch(e){if(!histShrink())return false;}}return false;}
+/* a small picture of the design as it is now, from the pieces already worked out */
+function histThumb(){try{const P=D.panel,k=106/Math.max(P.w,P.h),w=Math.max(8,Math.round(P.w*k)+6),h=Math.max(8,Math.round(P.h*k)+6),c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.setTransform(k,0,0,k,3,3);
+    for(const p of G.pieces){g.fillStyle=(p.g&&gmap.get(p.g)?.color)||'#eeeeee';g.fill(p.path,'evenodd');}
+    g.strokeStyle='#202024';g.lineWidth=1.2/k;g.lineJoin='round';for(const p of G.pieces)g.stroke(p.path);
+    const u=c.toDataURL('image/jpeg',.75);return typeof u==='string'&&u.startsWith('data:image/')?u:'';}catch(e){return '';}}
+/* keep a copy of the design (why: 'save' or 'auto'); never throws, and never during a fix's trial rebuilds */
+function snapHist(why,t=Date.now()){try{if(quiet||!D||!G)return false;histLoad();const pid=D.pid;let p=histC.find(q=>q.pid===pid);const top=p&&p.list[0];
+    if(why==='auto'&&top&&t-Date.parse(top.at)<HAUTO)return false;
+    const doc=snapDoc();
+    if(top&&JSON.stringify(top.doc)===doc){if(why==='save'){top.why='save';top.at=new Date(t).toISOString();histC=[p,...histC.filter(q=>q!==p)];histWrite(pid);}return false;}
+    const e={at:new Date(t).toISOString(),why:why==='save'?'save':'auto',name:D.name,pieces:G.pieces.length,thumb:histThumb(),doc:JSON.parse(doc)};
+    if(!p)p={pid,list:[]};p.list=[e,...p.list].slice(0,HMAX);histC=[p,...histC.filter(q=>q!==p)].slice(0,HPROJ);histWrite(pid);return true;}
+  catch(err){return false;}}
+function histAuto(t=Date.now()){return snapHist('auto',t);}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function whenTxt(at,now=new Date()){const d=new Date(at);if(isNaN(d))return '';const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),day=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(),y=new Date(now);y.setDate(y.getDate()-1);
+  if(day(d)===day(now))return 'Today '+hm;if(day(d)===day(y))return 'Yesterday '+hm;
+  return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():'')+' '+hm;}
+/* bring back version i of this project: one Undo takes it back. The project keeps its id. */
+function restoreHist(i){const e=histList()[i];if(!e)return false;const d=JSON.parse(JSON.stringify(e.doc));d.pid=D.pid;
+  pushUndo();$('#histm').hidden=true;load(d,false);const w=whenTxt(e.at);
+  toast(`Restored the version from ${/^(Today|Yesterday)/.test(w)?w[0].toLowerCase()+w.slice(1):w}; Undo takes it back.`);return true;}
+let histSel=0;
+function openHist(){closeSaveMenu();histSel=0;renderHist();$('#histm').hidden=false;($('#histl button')||$('#histm [data-close]')).focus();}
+function renderHist(){const L=histList(),none=!L.length;$('#hist0').hidden=!none;$('#histm .hist').hidden=none;
+  $('#histl').innerHTML=L.map((e,i)=>`<button type=button data-i="${i}" aria-pressed="${i===histSel}">${e.thumb?`<img alt="" src="${esc(e.thumb)}">`:'<i></i>'}<span>${esc(whenTxt(e.at))}</span><small>${e.pieces} piece${e.pieces===1?'':'s'} · ${e.why==='save'?'Saved':'Autosaved'}</small></button>`).join('');
+  if(!none)showHist(histSel);}
+function showHist(i){const L=histList(),e=L[i];if(!e)return;histSel=i;$$('#histl button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));
+  try{thumb(normalize(e.doc),$('#histc'),300);}catch(err){}
+  const same=JSON.stringify(e.doc)===snapDoc();$('#histgo').disabled=same;
+  $('#histi').textContent=`${e.name||'Untitled panel'} · ${e.pieces} piece${e.pieces===1?'':'s'} · ${e.why==='save'?'saved':'autosaved'} ${whenTxt(e.at).replace(/^(Today|Yesterday)/,m=>m.toLowerCase())}${same?'. This is the design as it is now.':''}`;}
+$('#histl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)showHist(+b.dataset.i);});
+$('#histgo').addEventListener('click',()=>restoreHist(histSel));
+$('#histm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#histm').hidden=true;$('#savemenu').focus();return;}
+  const B=$$('#histl button'),i=B.indexOf(document.activeElement);
+  if(i>=0&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const b=B[Math.max(0,Math.min(B.length-1,i+(e.key==='ArrowDown'?1:-1)))];b.focus();showHist(+b.dataset.i);}});
+function closeSaveMenu(focus){$('#savepop').hidden=true;$('#savemenu').setAttribute('aria-expanded','false');if(focus)$('#savemenu').focus();}
+function openSaveMenu(){const pop=$('#savepop'),b=$('#savemenu');if(!pop.hidden){closeSaveMenu();return;}pop.hidden=false;b.setAttribute('aria-expanded','true');
+  const r=b.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.right-pop.offsetWidth,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8)+'px';pop.querySelector('button').focus();}
+$('#savemenu').addEventListener('click',openSaveMenu);
+$('#savepop').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;closeSaveMenu();if(b.dataset.a==='hist')openHist();else saveProject();});
+$('#savepop').addEventListener('keydown',e=>{const B=$$('#savepop button'),i=B.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSaveMenu(true);}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();B[(i+(e.key==='ArrowDown'?1:B.length-1))%B.length].focus();}
+  else if(e.key==='Tab')closeSaveMenu();});
+document.addEventListener('pointerdown',e=>{if(!$('#savepop').hidden&&!e.target.closest('#savepop,#savemenu'))closeSaveMenu();});
+
 /* ---------- boot ---------- */
 function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data.doc;if(!d){try{const s=localStorage.getItem(KEY);if(s)d=JSON.parse(s);}catch(e){}}
   load(d||sample(),false);setTool('select');setMode('glass');setSym('off');dls();
@@ -3364,8 +4438,9 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({renumber,numPieces,syncNums,useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox,CATFAM,CATKIND,catTex,snapHist,histAuto,histList,restoreHist,whenTxt,saveDoc,saveProject,HKEY,HMAX,HPROJ,HAUTO,get histC(){return histLoad();}}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
+if(!window.claude&&'serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }
 </script>

@@ -197,7 +197,9 @@ body{overflow:auto}
 .tl{right:84px;top:12px}
 #modes button{padding:0 8px}
 .tr{top:12px}
-.chk,#zo,#zi,#open{display:none}
+.chk,#open{display:none}
+.zoom button{min-width:32px}
+.tl{right:128px}
 .brand{font-size:19px}
 .acts .btn{padding:0 11px}
 }
@@ -355,7 +357,7 @@ body{overflow:auto}
         <div class="grid2">
           <label class="fld" for="jstat">Stage<select id="jstat"></select></label>
           <label class="fld" for="jdue">Promised for<input type="date" id="jdue"></label>
-          <label class="fld" for="jdep">Deposit received ($)<input id="jdep" type="number" min="0" step="1"></label>
+          <label class="fld" for="jdep">Deposit received ($)<input id="jdep" type="number" min="0" step="0.01"></label>
           <label class="fld" for="jdepd">Deposit date<input type="date" id="jdepd"></label>
           <label class="fld" for="jinv">Invoice number<input id="jinv" maxlength="30" autocomplete="off"></label>
           <label class="fld" for="jterms">Payment due in (days)<input id="jterms" type="number" min="0" max="365" step="1"></label>
@@ -413,7 +415,7 @@ body{overflow:auto}
       <label class="fld" for="nw">Width<input id="nw" inputmode="decimal" value="12"></label>
       <label class="fld" for="nh">Height<input id="nh" inputmode="decimal" value="16"></label>
       <label class="fld" for="nshape">Shape<select id="nshape"></select></label>
-      <label class="chk2" id="nmineL" hidden style="grid-column:1/-1"><input type="checkbox" id="nmine" checked>Start with my glass and prices</label>
+      <label class="chk2" id="nmineL" hidden style="grid-column:1/-1"><input type="checkbox" id="nmine" checked>Start with my glass and prices</label><label class="chk2" id="nphotoL" hidden style="grid-column:1/-1"><input type="checkbox" id="nphoto">Keep this project’s photos (window and tracing)</label>
       <label class="fld" for="nborder">Border strip<select id="nborder"><option value="0">None</option><option value="1">1 in</option><option value="1.5">1 1/2 in</option><option value="2">2 in</option></select></label>
     </div>
     <div class="rowb"><button type="submit" class="btn pri">Start blank panel</button><button type="button" id="nlib" class="btn">Pick a pattern</button><button type="button" id="ncancel" class="btn">Cancel</button></div>
@@ -519,7 +521,9 @@ const len=a=>Math.hypot(a[0],a[1]),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),l
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const qpt=(a,c,b,t)=>{const u=1-t;return [u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];};
 const bendCtrl=(a,b,m)=>[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2];
-function segDist(p,a,b){const ab=sub(b,a),l2=dot(ab,ab);const t=l2?clamp(dot(sub(p,a),ab)/l2,0,1):0;const q=[a[0]+ab[0]*t,a[1]+ab[1]*t];return {d:dist(p,q),t,q};}
+function segDist(p,a,b){const abx=b[0]-a[0],aby=b[1]-a[1],l2=abx*abx+aby*aby,t=l2?clamp(((p[0]-a[0])*abx+(p[1]-a[1])*aby)/l2,0,1):0,q=[a[0]+abx*t,a[1]+aby*t];return {d:Math.hypot(p[0]-q[0],p[1]-q[1]),t,q};}
+/* the same distance as segDist(p,a,b).d, worked out without making anything, for the busiest loops */
+function segD(p,a,b){const abx=b[0]-a[0],aby=b[1]-a[1],l2=abx*abx+aby*aby,u=l2?((p[0]-a[0])*abx+(p[1]-a[1])*aby)/l2:0,t=u<0?0:u>1?1:u;return Math.hypot(p[0]-(a[0]+abx*t),p[1]-(a[1]+aby*t));}
 function area(P){let s=0;for(let i=0,n=P.length;i<n;i++){const a=P[i],b=P[(i+1)%n];s+=a[0]*b[1]-b[0]*a[1];}return s/2;}
 function perim(P){let s=0;for(let i=0,n=P.length;i<n;i++)s+=dist(P[i],P[(i+1)%n]);return s;}
 function inPoly(p,P){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])r=!r;}return r;}
@@ -530,17 +534,21 @@ function arrange(segs){
   const n=segs.length,sp=segs.map(()=>[0,1]);
   const bb=segs.map(([a,b])=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]);
   const ord=segs.map((_,i)=>i).sort((i,j)=>bb[i][0]-bb[j][0]);
+  /* an end of one segment lying on another (as segDist works it out) splits that one there */
+  const onSeg=(p,k,s,e)=>{const ex=e[0]-s[0],ey=e[1]-s[1],l2=ex*ex+ey*ey,u=l2?((p[0]-s[0])*ex+(p[1]-s[1])*ey)/l2:0,t=u<0?0:u>1?1:u;if(Math.hypot(p[0]-(s[0]+ex*t),p[1]-(s[1]+ey*t))<TOL&&t>0&&t<1)sp[k].push(t);};
   for(let oi=0;oi<n;oi++){const i=ord[oi],A=bb[i];
     for(let oj=oi+1;oj<n;oj++){const j=ord[oj],B=bb[j];if(B[0]>A[2]+TOL)break;if(B[1]>A[3]+TOL||B[3]<A[1]-TOL)continue;
       const [a,b]=segs[i],[c,d]=segs[j],r=sub(b,a),q=sub(d,c),den=cross(r,q),lr=len(r),lq=len(q);
       if(Math.abs(den)>1e-10*lr*lq){const ca=sub(c,a),t=cross(ca,q)/den,u=cross(ca,r)/den,et=TOL/lr,eu=TOL/lq;
         if(t>-et&&t<1+et&&u>-eu&&u<1+eu){sp[i].push(clamp(t,0,1));sp[j].push(clamp(u,0,1));}}
-      for(const [p,k,s,e] of [[a,j,c,d],[b,j,c,d],[c,i,a,b],[d,i,a,b]]){const h=segDist(p,s,e);if(h.d<TOL&&h.t>0&&h.t<1)sp[k].push(h.t);}
+      onSeg(a,j,c,d);onSeg(b,j,c,d);onSeg(c,i,a,b);onSeg(d,i,a,b);
     }}
   const V=[],cells=new Map();
+  /* grid cells keyed by number (by text only far out, where a number key could clash) */
+  const ck=(x,y)=>x>-8e6&&x<8e6&&y>-8e6&&y<8e6?x*16777216+y:x+','+y;
   const vid=p=>{const gx=Math.floor(p[0]/TOL),gy=Math.floor(p[1]/TOL);
-    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const L=cells.get((gx+dx)+','+(gy+dy));if(L)for(const v of L)if(dist(V[v],p)<TOL)return v;}
-    V.push(p);const k=gx+','+gy;let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(V.length-1);return V.length-1;};
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const L=cells.get(ck(gx+dx,gy+dy));if(L)for(const v of L)if(dist(V[v],p)<TOL)return v;}
+    V.push(p);const k=ck(gx,gy);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(V.length-1);return V.length-1;};
   const E=[],EM=new Set();
   segs.forEach(([a,b],i)=>{const ts=sp[i].sort((x,y)=>x-y);let prev=vid(a);
     for(let k=1;k<ts.length;k++){if(ts[k]-ts[k-1]<1e-9&&k<ts.length-1)continue;const v=vid(ts[k]>=1?b:lerp(a,b,ts[k]));
@@ -552,7 +560,8 @@ function arrange(segs){
   const live=[],H=[],out=V.map(()=>[]);
   E.forEach((e,k)=>{if(dead[k])return;const h=H.length;live.push(k);H.push([e[0],e[1]],[e[1],e[0]]);out[e[0]].push(h);out[e[1]].push(h+1);});
   const pos=new Int32Array(H.length);
-  out.forEach(l=>{const an=new Map(l.map(h=>[h,Math.atan2(V[H[h][1]][1]-V[H[h][0]][1],V[H[h][1]][0]-V[H[h][0]][0])]));l.sort((a,b)=>an.get(a)-an.get(b));l.forEach((h,i)=>pos[h]=i);});
+  const an=new Float64Array(H.length);for(let h=0;h<H.length;h++)an[h]=Math.atan2(V[H[h][1]][1]-V[H[h][0]][1],V[H[h][1]][0]-V[H[h][0]][0]);
+  out.forEach(l=>{l.sort((a,b)=>an[a]-an[b]);l.forEach((h,i)=>pos[h]=i);});
   const face=new Int32Array(H.length).fill(-1),cyc=[];
   for(let h0=0;h0<H.length;h0++){if(face[h0]>=0)continue;const c=[];let h=h0;
     while(face[h]<0){face[h]=cyc.length;c.push(h);const L=out[H[h][1]];h=L[(pos[h^1]-1+L.length)%L.length];}
@@ -574,7 +583,7 @@ function arrange(segs){
   return {V,E,dead,deg0,tips,pieces,inner,border,joints,ep,lp,anyLoose:dead.some(x=>x)};
 }
 const insideP=(pt,p)=>inPoly(pt,p.P)&&!p.holes.some(h=>inPoly(pt,h));
-function sdist(pt,p){let m=Infinity;for(const R of [p.P,...p.holes])for(let i=0,n=R.length;i<n;i++){const d=segDist(pt,R[i],R[(i+1)%n]).d;if(d<m)m=d;}return insideP(pt,p)?m:-m;}
+function sdist(pt,p){let m=Infinity;for(const R of [p.P,...p.holes])for(let i=0,n=R.length;i<n;i++){const d=segD(pt,R[i],R[(i+1)%n]);if(d<m)m=d;}return insideP(pt,p)?m:-m;}
 /* the label spot is slow to find on long curved outlines, so it is kept for outlines seen before (most survive a rebuild) */
 const poleMemo=new Map();
 function pole(p){const R0=p.P,m=R0.length>>1,key=[R0.length,p.holes.map(h=>h.length).join('.'),...R0[0],...R0[m],...p.bb,p.a].map(v=>typeof v==='number'?v.toFixed(7):v).join();
@@ -810,7 +819,7 @@ function neckOf(Q,W,cs,minW){const n=Q.length,far=(x,y)=>{const d=Math.abs(x-y);
   for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%n],l=W.cum[i+1]-W.cum[i],m=Math.max(1,Math.ceil(l/0.06));
     for(let j=0;j<m;j++){const t=j/m,p=lerp(a,b,t),sp=W.cum[i]+l*t;if(inZone(sp))continue;
       for(let k=0;k<n;k++){const c=Q[k],e=Q[(k+1)%n];if(Math.min(c[0],e[0])-p[0]>minW||p[0]-Math.max(c[0],e[0])>minW||Math.min(c[1],e[1])-p[1]>minW||p[1]-Math.max(c[1],e[1])>minW)continue;
-        const hq=segDist(p,c,e);if(hq.d>=(best?best.w:minW)||hq.d<1e-6)continue;const hp=W.cum[k]+(W.cum[k+1]-W.cum[k])*hq.t;
+        const hd=segD(p,c,e);if(hd>=(best?best.w:minW)||hd<1e-6)continue;const hq=segDist(p,c,e),hp=W.cum[k]+(W.cum[k+1]-W.cum[k])*hq.t;
         if(far(sp,hp)<6*hq.d||inZone(hp))continue;const mid=lerp(p,hq.q,.5);if(!inPoly(mid,Q))continue;
         best={w:hq.d,at:mid,dir:sub(hq.q,p)};}}}
   return best;}
@@ -833,6 +842,8 @@ function pieceChk(p){const st=D.settings,P=p.P,m=P.length,di=gapW()/2,db=edgeIn(
       else{const ti=cs.filter(c=>c.cr<0&&c.R<st.minR).sort((a,b)=>a.R-b.R)[0];
         if(ti){const s1=Math.min(0.1,W.L/8),q=lerp(W.at(W.cum[ti.k]-s1),W.at(W.cum[ti.k]+s1),.5);r.ti={at:nearOn(ti.at,P),d:sub(ti.at,q),R:ti.R};}}}}
   if(chkMemo.size>3000)chkMemo=new Map();chkMemo.set(key,r);return r;}
+/* a measurement under a limit, written so it can't read as equal to it once rounded to the nearest 1/16 in */
+const fmtU=(v,lim)=>fmt(v)===fmt(lim)?'just under '+fmt(lim):fmt(v);
 function runChecks(){
   const I=[],st=D.settings,allow=st.method==='foil'?'foil gap':'came heart';
   G.tips.forEach(v=>I.push({t:'err',at:G.V[v],fix:'end',msg:'A line stops without meeting another line. Glass can’t break along a dead end: connect it or erase it.'}));
@@ -842,11 +853,11 @@ function runChecks(){
     if(worst)I.push({t:'warn',p,at:worst.at,fix:'corner',cn:worst,msg:`${tag} has a sharp inside corner (${Math.round(worst.ia)}°). It will likely crack there: run a line out from the corner.`});
     if(!Q){I.push({t:'err',p,at:p.lab,fix:'merge',msg:`${tag} disappears once the ${allow} is taken off: it is thinner than the lead between pieces. Erase a line to merge it with a neighbour.`});return;}
     if(qa<st.minA)I.push({t:'warn',p,at:p.lab,fix:'merge',msg:`${tag} is only ${areaSmall(qa)} once cut, under the ${areaSmall(st.minA)} limit: too small to hold while grinding. Merge it with a neighbour.`});
-    else if(wide<st.minW)I.push({t:'warn',p,at:p.lab,fix:'merge',msg:`${tag} is a sliver: only ${fmt(wide)} across at its widest once cut. Strips narrower than ${fmt(st.minW)} snap easily.`});
-    else if(nk)I.push({t:'warn',p,at:nk.at,fix:'neck',nk,msg:`${tag} narrows to ${fmt(nk.w)} once cut, under the ${fmt(st.minW)} limit. It will likely snap there: widen it or put a line across the narrow part.`});
+    else if(wide<st.minW)I.push({t:'warn',p,at:p.lab,fix:'merge',msg:`${tag} is a sliver: only ${fmtU(wide,st.minW)} across at its widest once cut. Strips narrower than ${fmt(st.minW)} snap easily.`});
+    else if(nk)I.push({t:'warn',p,at:nk.at,fix:'neck',nk,msg:`${tag} narrows to ${fmtU(nk.w,st.minW)} once cut, under the ${fmt(st.minW)} limit. It will likely snap there: widen it or put a line across the narrow part.`});
     if(sh)I.push({t:'warn',p,at:sh.at,fix:'point',msg:`${tag} has a sharp point (${Math.round(sh.ang)}°). Points sharper than ${st.sharpA}° break off while cutting or grinding: move a line so the point is blunter.`});
     if(pk){const mouth=dist(pk.a,pk.b);I.push({t:'warn',p,at:pk.at,fix:'pocket',pk:{...pk},msg:`${tag} has a deep inside curve: ${fmt(pk.dep)} deep across a ${fmt(mouth)} opening. A score can’t break out of a curve deeper than half its opening: split it with a line or plan relief cuts.`});}
-    else if(ti)I.push({t:'warn',p,at:ti.at,ti:{at:ti.at,d:ti.d},msg:`${tag} has a tight inside curve (${fmt(ti.R)} radius once cut). Glass won’t break cleanly around curves tighter than ${fmt(st.minR)}: ease the curve, plan relief cuts or grind it.`});});
+    else if(ti)I.push({t:'warn',p,at:ti.at,ti:{at:ti.at,d:ti.d},msg:`${tag} has a tight inside curve (${fmtU(ti.R,st.minR)} radius once cut). Glass won’t break cleanly around curves tighter than ${fmt(st.minR)}: ease the curve, plan relief cuts or grind it.`});});
   const P=D.panel,big=Math.max(P.w,P.h)>(st.method==='foil'?24:36)||P.w*P.h>(st.method==='foil'?600:1100);
   if(big&&G.pieces.length)I.push({t:'info',at:[P.w/2,P.h/2],msg:`At ${fmtN(P.w)} × ${fmt(P.h)} this panel needs support: run reinforcing bar or strip along a few long lead lines${st.method==='lead'?' and tie in saddle bars':''}.`});
   G.issues=I;G.unassigned=G.pieces.filter(p=>!p.g).length;
@@ -867,7 +878,7 @@ function undo(){if(!hist.length)return;fut.push(snapDoc());load(JSON.parse(hist.
 function redo(){if(!fut.length)return;hist.push(snapDoc());load(JSON.parse(fut.pop()),true);}
 function updUndo(){$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;}
 let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,snapDoc());}catch(e){}},400);}
-function load(d,keepView){D=normalize(d);seenInv(D.job.inv);adoptNames(D.glass);if(!D.glass.some(g=>g.id===ui.glass))ui.glass=D.glass[0]?.id??null;ui.draw=null;ui.selPt=null;ui.selSeg=null;ui.hoverSeg=null;ui.hoverNode=null;ui.hoverPiece=-1;G=null;
+function load(d,keepView){D=normalize(d);seenInv(D.job.inv);if(!keepView&&typeof fixLog!=='undefined'){fixNo=new Map();if(fixLog.length){fixLog=[];renderFixLog();}}adoptNames(D.glass);if(!D.glass.some(g=>g.id===ui.glass))ui.glass=D.glass[0]?.id??null;ui.draw=null;ui.selPt=null;ui.selSeg=null;ui.hoverSeg=null;ui.hoverNode=null;ui.hoverPiece=-1;G=null;
   syncInputs();renderGlass();rebuild(false);hint();if(!keepView)fit();}
 
 /* ---------- editing ---------- */
@@ -922,10 +933,10 @@ function finishDraw(){const d=ui.draw;ui.draw=null;if(!d)return;
   hint();req();}
 function cancelDraw(){if(!ui.draw)return;ui.draw=null;const h=hist.pop();if(h)load(JSON.parse(h),true);hint();req();}
 function setTool(t){if(ui.draw&&t!==ui.tool)finishDraw();ui.tool=t;$$('.tool[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));ui.hoverSeg=null;ui.hoverNode=null;ui.snap=null;cv.style.cursor=t==='select'?'default':'crosshair';hint();req();}
-function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(was!==m&&(own(was)||own(m)))fit();if((m==='window'||m==='preview')&&was!==m)$('#winsec').open=true;hint();status();req();}
+function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if((m==='window'||m==='preview')&&was!==m)$('#winsec').open=true;hint();status();if(was!==m&&(own(was)||own(m)))fit();req();}
 function setGlass(id){ui.glass=id||null;$$('.grow').forEach(r=>r.setAttribute('aria-current',(r.dataset.id||null)===ui.glass));if(ui.tool!=='fill')setTool('fill');else hint();}
 function hint(){const t=ui.tool,d=ui.draw;let h='';
-  if(ui.mode==='window')h=win&&!convexQ(win.q)?'The corners are crossed. Drag them back so they run around the window in order: top left, top right, bottom right, bottom left.':win?`Drag the four corners onto the corners of the window opening (for an arch or circle, the corners of the box around it). Drag inside the outline to move it. Lit ${LIGHTW[D.proposal.lit]}: change the light in Preview, mockup and proposal.`:'The panel lit as in the Preview view. Add a photo of the customer’s window in Preview, mockup and proposal to see it in place.';
+  if(ui.mode==='window')h=win&&winProblem(win.q)?winProblem(win.q):win?`Drag the four corners onto the corners of the window opening (for an arch or circle, the corners of the box around it). Drag inside the outline to move it. Lit ${LIGHTW[D.proposal.lit]}: change the light in Preview, mockup and proposal.`:'The panel lit as in the Preview view. Add a photo of the customer’s window in Preview, mockup and proposal to see it in place.';
   else if(ui.mode==='preview')h=`The panel lit ${LIGHTW[D.proposal.lit]}: each glass with its texture, grain as set, ${D.settings.method==='foil'?'foil seams':'lead came'} at the finished width (${fmt(leadW())}). Change the light in Preview, mockup and proposal. Switch to Glass or Pattern to edit.`;
   else if(ui.mode==='sheets')h=`Pieces nested by shape on each glass’s sheets, ${fmt(D.settings.nestGap)} apart and ${D.settings.sheetMg?fmt(D.settings.sheetMg)+' from the edge':'right to the edge'}, streaky glass kept to its grain. The dashed box is the glass each colour needs. Red numbers give a cutting order: break along the red dashed lines first, then cut each piece from its strip. Switch to Glass or Pattern to edit.`;
   else if(ui.phMove&&photo)h='Drag to move the photo. Use the Size slider in the Photo section to scale it.';
@@ -941,7 +952,7 @@ function hint(){const t=ui.tool,d=ui.draw;let h='';
 function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!G){needFit=true;return;}needFit=false;ui.moved=false;
   const ph=ui.mode==='window'&&win,tl=$('.tl'),bar=$('.bar'),b=ph?[0,0,win.w,win.h]:ui.mode==='sheets'?sheetLayout().bounds:designBounds(),pt=tl.offsetTop+tl.offsetHeight+(ph?12:26),pb=h-bar.offsetTop+(ph?8:14),px=ph?12:w<600?30:56,[lo,hi]=zoomLim(),s=clamp(Math.min((w-2*px)/(b[2]-b[0]),(h-pt-pb)/(b[3]-b[1])),lo,hi);
   view.s=s;view.ox=px+((w-2*px)-(b[2]-b[0])*s)/2-b[0]*s;view.oy=pt+((h-pt-pb)-(b[3]-b[1])*s)/2-b[1]*s;req();}
-const zoomLim=()=>ui.mode==='window'&&win?[.02,16]:[3,600];
+const zoomLim=()=>ui.mode==='window'&&win?[.02,16]:ui.mode==='sheets'?[.5,600]:[3,600];
 function zoomAt(x,y,f){ui.moved=true;const w=W(x,y),[lo,hi]=zoomLim();view.s=clamp(view.s*f,lo,hi);view.ox=x-w[0]*view.s;view.oy=y-w[1]*view.s;req();}
 let rq=0;const req=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw();});};
 let rbq=0;const rebuildSoon=()=>{if(!rbq)rbq=requestAnimationFrame(()=>{rbq=0;rebuild(true);});};
@@ -1209,10 +1220,10 @@ const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth
 const dayOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
 const addDays=(s,n)=>{const t=dayOf(s);t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
 /* what the customer owes: the price agreed when they accepted, or the quote's price until then */
-function jobMoney(){const J=D.job,fp=finalPrice(cutList()),locked=J.amount!=null,sub=locked?J.amount:fp.sub,rate=locked&&J.tax!=null?J.tax:D.settings.tax,tax=r2(sub*rate/100),total=r2(sub+tax),paid=J.stage==='paid'?total:Math.min(J.dep,total);
-  return {locked,sub,rate,tax,total,dep:Math.min(J.dep,total),bal:r2(total-paid),now:fp.sub};}
+function jobMoney(){const J=D.job,fp=finalPrice(cutList()),locked=J.amount!=null,sub=locked?J.amount:fp.sub,rate=locked&&J.tax!=null?J.tax:D.settings.tax,tax=r2(sub*rate/100),total=r2(sub+tax),dep=r2(J.dep),paid=J.stage==='paid'?Math.max(total,dep):dep,owe=r2(total-paid);
+  return {locked,sub,rate,tax,total,dep,bal:Math.max(0,owe),credit:Math.max(0,-owe),now:fp.sub};}
 /* moving to a stage notes the day, the first time; accepting (or anything past it) agrees the price as it stands */
-function setStage(k,day){const J=D.job;if(!STAGES[k])return;day=day||today();const i=STAGEK.indexOf(k);J.stage=k;
+function setStage(k,day){const J=D.job;if(!STAGES[k])return;day=day||today();const i=STAGEK.indexOf(k);J.stage=k;for(let t=i+1;t<STAGEK.length;t++)delete J.log[STAGEK[t]];
   for(let t=1;t<=i;t++){const s=STAGEK[t];if(!J.log[s]&&(t===i||s==='accepted'))J.log[s]=day;}
   if(i>=1&&J.amount==null){const fp=finalPrice(cutList());J.amount=fp.sub;J.tax=D.settings.tax;}
   if(k==='paid'&&!J.paidDate)J.paidDate=day;if(k!=='paid')J.paidDate='';}
@@ -1225,7 +1236,7 @@ function renderJob(){const J=D.job;if(!J||!G||!$('#jstat'))return;const M=jobMon
   const st=STAGEK.map(k=>J.log[k]?`${STAGES[k].toLowerCase()} ${pdfDay(dayOf(J.log[k]))}`:'').filter(Boolean);
   $('#jnote').textContent=[st.length?st.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':'',
     `${M.locked?'Agreed':'Quoted'}: ${u(M.sub)} before tax${M.rate?`, ${u(M.total)} with ${M.rate}% tax`:''}.`,
-    J.stage==='paid'?`Paid in full${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}.`:M.dep?`Deposit ${u(M.dep)} received; ${u(M.bal)} still to pay.`:`${u(M.bal)} to pay.`,
+    M.credit?`${u(M.dep)} received: ${u(M.credit)} more than the total, owed back to the customer.`:J.stage==='paid'?`Paid in full${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}.`:M.dep?`Deposit ${u(M.dep)} received; ${u(M.bal)} still to pay.`:`${u(M.bal)} to pay.`,
     J.due&&J.stage!=='paid'&&J.stage!=='invoiced'&&J.due<today()&&STAGEK.indexOf(J.stage)<3?'Past the promised date.':''].filter(Boolean).join(' ');
   const rl=$('#jrelock');rl.hidden=!(M.locked&&Math.abs(M.now-M.sub)>.005);rl.textContent=`Use the current price (${u(M.now)})`;
   $('#jpaid').hidden=J.stage==='paid';}
@@ -1286,9 +1297,9 @@ function renderSide(){const cl=cutList(),u=metric(),st=D.settings;
   $('#quote').innerHTML=`<span>Quote to the customer${st.tax>0?', with tax':''}</span><b>${money(cl.price)}</b><span class=muted>Materials ${money(cl.total)} + ${st.markup}% = ${money(cl.sell)}</span><span class=muted>Labour ${cl.hrs.toFixed(1)} h × $${st.labor} = ${money(cl.labour)}${st.labHrs>=0?' (hours set by hand)':''}</span>${st.tax>0?`<span class=muted>Tax ${st.tax}% on ${money(cl.sub)} = ${money(cl.tax)}</span>`:''}${fp.over?`<span>Price to customer set by hand: <b style="font-size:inherit">${money(fp.sub)}</b> before tax (${fp.sub>=cl.sub?'+':'−'}${money(Math.abs(fp.sub-cl.sub))})${st.tax>0?`, ${money(fp.total)} with ${st.tax}% tax`:''}</span>`:''}`;
   $('#lhrs').placeholder=cl.auto.toFixed(1)+' (auto)';
   $('#pprice').placeholder='Suggested '+usd(cl.sub);
-  const I=G.issues,box=$('#issues'),probs=I.filter(i=>i.t!=='info').length,errs=I.filter(i=>i.t==='err').length,nfix=I.filter(i=>i.fix).length;const bd=$('#chkcount');bd.textContent=probs||'';bd.className='badge'+(errs?'':' w');
+  const I=G.issues,box=$('#issues'),probs=I.filter(i=>i.t!=='info').length,errs=I.filter(i=>i.t==='err').length,nfix=autoLeft();const bd=$('#chkcount');bd.textContent=probs||'';bd.className='badge'+(errs?'':' w');
   if(!G.pieces.length&&!G.tips.length)box.innerHTML='<p class=muted>No closed pieces yet. Draw lines that start and end on other lines.</p>';
-  else box.innerHTML=(probs?'':`<p class=okline>All ${G.pieces.length} pieces can be cut.</p>`)+(nfix>1?`<button type=button class=fixb data-f=all style="justify-self:start">Fix all ${nfix} automatically</button>`:'')+I.map((it,k)=>`<div class=it><button type=button class=go data-k=${k}><i style="background:var(--${it.t==='err'?'err':it.t==='warn'?'warn':'mute'})"></i><span>${esc(it.msg)}</span></button>${it.fix?`<button type=button class=fixb data-f=${k} title="${FIXT[it.fix]||'Add a lead line here'}">Fix</button>`:''}</div>${sugHTML(it)}`).join('')+(G.unassigned?`<p class=muted>${G.unassigned} piece${G.unassigned>1?'s':''} still need glass.</p>`:'');
+  else box.innerHTML=(probs?'':`<p class=okline>${G.pieces.length===1?'The piece':`All ${G.pieces.length} pieces`} can be cut.</p>`)+(nfix>1?`<button type=button class=fixb data-f=all style="justify-self:start">Fix all ${nfix} automatically</button>`:'')+I.map((it,k)=>`<div class=it><button type=button class=go data-k=${k}><i style="background:var(--${it.t==='err'?'err':it.t==='warn'?'warn':'mute'})"></i><span>${esc(it.msg)}</span></button>${it.fix?`<button type=button class=fixb data-f=${k} title="${FIXT[it.fix]||'Add a lead line here'}">Fix</button>`:''}</div>${sugHTML(it)}`).join('')+(G.unassigned?`<p class=muted>${G.unassigned} ${G.unassigned>1?'pieces still need':'piece still needs'} glass.</p>`:'');
   renderSel();tileNote();renderJob();}
 /* the suggested line, while the lines are as they were when it was worked out */
 const sugLive=()=>ui.sug&&ui.sug.sig===JSON.stringify(D.strokes)?ui.sug:null;
@@ -1348,7 +1359,8 @@ function layout(){const st=D.settings,[PW,PH]=PAPER[st.paper],m=0.6,{ms,mt,mb}=T
   const lay=(pw,ph)=>{const cw=pw-2*ms,ch=ph-mt-mb;return {pw,ph,cw,ch,nc:Math.max(1,Math.ceil((bw-ov)/(cw-ov))),nr:Math.max(1,Math.ceil((bh-ov)/(ch-ov)))};};
   const a=lay(PW,PH),l=lay(PH,PW);return {T:l.nc*l.nr<a.nc*a.nr?l:a,b,m,ms,mt,mb,ov,PW,PH};}
 function layPages(){if(!D.settings.pdfLayouts)return 0;let n=0;for(const v of nest().values())n+=v.sheets.length;return Math.ceil(n/4);}
-function tileNote(){const {T}=layout(),n=T.nc*T.nr,k=D.settings.sheets==='both'?2:1,lp=layPages();$('#tilenote').textContent=`Full size takes ${n} sheet${n>1?'s':''} of paper per copy (${T.nr} × ${T.nc}${T.pw>T.ph?', landscape':''}), ${n*k+1+lp} pages with the cover${lp?' and glass layouts':''}. Print at 100% or Actual size and check the ${metric()?'2 cm':'1 inch'} square on any page.`;}
+function pdfPages(){const {T}=layout();return buildPDF(true)+T.nc*T.nr*(D.settings.sheets==='both'?2:1)+layPages();}
+function tileNote(){const {T}=layout(),n=T.nc*T.nr,lp=layPages();$('#tilenote').textContent=`Full size takes ${n} sheet${n>1?'s':''} of paper per copy (${T.nr} × ${T.nc}${T.pw>T.ph?', landscape':''}), ${G.pieces.length?pdfPages():n*(D.settings.sheets==='both'?2:1)+1+lp} pages with the cover and piece list${lp?' and glass layouts':''}. Print at 100% or Actual size and check the ${metric()?'2 cm':'1 inch'} square on the cover or any tile page.`;}
 
 /* ---------- glass sheet layouts ---------- */
 /* Each glass can have its own sheet size; otherwise it uses the project's default. Sizes are [width, height] in inches, and the
@@ -1473,14 +1485,22 @@ function cutPlan(sh){if(sh.plan)return sh.plan;const breaks=[],order=[],e=1e-6;
     S.groups.forEach((g,i)=>{const hi=i<S.at.length?S.at[i]:(ax==='x'?box[2]:box[3]);go(g,ax==='x'?[lo,box[1],hi,box[3]]:[box[0],lo,box[2],hi],d+1);lo=hi;});};
   if(sh.items.length)go(sh.items.slice(),[0,0,sh.big?sh.w:sh.cw,sh.big?sh.h:sh.ch],0);
   const seq=new Map(order.map((t,i)=>[t,i+1]));return sh.plan={breaks,order,seq};}
+/* Sheets are laid out in inches. The rows are broken wherever gives the largest fit on this stage (a phone gets its sheets side by side
+   when that is bigger than one tall column). Each glass's title is 13 screen px tall, so the room above a sheet for it, and so the gap
+   between rows, is worked out from the scale the layout takes when fitted: it stays put while zooming. */
 function sheetLayout(){const N=nest(),blocks=[];
   for(const g of D.glass){const n=N.get(g.id);if(!n)continue;blocks.push({g,n,w:n.sheets.reduce((s,sh)=>s+sh.w,0)+1.5*(n.sheets.length-1),h:Math.max(...n.sheets.map(s=>s.h))});}
   if(!blocks.length)return {groups:[],bounds:[0,0,D.panel.w,D.panel.h]};
-  const asp=clamp((cv.clientWidth||800)/(cv.clientHeight||600),.4,3),tot=blocks.reduce((s,b)=>s+(b.w+2)*(b.h+2.6),0),target=Math.max(...blocks.map(b=>b.w),Math.sqrt(tot*asp)),groups=[];
-  let x=0,y=0,rowH=0,maxX=0;
-  for(const b of blocks){if(x>0&&x+b.w>target+1e-9){x=0;y+=rowH;rowH=0;}let sx=x;const sheets=b.n.sheets.map(s=>{const o={...s,x:sx,y:y+2};sx+=s.w+1.5;return o;});
-    groups.push({g:b.g,n:b.n,x,y,w:b.w,sheets});x+=b.w+2;maxX=Math.max(maxX,x-2);rowH=Math.max(rowH,b.h+2.6);}
-  return {groups,bounds:[-.4,-.2,maxX+.4,y+rowH-.4]};}
+  const run=(pad,target)=>{const groups=[];let x=0,y=0,rowH=0,maxX=0;
+    for(const b of blocks){if(x>0&&x+b.w>target+1e-9){x=0;y+=rowH;rowH=0;}let sx=x;const sheets=b.n.sheets.map(s=>{const o={...s,x:sx,y:y+pad};sx+=s.w+1.5;return o;});
+      groups.push({g:b.g,n:b.n,x,y,w:b.w,sheets,pad});x+=b.w+2;maxX=Math.max(maxX,x-2);rowH=Math.max(rowH,b.h+pad+.6);}
+    return {groups,bounds:[-.4,-.2,maxX+.4,y+rowH-.4]};};
+  const cw=cv.clientWidth||800,ch=cv.clientHeight||600,tl=$('.tl'),bar=$('.bar'),pt=tl.offsetTop+tl.offsetHeight+26||80,pb=ch-bar.offsetTop+14||80,px=cw<600?30:56;
+  const fitS=L=>Math.max(.05,Math.min((cw-2*px)/(L.bounds[2]-L.bounds[0]),(ch-pt-pb)/(L.bounds[3]-L.bounds[1])));
+  /* try every way of breaking into rows, keeping the biggest; the pad is settled afterwards */
+  let best=null,bs=0,acc=0;const tg=new Set();blocks.forEach(b=>{acc+=b.w+2;tg.add(Math.max(...blocks.map(q=>q.w),acc-2));});
+  for(const t of [...tg].sort((a,b)=>a-b)){const L=run(2,t),s=fitS(L);if(s>bs*1.02){bs=s;best=t;}}
+  const L=run(2,best),pad=Math.max(2,34/fitS(L));return pad>2?run(pad,best):L;}
 function drawSheets(c,dpr,w,h){const L=sheetLayout(),s=view.s;
   c.setTransform(dpr*s,0,0,dpr*s,dpr*view.ox,dpr*view.oy);c.lineJoin='round';
   for(const gr of L.groups){const col=gr.g.color,t=texTile(gr.g.tex);
@@ -1494,7 +1514,7 @@ function drawSheets(c,dpr,w,h){const L=sheetLayout(),s=view.s;
       c.lineWidth=1.5/s;c.strokeStyle=sh.big?C.err:'#55555c';c.strokeRect(0,0,sh.w,sh.h);c.restore();}}
   c.setTransform(dpr,0,0,dpr,0,0);c.textBaseline='middle';
   const fitT=(t,mw)=>{if(c.measureText(t).width<=mw)return t;while(t.length>3&&c.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…';};
-  for(const gr of L.groups){const [lx,ly]=S([gr.x,gr.y+2]),mw=Math.max(80,gr.w*s);c.textAlign='left';c.textBaseline='bottom';
+  for(const gr of L.groups){const [lx,ly]=S([gr.x,gr.y+gr.pad]),nx=Math.min(...L.groups.filter(o=>o.y===gr.y&&o.x>gr.x).map(o=>S([o.x,0])[0]-8),w-10),mw=Math.max(80,gr.w*s,nx-lx);c.textAlign='left';c.textBaseline='bottom';
     c.font='700 13px Archivo, system-ui, sans-serif';c.fillStyle=gr.n.big?C.err:C.ink;c.fillText(fitT(`${gr.g.name} · ${dimsLabel(gr.n.dims)} · ${needText(gr.n)} · offcuts ${Math.round(gr.n.waste*100)}% of layout${gr.n.big?' · piece too big for a sheet':''}${DIRTEX.has(gr.g.tex)?' · grain ↔':''}`,mw),lx,ly-6);c.textBaseline='middle';
     c.textAlign='center';for(const sh of gr.sheets)for(const it of sh.items){const cx=sh.x+it.x+(it.lx??it.w/2),cy=sh.y+it.y+(it.ly??it.h/2),[qx,qy]=S([cx,cy]),fs=clamp(Math.min(it.w,it.h)*s*.35,9,14);
       if(Math.min(it.w,it.h)*s<14)continue;c.font=`800 ${fs}px Archivo, system-ui, sans-serif`;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.fillStyle='#fff';c.strokeText(it.p.num,qx,qy);c.fillText(it.p.num,qx,qy);
@@ -1514,7 +1534,12 @@ function saveProject(){const d=JSON.parse(snapDoc());if(photo)d.photo=photoData(
 function asc(s){return String(s).replace(/×/g,'x').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/°/g,' deg').replace(/²/g,'2').replace(/[^\x20-\x7e]/g,'?');}
 const pesc=s=>asc(s).replace(/[\\()]/g,m=>'\\'+m);
 function tw(s,size){let w=0;for(const ch of asc(s))w+=/[0-9]/.test(ch)?.556:ch===' '?.278:/[A-Z]/.test(ch)?.68:/[ilj.,:;'|!]/.test(ch)?.26:/[mwMW]/.test(ch)?.85:.53;return w*size;}
-function buildPDF(){
+/* break s into lines no wider than maxW inches (words kept whole where they fit, long words split) */
+function layWrap(s,size,maxW){const out=[],lim=maxW*72;let line='';const w=x=>tw(x,size)*1.06;
+  for(let wd of String(s).split(/\s+/).filter(Boolean)){const t=line?line+' '+wd:wd;if(w(t)<=lim){line=t;continue;}if(line){out.push(line);line='';}
+    while(w(wd)>lim&&wd.length>1){let n=wd.length-1;while(n>1&&w(wd.slice(0,n))>lim)n--;out.push(wd.slice(0,n));wd=wd.slice(n);}line=wd;}
+  if(line)out.push(line);return out;}
+function buildPDF(dry){
   const st=D.settings,{T,b,m,ms,mt,mb,ov,PW,PH}=layout(),gap=gapW(),V=G.V,f=v=>(+v).toFixed(2),pages=[];let o=null,ph=0;
   const page=(w,h)=>{o=[];ph=h;pages.push({w,h,o});};
   const rgb=hex=>{const n=parseInt(hex.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ');};
@@ -1548,6 +1573,7 @@ function buildPDF(){
   if(y>PH-m-.6){page(PW,PH);y=m+.3;}
   text(m,y,'Pieces',11,true);y+=.24;const colW=(PW-2*m)/4;let col=0,y0p=y;
   G.pieces.forEach(p=>{if(y>PH-m){col++;y=y0p;if(col>3){page(PW,PH);col=0;y=y0p=m+.3;}}text(m+col*colW,y,`${p.num}  ${p.g?gname(p.g):'no glass'}`,8);y+=.17;});
+  if(dry)return pages.length;
   /* full-size tiles */
   const kinds=st.sheets==='both'?['cartoon','cut']:[st.sheets];
   const cal=metric()?2/2.54:1,calL=metric()?'2 cm':'1 in',calFull=metric()?'2 cm (20 mm)':'1 inch (25.4 mm)',many=T.nr*T.nc>1;
@@ -1589,7 +1615,11 @@ function buildPDF(){
     cells.forEach((cel,ci)=>{if(ci%4===0){page(PW,PH);text(m,m-.1,`${name}: glass sheet layouts`,11,true);text(m,PH-m+0.25,'Red #: cutting order. Break the sheet along the red dashed lines first (each runs edge to edge), then cut the pieces out strip by strip.',7.5,false);}
       const col=ci%2,row=(ci%4)>>1,ox=m+col*cw,oy=m+0.3+row*chh,k=Math.min((cw-0.3)/cel.s.w,(chh-0.6)/cel.s.h),X=x=>f((ox+x*k)*72),Y=y=>f((ph-(oy+0.3+y*k))*72);
       const part=!cel.s.big&&cel.s.cw*cel.s.ch<cel.s.w*cel.s.h*.995;
-      text(ox,oy+0.12,`${cel.g.name}, ${cel.s.big?'oversize':dimsLabel([cel.s.w,cel.s.h])} sheet ${cel.i+1} of ${cel.n}${part?`: cut ${needDims(cel.s)}`:''}${DIRTEX.has(cel.g.tex)?' (grain left to right)':''}`,9,true);
+      /* the heading wraps to at most two lines inside its column, shrinking if it still does not fit */
+      {const hd=`${cel.g.name}, ${cel.s.big?'oversize':dimsLabel([cel.s.w,cel.s.h])} sheet ${cel.i+1} of ${cel.n}${part?`: cut ${needDims(cel.s)}`:''}${DIRTEX.has(cel.g.tex)?' (grain left to right)':''}`,hw=cw-.2;
+        let hs=9,hl=layWrap(hd,hs,hw);while(hl.length>2&&hs>6){hs-=.5;hl=layWrap(hd,hs,hw);}
+        if(hl.length>2){hl=hl.slice(0,2);let t=hl[1];while(t.length>1&&tw(t+'...',hs)*1.06>hw*72)t=t.slice(0,-1);hl[1]=t+'...';}
+        hl.forEach((l,li)=>text(ox,oy+0.12-(hl.length-1-li)*.12,l,hs,true));}
       o.push(`0.6 w 0.35 G ${X(0)} ${Y(cel.s.h)} ${f(cel.s.w*k*72)} ${f(cel.s.h*k*72)} re S 0 G 0.4 w`);
       if(part)o.push(`0.14 0.28 0.84 RG 0.7 w [3 2] 0 d ${X(0)} ${Y(cel.s.ch)} ${f(cel.s.cw*k*72)} ${f(cel.s.ch*k*72)} re S [] 0 d 0 G 0.4 w`);
       const pl=cutPlan(cel.s);
@@ -1705,18 +1735,27 @@ const convexQ=q=>q.every((a,i)=>{const b=q[(i+1)%4],c=q[(i+2)%4];return (b[0]-a[
 function inQuad(p,q){let ins=false;for(let i=0,j=3;i<4;j=i++){const a=q[i],b=q[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
 function winHit(x,y){if(!win)return null;const r=ui.touch?24:14;let best=-1,bd=r;win.q.forEach((p,i)=>{const s=S(p),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=i;}});return best>=0?{c:best}:inQuad(W(x,y),win.q)?{m:true}:null;}
 const WGLOW={day:.36,warm:.3,night:0},litSig=()=>G.pieces.map(p=>(p.g||'-')+(p.ga?':'+p.ga:'')).join()+'|'+D.glass.map(g=>g.id+g.color+g.tex).join()+'|'+D.proposal.light+D.settings.method;
-/* 4-point homography: solves for the 8 terms mapping s[i] to d[i]. */
+/* 4-point homography: solves for the 8 terms mapping s[i] to d[i]. The ninth term is fixed at 1, so the denominator
+   h6*x+h7*y+1 is only positive on the origin's side of the map's vanishing line; for a skewed window the whole quad can lie
+   on the far side of it and the denominator is negative everywhere it matters. Callers therefore take its sign at a point
+   known to be inside the region (homSide) instead of assuming it is positive. */
 function homog(s,d){const A=[],B=[];for(let i=0;i<4;i++){const [x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v);}
   for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-10)return null;[A[c],A[p]]=[A[p],A[c]];[B[c],B[p]]=[B[p],B[c]];
     for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];if(!f)continue;for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c];}}
   return B.map((v,i)=>v/A[i][i]);}
+const homSide=(H,p)=>(H[6]*p[0]+H[7]*p[1]+1)<0?-1:1;
+function homMap(H,x,y,sg){const d=H[6]*x+H[7]*y+1;return d*sg>1e-6?[(H[0]*x+H[1]*y+H[2])/d,(H[3]*x+H[4]*y+H[5])/d]:null;}
+const panelCorners=()=>{const P=D.panel;return [[0,0],[P.w,0],[P.w,P.h],[0,P.h]];};
+/* Why the panel can't be placed on these corners, or null when it can. */
+function winProblem(q){if(!convexQ(q))return 'The corners are crossed. Drag them back so they run around the window in order: top left, top right, bottom right, bottom left.';
+  const s=panelCorners(),H=homog(s,q),Hi=homog(q,s);if(!H||!Hi||!H.every(isFinite)||!Hi.every(isFinite))return 'These corners are too close together or too lopsided to place the panel. Drag them further apart, or press Reset corners.';return null;}
 function warpLit(L,q,maxPx){if(!convexQ(q))return null;const P=D.panel,src=[[0,0],[P.w,0],[P.w,P.h],[0,P.h]].map(p=>[(p[0]-L.b[0])*L.k,(p[1]-L.b[1])*L.k]),H=homog(src,q),Hi=homog(q,src);if(!H||!Hi)return null;
-  const fw=(x,y)=>{const d=H[6]*x+H[7]*y+1;return d>1e-6?[(H[0]*x+H[1]*y+H[2])/d,(H[3]*x+H[4]*y+H[5])/d]:null;},C=[[0,0],[L.w,0],[L.w,L.h],[0,L.h]].map(p=>fw(p[0],p[1])),pts=C.every(Boolean)?C:q,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const sgF=homSide(H,[src[2][0]/2,src[2][1]/2]),sgI=homSide(Hi,[(q[0][0]+q[2][0]+q[1][0]+q[3][0])/4,(q[0][1]+q[2][1]+q[1][1]+q[3][1])/4]),fw=(x,y)=>homMap(H,x,y,sgF),C=[[0,0],[L.w,0],[L.w,L.h],[0,L.h]].map(p=>fw(p[0],p[1])),pts=C.every(Boolean)?C:q,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const x0=Math.max(Math.floor(Math.min(...xs)),-win.w),y0=Math.max(Math.floor(Math.min(...ys)),-win.h),x1=Math.min(Math.ceil(Math.max(...xs)),2*win.w),y1=Math.min(Math.ceil(Math.max(...ys)),2*win.h),bw=x1-x0,bh=y1-y0;if(bw<1||bh<1)return null;
   const sc=Math.min(1,maxPx/Math.max(bw,bh)),ow=Math.max(1,Math.round(bw*sc)),oh=Math.max(1,Math.round(bh*sc)),sx=bw/ow,sy=bh/oh;
   if(!L.data)L.data=L.cv.getContext('2d').getImageData(0,0,L.w,L.h).data;
   const sd=L.data,sw=L.w,sh=L.h,out=new ImageData(ow,oh),od=out.data,[h0,h1,h2,h3,h4,h5,h6,h7]=Hi;
-  for(let j=0;j<oh;j++){const Y=y0+(j+.5)*sy;for(let i=0;i<ow;i++){const X=x0+(i+.5)*sx,dn=h6*X+h7*Y+1;if(dn<=1e-6)continue;const u=(h0*X+h1*Y+h2)/dn-.5,v=(h3*X+h4*Y+h5)/dn-.5;if(u<=-1||v<=-1||u>=sw||v>=sh)continue;
+  for(let j=0;j<oh;j++){const Y=y0+(j+.5)*sy;for(let i=0;i<ow;i++){const X=x0+(i+.5)*sx,dn=h6*X+h7*Y+1;if(dn*sgI<=1e-6)continue;const u=(h0*X+h1*Y+h2)/dn-.5,v=(h3*X+h4*Y+h5)/dn-.5;if(u<=-1||v<=-1||u>=sw||v>=sh)continue;
     const iu=Math.floor(u),iv=Math.floor(v),fu=u-iu,fv=v-iv;let R=0,Gc=0,Bc=0,A=0;
     for(let t=0;t<4;t++){const xx=iu+(t&1),yy=iv+(t>>1);if(xx<0||yy<0||xx>=sw||yy>=sh)continue;const o=(yy*sw+xx)*4,al=sd[o+3]*((t&1)?fu:1-fu)*((t>>1)?fv:1-fv);if(!al)continue;R+=sd[o]*al;Gc+=sd[o+1]*al;Bc+=sd[o+2]*al;A+=al;}
     if(A<.5)continue;const oo=(j*ow+i)*4;od[oo]=R/A;od[oo+1]=Gc/A;od[oo+2]=Bc/A;od[oo+3]=A;}}
@@ -1731,18 +1770,18 @@ function warpFor(full){const P=D.panel,q=win.q,b=designBounds();let qs=0;for(let
    the lights on), a warm cast in evening sun. The panel itself is drawn after, as that light would show it. */
 const WROOM={warm:'rgb(255,226,190)',night:'rgb(196,170,140)'};
 function paintScene(g,full){g.drawImage(win.img,0,0,win.w,win.h);const tint=WROOM[D.proposal.lit];
-  if(tint){g.save();g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,win.w,win.h);g.restore();}const r=warpFor(full);if(!r)return;g.drawImage(r.cv,r.x,r.y,r.w,r.h);const L=WGLOW[D.proposal.lit]||0;
-  if(L>0){g.save();g.globalCompositeOperation='screen';g.globalAlpha=L;g.drawImage(r.bl,r.bx,r.by,r.bw,r.bh);g.restore();}}
+  if(tint){g.save();g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,win.w,win.h);g.restore();}const r=warpFor(full);if(!r)return false;g.drawImage(r.cv,r.x,r.y,r.w,r.h);const L=WGLOW[D.proposal.lit]||0;
+  if(L>0){g.save();g.globalCompositeOperation='screen';g.globalAlpha=L;g.drawImage(r.bl,r.bx,r.by,r.bw,r.bh);g.restore();}return true;}
 function drawWindow(c,dpr){const s=view.s;
   if(!win){drawPreview(c,dpr,cv.clientWidth,cv.clientHeight);return;}
   c.save();c.setTransform(dpr*s,0,0,dpr*s,dpr*view.ox,dpr*view.oy);c.imageSmoothingQuality='high';paintScene(c,!ui.winDrag);c.restore();
-  const Q=win.q.map(S),ok=convexQ(win.q),col=ok?C.acc:C.err;c.lineJoin='round';c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
+  const Q=win.q.map(S),ok=!winProblem(win.q),col=ok?C.acc:C.err;c.lineJoin='round';c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
   c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.stroke();c.setLineDash([6,5]);c.lineWidth=1.5;c.strokeStyle=col;c.stroke();c.setLineDash([]);
   const r=ui.touch?9:7;Q.forEach(p=>{c.beginPath();c.arc(p[0],p[1],r,0,7);c.fillStyle='#ffffff';c.fill();c.lineWidth=2.5;c.strokeStyle=col;c.stroke();});}
 function stampText(){return [studio.name.trim(),studio.mark?'Designed with Leadline':''].filter(Boolean).join(' · ');}
 function stamp(g,w,h,dark){const s=stampText();if(!s)return;const fs=Math.max(12,Math.round(Math.min(w,h)*.024));g.save();g.font=`600 ${fs}px Archivo, system-ui, sans-serif`;g.textAlign='right';g.textBaseline='bottom';
   if(dark)g.fillStyle='rgba(60,60,66,.8)';else{g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=fs*.5;g.fillStyle='rgba(255,255,255,.92)';}g.fillText(s,w-fs*.8,h-fs*.6);g.restore();}
-function mockCanvas(mark){const t=document.createElement('canvas');t.width=win.w;t.height=win.h;const g=t.getContext('2d');g.imageSmoothingQuality='high';paintScene(g,true);if(mark)stamp(g,t.width,t.height);return t;}
+function mockCanvas(mark){const t=document.createElement('canvas');t.width=win.w;t.height=win.h;const g=t.getContext('2d');g.imageSmoothingQuality='high';if(!paintScene(g,true))return null;if(mark)stamp(g,t.width,t.height);return t;}
 /* ---------- lit preview ----------
    The panel as it will look lit: each glass's colour and texture (texture turned to the piece's grain), and the lead or foil
    lines at their finished width at true scale. Daylight and warm light shine through the glass; at night with the room lit,
@@ -1807,10 +1846,10 @@ function buildProposal(){
   text(m,y,name,20,true);if(client){y+=.27;text(m,y,'Prepared for '+client,11,false,null,MUTE);}y+=.24;
   const gl=cl.rows,shown=gl.slice(0,7),leftH=.3+(4+Math.max(1,shown.length)+(gl.length>7?1:0))*.2,boxH=1.95,detH=Math.max(leftH,boxH-.2);
   const notes=pr.notes.trim()?wrap(pr.notes.trim(),9.5,cw):[],notesH=notes.length?.37+notes.length*.165:0,below=.65+detH+.32+notesH+.75+.05,maxH=clamp(bot-y-below,2.4,5.4);
-  const hero=win?cropTo(mockCanvas(false),win.q,cw/maxH):pr.pimg?previewImage(1800,false):null;
+  const mc=win&&mockCanvas(false),hero=mc?cropTo(mc,win.q,cw/maxH):pr.pimg?previewImage(1800,false):null;
   if(hero){const ar=hero.width/hero.height;let iw=cw,ih=iw/ar;if(ih>maxH){ih=maxH;iw=ih*ar;}
-    const ix=m+(cw-iw)/2;image(hero,ix,y,iw,ih);if(win)o.push(`0.80 0.80 0.83 RG 0.5 w ${f(ix*72)} ${f((PH-y-ih)*72)} ${f(iw*72)} ${f(ih*72)} re S`);
-    y+=ih+.2;text(PW/2,y,win?`A preview of the panel in your window, ${LIGHTW[pr.lit]}. Real glass varies in colour and texture and changes with the light.`:`A preview of the panel ${LIGHTW[pr.lit]}. Real glass varies in colour and texture.`,7.5,false,'c',MUTE);y+=.45;}
+    const ix=m+(cw-iw)/2;image(hero,ix,y,iw,ih);if(mc)o.push(`0.80 0.80 0.83 RG 0.5 w ${f(ix*72)} ${f((PH-y-ih)*72)} ${f(iw*72)} ${f(ih*72)} re S`);
+    y+=ih+.2;text(PW/2,y,mc?`A preview of the panel in your window, ${LIGHTW[pr.lit]}. Real glass varies in colour and texture and changes with the light.`:`A preview of the panel ${LIGHTW[pr.lit]}. Real glass varies in colour and texture.`,7.5,false,'c',MUTE);y+=.45;}
   else y+=.2;
   need(detH+.2);
   const vx=m+1.05;let yl=y+.3;text(m,y,'The panel',11,true);
@@ -1933,8 +1972,8 @@ function buildInvoicePDF(){const J=D.job,M=jobMoney(),P=D.panel,name=D.name.trim
   if(M.rate>0){row('Subtotal',cents(M.sub));row(`Sales tax (${M.rate}%)`,cents(M.tax));}
   row('Total',cents(M.total),'',true);
   if(M.dep>0)row(`Deposit received${J.depDate?' '+pdfDay(dayOf(J.depDate)):''}`,'–'+cents(M.dep));
-  if(J.stage==='paid')row(`Paid${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}`,'–'+cents(r2(M.total-M.dep)));
-  d.need(.5);d.box(m+cw*.45,d.y-.25,cw*.55,.42,'0.953 0.957 0.973');T(m+cw*.45+.15,d.y,J.stage==='paid'?'Paid in full':'Balance due',12,true);T(rx-.15,d.y,cents(M.bal),14,true,'r');d.y+=.6;
+  if(J.stage==='paid'&&M.total>M.dep)row(`Paid${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}`,'–'+cents(r2(M.total-M.dep)));
+  d.need(.5);d.box(m+cw*.45,d.y-.25,cw*.55,.42,'0.953 0.957 0.973');T(m+cw*.45+.15,d.y,M.credit?'Credit due to you':J.stage==='paid'?'Paid in full':'Balance due',12,true);T(rx-.15,d.y,cents(M.credit||M.bal),14,true,'r');d.y+=.6;
   d.need(.3);T(m,d.y,J.stage==='paid'?'Thank you.':'Thank you. Please quote the invoice number with your payment.',9.5);d.y+=.3;
   if(studio.mark)d.footer='Designed with Leadline';
   if(STAGEK.indexOf(J.stage)<4)setStage('invoiced',J.invDate);
@@ -2508,7 +2547,9 @@ function thumb(doc,cv2){const A=piecesOf(doc.strokes),g=cv2.getContext('2d'),dpr
 function openLib(){$('#modal').hidden=true;$('#libm').hidden=false;if(!libDocs){libDocs=LIB.map(([n,note,make])=>({n,note,doc:make()}));const box=$('#libg');box.innerHTML='';
     libDocs.forEach((L,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;const c2=document.createElement('canvas');b.append(c2);b.insertAdjacentHTML('beforeend',`<span>${esc(L.n)}</span><small>${esc(L.note)}</small>`);box.append(b);thumb(L.doc,c2);});}
   $('#libg button')?.focus();}
-function useLib(i){const L=libDocs[i];if(!L)return;const d=JSON.parse(JSON.stringify(L.doc));d.units=D.units;d.settings={...D.settings};pushUndo();$('#libm').hidden=true;load(d,false);setMode('glass');toast(`Opened ${L.n}: ${G.pieces.length} pieces, ${G.issues.filter(x=>x.t!=='info').length?'check the list':'all cuttable'}.`);}
+function useLib(i){const L=libDocs[i];if(!L)return;const d=JSON.parse(JSON.stringify(L.doc));d.units=D.units;d.settings={...D.settings};pushUndo();$('#libm').hidden=true;load(d,false);const had=dropPhotos();setMode('glass');toast(`Opened ${L.n}: ${G.pieces.length} pieces, ${G.issues.filter(x=>x.t!=='info').length?'check the list':'all cuttable'}.${had?' The last project’s photos were cleared.':''}`);}
+/* A new job doesn't carry the last customer's window photo or tracing photo into its saved file. */
+function dropPhotos(){const had=!!(win||photo);if(win)setWin(null);if(photo)setPhoto(null);return had;}
 
 /* ---------- one-click fixes ---------- */
 function strokeEndAt(v){for(let s=0;s<D.strokes.length;s++){const st=D.strokes[s],n=st.pts.length;if(dist(st.pts[n-1],v)<TOL*2)return {s,end:true};if(dist(st.pts[0],v)<TOL*2)return {s,end:false};}return null;}
@@ -2519,11 +2560,14 @@ function trimTo(r,J){const st=D.strokes[r.s],n=st.pts.length,order=[...Array(n-1
       if(t<0.001)cut=i;else if(t<=0.999)splitAt({s:r.s,i,t});
       if(r.end){st.pts.length=cut+1;st.c.length=cut;}else{st.pts.splice(0,cut);st.c.splice(0,cut);}return true;}}
   return false;}
-function fixEnd(v){const r=strokeEndAt(v);if(!r)return false;const st=D.strokes[r.s],n=st.pts.length,i=r.end?n-2:0,f=segPts(st,i),a=r.end?f[f.length-2]:f[1],b=r.end?f[f.length-1]:f[0],d=sub(b,a),L=len(d);
+/* A loose end: joined to a loose end nearby, run on to the next line, or (where neither can be done) cut back to where it last met a
+   line, or taken out. Auto-fix (auto) only cuts back or takes out a line traced from a photo, never one the user drew. */
+function fixEnd(v,auto){const r=strokeEndAt(v);if(!r)return false;const st=D.strokes[r.s],n=st.pts.length,i=r.end?n-2:0,f=segPts(st,i),a=r.end?f[f.length-2]:f[1],b=r.end?f[f.length-1]:f[0],d=sub(b,a),L=len(d);
   const vi=G.V.findIndex(q=>dist(q,v)<1e-9),ch=vi>=0?deadChain(vi):{J:null,len:0},hit=L>1e-9?rayHit(b,[d[0]/L,d[1]/L],TOL*1.5):null;
   let mate=null;for(const w of G.tips){const q=G.V[w];if(w===vi||dist(q,v)<1e-6)continue;const dd=dist(q,v);if(dd<1.5&&(!mate||dd<mate.d))mate={d:dd,q};}
   if(mate&&(!hit||mate.d<hit.t)&&(!ch.J||mate.d<ch.len)){if(!D.strokes.some(st=>st.pts.length===2&&((dist(st.pts[0],v)<1e-6&&dist(st.pts[1],mate.q)<1e-6)||(dist(st.pts[1],v)<1e-6&&dist(st.pts[0],mate.q)<1e-6))))D.strokes.push(lineS(v,mate.q));return true;}
   if(hit&&(hit.t<=ch.len||!ch.J)&&hit.t<Math.max(4,Math.max(D.panel.w,D.panel.h)*.3)){if(r.end){st.pts.push(hit.p);st.c.push(null);}else{st.pts.unshift(hit.p);st.c.unshift(null);}return true;}
+  if(auto&&!st.imp)return false;
   if(ch.J&&trimTo(r,ch.J)){if(D.strokes[r.s].pts.length<2)D.strokes.splice(r.s,1);return true;}
   deleteSeg({s:r.s,i});return true;}
 function fixBridge(p){let best=null;for(const h of p.holes)for(const a of h)for(let k=0;k<p.P.length;k++){const s=segDist(a,p.P[k],p.P[(k+1)%p.P.length]);if(!best||s.d<best.d)best={d:s.d,a,b:s.q};}
@@ -2538,7 +2582,7 @@ function fixCorner(it){const p=it.p,{a,at:b,c}=it.cn,u=v=>{const l=len(v);return
     return Math.abs(area(r1))>=lim&&Math.abs(area(r2))>=lim;};
   /* and makes no new problem: fewer warnings than before, so no sliver, sharp point or narrow neck in place of the corner */
   const bad=()=>G.issues.filter(i=>i.t!=='info').length,b0=bad(),f0=JSON.stringify(D.fills);
-  for(const h of cand.filter(ok)){D.strokes.push(lineS(b,h.p));rebuild(true);if(bad()<b0)return true;D.strokes.pop();D.fills=JSON.parse(f0);}
+  for(const h of cand.filter(ok)){D.strokes.push(lineS(b,h.p));rebuild(true);if(bad()<b0){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);}
   return false;}
 /* Lines that could fix a problem, each from an existing line to another: out from a sharp inside corner; across from the deepest
    point of a deep or tight inside curve (straight, or turned up to 25° either way); or across the narrowest part of a neck. */
@@ -2561,9 +2605,9 @@ function lineOK(it,a,b){const P=it.p.P,n=P.length,st=D.settings,near=q=>{let j=-
   const ring=(i0,i1,s0,e0)=>{const r=[s0];for(let i=(i0+1)%n;;i=(i+1)%n){r.push(P[i]);if(i===i1)break;}r.push(e0);return r;},lim=Math.max(st.minA,.05);
   return Math.abs(area(ring(ia,ib,a,b)))>=lim&&Math.abs(area(ring(ib,ia,b,a)))>=lim;}
 /* Auto-fix with a line: the shortest that leaves fewer warnings than before. */
-function fixByLine(it){const c=sugCands(it).filter(([a,b])=>lineOK(it,a,b)).slice(0,it.nk?1:9);if(!c.length)return false;const b0=badN(),f0=JSON.stringify(D.fills);
-  for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);if(badN()<b0)return true;D.strokes.pop();D.fills=JSON.parse(f0);}
-  rebuild(true);return false;}
+function fixByLine(it){const c=sugCands(it).filter(([a,b])=>lineOK(it,a,b)).slice(0,it.nk?1:9);if(!c.length)return false;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills);
+  for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);if(badN()<b0){fixFresh=G;return true;}D.strokes.pop();D.fills=JSON.parse(f0);}
+  K.back();return false;}
 const fixPocket=fixByLine;
 const errN=()=>G.issues.filter(i=>i.t==='err').length,smallN=()=>G.issues.filter(i=>i.fix==='merge').length;
 /* A narrow neck: first a line across its narrowest part. On a photo import that often can't help: one side of a short waist is too
@@ -2578,26 +2622,28 @@ function fixNeck(it){if(!it.join&&fixByLine(it))return true;
   const at=it.p.lab,find=w=>G.pieces.find(x=>insideP(w,x))||null,p0=find(at);if(!p0)return false;
   /* the two ends of the narrowest line across, on the glass edge, and the neighbours whose lead runs past them */
   const {at:c,dir}=it.nk,ends=[[c[0]-dir[0]/2,c[1]-dir[1]/2],[c[0]+dir[0]/2,c[1]+dir[1]/2]],side=q=>ends.some(e=>ringDist(e,q)<gapW()/2+edgeIn()+0.05);
-  const b0=badN(),e0=errN(),m0=smallN(),s0=JSON.stringify(D.strokes),f0=JSON.stringify(D.fills);
+  const b0=badN(),e0=errN(),m0=smallN(),K=keepState();
   const good=()=>{const m=find(at);return !!m&&badN()<b0&&errN()<=e0&&smallN()<=m0&&!G.issues.some(i=>i.fix==='neck'&&i.p===m);};
-  const back=()=>{D.strokes=JSON.parse(s0);D.fills=JSON.parse(f0);rebuild(true);};
+  const back=()=>K.back();
   for(const {q} of mergeNbrs(p0).filter(n=>side(n.q)).slice(0,NECKNB)){const p=find(at),q1=find(q.lab);if(!p||!q1||p===q1)continue;const pn=p.num,qn=q1.num;
-    if(!fixMerge(p,q1,true,!it.join)){back();continue;}rebuild(true);const msg=`Merged piece ${pn} with piece ${qn} to widen its narrow part`;if(good())return msg;
+    if(!fixMerge(p,q1,true,!it.join)){back();continue;}rebuild(true);const msg=`Merged piece ${pn} with piece ${qn} to widen its narrow part`;if(good()){fixFresh=G;return msg;}
     const m=find(at),cn=m&&badN()<=b0+1&&G.issues.find(i=>i.fix==='corner'&&i.p===m);
-    if(cn&&fixCorner(cn)&&good())return msg+', with a line out from the corner it left';
+    if(cn&&fixCorner(cn)&&good()){fixFresh=G;return msg+', with a line out from the corner it left';}
     back();}
   return false;}
 /* A suggestion for a problem Leadline won't fix by itself: the candidate line that leaves the fewest warnings, shortest first.
    Each is tried and taken out again; nothing is changed. */
-function suggestLine(it){const c=sugCands(it);if(!c.length)return null;const b0=badN(),s0=JSON.stringify(D.strokes),f0=JSON.stringify(D.fills);let best=null;
+function suggestLine(it){const c=sugCands(it);if(!c.length)return null;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills);let best=null;
   hush(()=>{for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);const n=badN();D.strokes.pop();D.fills=JSON.parse(f0);if(!best||n<best.n)best={a,b,n};}});
-  D.strokes=JSON.parse(s0);D.fills=JSON.parse(f0);rebuild(true);return {...best,b0,len:dist(best.a,best.b),p:it.p.num};}
+  K.back();if(!quiet)post();return {...best,b0,len:dist(best.a,best.b),p:it.p.num};}
 const MINFIX=0.3;
 /* Merge: take out the lead between a piece and the neighbour it shares most edge with (one of the same glass first). Lines that run
    on past the ends of the shared stretch are split there first, so only the shared part goes; a line that only passes through the
    end of the stretch, without running along it, is left whole. */
-function ringDist(q,p){let best=Infinity;for(const R of [p.P,...p.holes])for(let i=0;i<R.length;i++){const d=segDist(q,R[i],R[(i+1)%R.length]).d;if(d<best)best=d;}return best;}
-function splitThrough(J,along){for(let s=0;s<D.strokes.length;s++){const st=D.strokes[s];for(let i=0;i<st.pts.length-1;i++){if(dist(st.pts[i],J)<TOL||dist(st.pts[i+1],J)<TOL)continue;
+function ringDist(q,p){let best=Infinity;for(const R of [p.P,...p.holes])for(let i=0;i<R.length;i++){const d=segD(q,R[i],R[(i+1)%R.length]);if(d<best)best=d;}return best;}
+/* whether a part of a line (its ends and bend point, which the curve stays between) comes within r of a box: if not, no point of it does */
+const segNear=(st,i,b,r)=>{const a=st.pts[i],z=st.pts[i+1],c=st.c[i]||a;return Math.max(a[0],z[0],c[0])>=b[0]-r&&Math.min(a[0],z[0],c[0])<=b[2]+r&&Math.max(a[1],z[1],c[1])>=b[1]-r&&Math.min(a[1],z[1],c[1])<=b[3]+r;};
+function splitThrough(J,along){const jb=[J[0],J[1],J[0],J[1]];for(let s=0;s<D.strokes.length;s++){const st=D.strokes[s];for(let i=0;i<st.pts.length-1;i++){if(!segNear(st,i,jb,TOL*2)||dist(st.pts[i],J)<TOL||dist(st.pts[i+1],J)<TOL)continue;
     const f=segPts(st,i);let hit=null;for(let k=0;k<f.length-1;k++){const h=segDist(J,f[k],f[k+1]);if(h.d<TOL&&(!hit||h.d<hit.d))hit={d:h.d,t:(k+h.t)/(f.length-1)};}if(!hit)continue;
     let t=hit.t;const c=st.c[i],a=st.pts[i],b=st.pts[i+1];if(c){const m=2/(f.length-1);let lo=Math.max(0,t-m),hi=Math.min(1,t+m);for(let it=0;it<48;it++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(dist(qpt(a,c,b,m1),J)<dist(qpt(a,c,b,m2),J))hi=m2;else lo=m1;}t=(lo+hi)/2;}
     if(along){let L=0;for(let k=0;k<f.length-1;k++)L+=dist(f[k],f[k+1]);const d=Math.min(0.02/(L||1),.5),at=u=>{u=clamp(u,0,1);return c?qpt(a,c,b,u):lerp(a,b,u);};if(!along(at(t-d))&&!along(at(t+d)))continue;}
@@ -2610,7 +2656,7 @@ function mergeNbrs(p){const e=TOL*.75,bb=p.bb,out=[];
 function fixMerge(p,q,keepBig,onlyImp){if(!G.pieces.includes(p))return false;const e=TOL*.75;if(!q)q=mergeNbrs(p)[0]?.q;
   if(!q)return false;const on=x=>ringDist(x,p)<e&&ringDist(x,q)<e,P=p.P,n=P.length,sh=P.map((a,i)=>on(lerp(a,P[(i+1)%n],.5)));
   for(let i=0;i<n;i++)if(sh[(i-1+n)%n]!==sh[i])splitThrough(P[i],on);
-  const del=[];D.strokes.forEach((st,si)=>{for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);let all=true;for(let k=0;k<f.length-1&&all;k++)if(![.5,.25,.75].every(u=>on(lerp(f[k],f[k+1],u))))all=false;if(all)del.push([si,i]);}});
+  const del=[];D.strokes.forEach((st,si)=>{for(let i=0;i<st.pts.length-1;i++){if(!segNear(st,i,p.bb,e*2))continue;const f=segPts(st,i);let all=true;for(let k=0;k<f.length-1&&all;k++)if(![.5,.25,.75].every(u=>on(lerp(f[k],f[k+1],u))))all=false;if(all)del.push([si,i]);}});
   if(!del.length||(onlyImp&&del.some(([si])=>!D.strokes[si].imp)))return false;const pn=p.num,qn=q.num;
   /* the merged piece keeps the neighbour's glass (or, asked to keep the bigger one's, the glass of whichever is bigger) */
   const lose=keepBig&&p.g&&p.ar>q.ar?q:p;D.fills=D.fills.filter(f=>!insideP([f.x,f.y],lose));
@@ -2636,7 +2682,9 @@ function fixPoint(it){const p=it.p;if(!G.pieces.includes(p))return false;const P
   for(const st of D.strokes)for(let j=1;j<st.pts.length-1;j++)if(dist(st.pts[j],V)<TOL&&!st.c[j-1]&&!st.c[j]){st.pts.splice(j,1);st.c.splice(j-1,2,V.slice());return `Eased the sharp bend at piece ${p.num} into a curve`;}
   return false;}
 const strokeLen=st=>{let L=0;for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let k=0;k<f.length-1;k++)L+=dist(f[k],f[k+1]);}return L;};
-function applyFix(it){try{return it.fix==='end'?fixEnd(it.at):it.fix==='bridge'?fixBridge(it.p):it.fix==='corner'?fixCorner(it):it.fix==='pocket'?fixByLine(it):it.fix==='neck'?fixNeck(it):it.fix==='line'?(D.strokes.push(lineS(it.a,it.b)),`Added the suggested line at piece ${it.pn}`):it.fix==='merge'?fixMerge(it.p):it.fix==='point'?fixPoint(it):false;}catch(e){return false;}}
+/* it.auto: made by auto-fix, which never takes out a line the user drew (a merge or a loose end cut back only goes through lines
+   traced from a photo). A Fix the user clicks on one problem may: that is their choice. */
+function applyFix(it){try{return it.fix==='end'?fixEnd(it.at,!!it.auto):it.fix==='bridge'?fixBridge(it.p):it.fix==='corner'?fixCorner(it):it.fix==='pocket'?fixByLine(it):it.fix==='neck'?fixNeck(it):it.fix==='line'?(D.strokes.push(lineS(it.a,it.b)),`Added the suggested line at piece ${it.pn}`):it.fix==='merge'?fixMerge(it.p,null,false,!!it.auto):it.fix==='point'?fixPoint(it):false;}catch(e){return false;}}
 const FIXT={end:'Extend the line to the next line, or remove the loose end',bridge:'Add a lead line here',merge:'Take out the line between this piece and its neighbour',point:'Turn the line so it meets square',pocket:'Add a lead line here',corner:'Add a lead line here',neck:'Add a line across the narrow part, or merge the piece with a neighbour'};
 const FIXORD=['end','bridge','merge','pocket','neck','corner','point'];
 const fixText=it=>{const n=it.p?'piece '+it.p.num:'';return {end:'Closed a loose line end',bridge:`Joined the island inside ${n} to its edge`,pocket:`Split the deep inside curve of ${n} with a line`,corner:`Ran a line out from the sharp inside corner of ${n}`,neck:`Put a line across the narrow part of ${n}`}[it.fix]||'Fixed a cutting problem';};
@@ -2644,28 +2692,71 @@ const fixText=it=>{const n=it.p?'piece '+it.p.num:'';return {end:'Closed a loose
    changed those same lines); each also goes on the undo history, so Ctrl+Z takes them back newest first. */
 let fixLog=[];
 const bagDiff=(a,b)=>{const m=new Map();for(const x of b)m.set(x,(m.get(x)||0)+1);const out=[];for(const x of a){const c=m.get(x);if(c)m.set(x,c-1);else out.push(x);}return out;};
-function runFix(it){const s0=D.strokes.map(x=>JSON.stringify(x)),f0=D.fills.map(x=>JSON.stringify(x)),msg=fixText(it),small=()=>G.issues.filter(i=>i.fix==='merge').length,m0=small();pushUndo();let r=hush(()=>applyFix(it));
+/* A trial put back as it was: the lines, the glass, and the pieces worked out from them. Putting back the pieces worked out before
+   gives the same as working them out again from the same lines, without the wait. */
+let fixFresh=null;  /* a fix that ends on a rebuild of its own new lines sets this, so the same rebuild isn't done twice */
+function keepState(){const g=G,fl=G.flat.slice(),s=D.strokes.map(x=>JSON.stringify(x)),f=D.fills.map(x=>JSON.stringify(x));
+  return {s,f,back(){D.strokes=s.map(x=>JSON.parse(x));D.fills=f.map(x=>JSON.parse(x));g.flat=fl.slice();G=g;}};}
+/* where the errors are (loose ends, islands, pieces that vanish once cut) */
+const errAt=()=>G.issues.filter(i=>i.t==='err').map(i=>({fix:i.fix,at:i.at.slice()})),errIn=(x,L)=>L.some(y=>y.fix===x.fix&&dist(y.at,x.at)<.02);
+function runFix(it){const K=keepState(),s0=K.s,f0=K.f,e0=errAt(),msg=fixText(it),small=()=>G.issues.filter(i=>i.fix==='merge').length,m0=small();pushUndo();fixFresh=null;let r=hush(()=>applyFix(it));
   /* a new line that leaves a piece too small to cut is no fix */
-  if(r){rebuild(true);if((it.fix==='corner'||it.fix==='pocket'||it.fix==='neck'||it.fix==='bridge')&&small()>m0)r=false;}
-  if(!r){D.strokes=s0.map(x=>JSON.parse(x));D.fills=f0.map(x=>JSON.parse(x));hist.pop();updUndo();rebuild(true);return null;}const s1=D.strokes.map(x=>JSON.stringify(x)),f1=D.fills.map(x=>JSON.stringify(x));
-  const e={msg:typeof r==='string'?r:msg,add:bagDiff(s1,s0),del:bagDiff(s0,s1),fadd:bagDiff(f1,f0),fdel:bagDiff(f0,f1)};fixLog.push(e);renderFixLog();return e;}
+  if(r){if(fixFresh===G){if(!quiet)post();}else rebuild(true);if((it.fix==='corner'||it.fix==='pocket'||it.fix==='neck'||it.fix==='bridge')&&small()>m0)r=false;}
+  fixFresh=null;
+  if(!r){K.back();hist.pop();updUndo();if(!quiet)post();return null;}const s1=D.strokes.map(x=>JSON.stringify(x)),f1=D.fills.map(x=>JSON.stringify(x));
+  const e={msg:typeof r==='string'?r:msg,add:bagDiff(s1,s0),del:bagDiff(s0,s1),fadd:bagDiff(f1,f0),fdel:bagDiff(f0,f1),err0:e0};fixLog.push(e);renderFixLog();return e;}
 const fixKey=i=>i.fix+':'+i.at.map(v=>v.toFixed(2)).join(',');
-function autoFix(kinds){kinds=kinds||FIXORD;const skip=new Set(),seen=new Set([snapDoc()]);let n=0;
+/* Auto-fix remembers each problem it tried and couldn't fix, with everything the try depended on: the lines, glass and settings
+   around the piece and the pieces beside it (a fix there only ever changes those), or, for a loose end or an island, the whole
+   drawing. While those stay the same the problem is counted as tried, without trying it again, and Fix all doesn't count it;
+   change any of them and it is tried again. */
+let fixNo=new Map();const sigG=new WeakMap();
+function hashS(s){const mul=Math.imul;let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=mul(h1^c,2654435761);h2=mul(h2^c,1597334677);}
+  h1=mul(h1^(h1>>>16),2246822507)^mul(h2^(h2>>>13),3266489909);h2=mul(h2^(h2>>>16),2246822507)^mul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+'.'+(h1>>>0).toString(36)+'.'+s.length;}
+/* (each line's box, and its hash once first needed, are kept with the pieces worked out from those lines) */
+function fixSig(it){let c=sigG.get(G);
+  if(!c){c={h:[],bb:G.flat.map(fs=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const f of fs)for(const q of f){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}return [x0,y0,x1,y1];})};sigG.set(G,c);}
+  const m=.05,ov=(a,b)=>a[0]<=b[2]+m&&a[2]>=b[0]-m&&a[1]<=b[3]+m&&a[3]>=b[1]-m;let box=null;
+  if(it.p&&it.fix!=='end'&&it.fix!=='bridge'&&G.pieces.includes(it.p)){const b=it.p.bb;box=b.slice();
+    for(const q of G.pieces)if(ov(q.bb,b))box=[Math.min(box[0],q.bb[0]),Math.min(box[1],q.bb[1]),Math.max(box[2],q.bb[2]),Math.max(box[3],q.bb[3])];
+    box=[box[0]-m,box[1]-m,box[2]+m,box[3]+m];}
+  const S=[];c.bb.forEach((b,s)=>{if(!box||ov(b,box))S.push(c.h[s]||(c.h[s]=hashS(JSON.stringify(D.strokes[s]))));});
+  const F=D.fills.filter(f=>!box||(f.x>=box[0]&&f.x<=box[2]&&f.y>=box[1]&&f.y<=box[3]));
+  return hashS([fixKey(it),JSON.stringify(D.settings),JSON.stringify(D.panel),D.glass.map(g=>g.id).join(),JSON.stringify(F),S.join()].join('|'));}
+const noFix=k=>{if(fixNo.size>5000)fixNo=new Map();fixNo.set(k,1);};
+/* the problems Fix all would still try */
+const autoLeft=()=>G.issues.filter(i=>i.fix&&(!fixNo.size||!fixNo.has(fixSig(i)))).length;
+function autoFix(kinds){kinds=kinds||FIXORD;const skip=new Set(),seen=new Set([snapDoc()]),G0=G,nc=nestC;let n=0;
   quiet++;try{for(let g=0;g<120;g++){const list=G.issues.filter(i=>i.fix&&kinds.includes(i.fix)&&!skip.has(fixKey(i)));if(!list.length)break;
-    list.sort((a,b)=>FIXORD.indexOf(a.fix)-FIXORD.indexOf(b.fix));const it=list[0];
-    if(!runFix(it)){skip.add(fixKey(it));continue;}
+    list.sort((a,b)=>FIXORD.indexOf(a.fix)-FIXORD.indexOf(b.fix));const it=list[0],sig=fixSig(it);
+    /* one tried before on the same lines counts as a try, just as if it were made again */
+    if(fixNo.has(sig)||!runFix({...it,auto:true})){noFix(sig);skip.add(fixKey(it));continue;}
     n++;const k=snapDoc();if(seen.has(k))break;seen.add(k);}}  /* back where it started: stop going round */
-  finally{quiet--;}post();return n;}
-function undoFix(k){const e=fixLog[k];if(!e||e.undone)return false;const cur=D.strokes.map(x=>JSON.stringify(x)),used=new Set();
-  for(const a of e.add){const j=cur.findIndex((x,t)=>!used.has(t)&&x===a);if(j<0)return false;used.add(j);}
-  pushUndo();D.strokes=D.strokes.filter((_,t)=>!used.has(t)).concat(e.del.map(x=>JSON.parse(x)));
+  finally{quiet--;}
+  /* nothing changed (every try was put back): the pieces and the sheet layout worked out before still hold, only the list is redrawn */
+  if(G===G0){nestC=nc;renderSide();}else post();return n;}
+/* the later fixes, still in place, that changed lines within reach of a point (or, with no point, the lines a test picks out) */
+function laterNear(k,v,pick){const near=js=>{const st=JSON.parse(js);for(let i=0;i<st.pts.length-1;i++){const f=segPts(st,i);for(let j=0;j<f.length-1;j++)if(segDist(v,f[j],f[j+1]).d<.02)return true;}return false;};
+  return fixLog.filter((f,j)=>j>k&&!f.undone&&(pick?f.del.some(pick):f.del.concat(f.add).some(near)));}
+const fixName=L=>L.length?(L.length>1?`the later fixes ${L.slice(-2).map(f=>'“'+f.msg+'”').join(' and ')}${L.length>2?` (and ${L.length-2} more)`:''}`:`the later fix “${L[0].msg}”`):'';
+/* Undo one fix on its own: its lines are put back as they were. That works while nothing since has changed those lines, and as long
+   as putting them back makes no new error: a later fix may have taken out a line one of them ended on, and it would end in mid-air.
+   Then nothing is changed and the fix says which later one is in the way (e.why). */
+function undoFix(k){const e=fixLog[k];if(!e||e.undone)return false;e.why='';const cur=D.strokes.map(x=>JSON.stringify(x)),used=new Set();
+  for(const a of e.add){const j=cur.findIndex((x,t)=>!used.has(t)&&x===a);if(j<0){const by=laterNear(k,null,x=>e.add.includes(x));
+      e.why=`Can’t take this back on its own: ${by.length?fixName(by)+' changed the same lines. Undo '+(by.length>1?'those first, newest first.':'that one first.'):'its lines have been changed since. Use Undo instead.'}`;renderFixLog();return false;}used.add(j);}
+  const K=keepState(),E1=errAt();pushUndo();D.strokes=D.strokes.filter((_,t)=>!used.has(t)).concat(e.del.map(x=>JSON.parse(x)));
   const fc=D.fills.map(x=>JSON.stringify(x)),fu=new Set();for(const a of e.fadd){const j=fc.findIndex((x,t)=>!fu.has(t)&&x===a);if(j>=0)fu.add(j);}
-  D.fills=D.fills.filter((_,t)=>!fu.has(t)).concat(e.fdel.map(x=>JSON.parse(x)));e.undone=true;rebuild(true);renderFixLog();return true;}
+  D.fills=D.fills.filter((_,t)=>!fu.has(t)).concat(e.fdel.map(x=>JSON.parse(x)));rebuild(true);
+  const bad=errAt().filter(x=>!errIn(x,E1)&&!errIn(x,e.err0||[]));
+  if(bad.length){K.back();hist.pop();updUndo();post();const by=[...new Set(bad.flatMap(x=>laterNear(k,x.at)))].sort((a,b)=>fixLog.indexOf(a)-fixLog.indexOf(b));
+    e.why=`Can’t take this back on its own: ${by.length?fixName(by):'a later fix'} changed the lines next to it, so it would leave a line that stops without meeting another. Undo ${by.length>1?'those first, newest first':'that one first'}.`;renderFixLog();return false;}
+  e.undone=true;fixLog.forEach(f=>f.why='');renderFixLog();return true;}
 function renderFixLog(){const el=$('#fixlog');if(!fixLog.length){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
-  el.innerHTML=`<div class=selh><b>Fixes made (${fixLog.filter(e=>!e.undone).length})</b><button type=button class=lnk data-u=clear>Clear list</button></div>`+fixLog.map((e,k)=>`<div class=it><span${e.undone?' class=muted':''}>${esc(e.msg)}${e.undone?' (undone)':''}</span>${e.undone?'<span></span>':`<button type=button class=fixb data-u=${k} title="Take back just this fix">Undo</button>`}</div>`).join('');}
+  el.innerHTML=`<div class=selh><b>Fixes made (${fixLog.filter(e=>!e.undone).length})</b><button type=button class=lnk data-u=clear>Clear list</button></div>`+fixLog.map((e,k)=>`<div class=it><span${e.undone?' class=muted':''}>${esc(e.msg)}${e.undone?' (undone)':''}${e.why&&!e.undone?`<small class=bad style="display:block">${esc(e.why)}</small>`:''}</span>${e.undone?'<span></span>':`<button type=button class=fixb data-u=${k} title="Take back just this fix">Undo</button>`}</div>`).join('');}
 function fixOne(it){const msg=it.msg,e=runFix(it);if(e){toast(e.msg+'. It is listed under Cutting checks with its own Undo.');return;}
   const again=G.issues.find(i=>i.msg===msg),g=again&&showSug(again);toast(g?(g.a?'Leadline won’t add this line by itself: see the suggestion under the problem.':'Leadline won’t take out a line you drew by itself: see the choices under the problem.'):'That one needs a hand fix: see the note in the list.');}
-function fixAll(silent,only){const n=autoFix(only);if(!silent)toast(n?`Made ${n} fix${n>1?'es':''}, each listed under Cutting checks with its own Undo.`:'Nothing could be fixed automatically.');return n;}
+function fixAll(silent,only){const n=autoFix(only);if(!silent)toast(n?`Made ${n} fix${n>1?'es':''}, each listed under Cutting checks with its own Undo.`:'Nothing could be fixed automatically. What is left needs a hand fix: use Fix on a problem to see the choices.');return n;}
 
 /* ---------- controls ---------- */
 $$('.tool[data-t]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
@@ -2698,7 +2789,7 @@ glist.addEventListener('input',e=>{const row=e.target.closest('.grow'),g=D.glass
 glist.addEventListener('change',()=>{if(pendingUndo){hist.push(pendingUndo);fut.length=0;pendingUndo=null;updUndo();}});
 $('#addg').addEventListener('click',()=>{pushUndo();const id='g'+Date.now().toString(36);D.glass.push({id,uid:newUid(),name:'New glass',color:NEWC[D.glass.length%NEWC.length],price:10,tex:'cathedral',sheet:'',sku:'',sup:''});ui.glass=id;renderGlass();post();setGlass(id);const el=document.getElementById('gn-'+id);if(el){el.focus();el.select();}});
 $('#fixlog').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;if(b.dataset.u==='clear'){fixLog=[];renderFixLog();return;}
-  if(undoFix(+b.dataset.u))toast('Fix taken back.');else toast('A later change built on that fix, so it can’t be taken back on its own. Use Undo instead.');});
+  if(undoFix(+b.dataset.u))toast('Fix taken back.');else toast(fixLog[+b.dataset.u]?.why||'A later change built on that fix, so it can’t be taken back on its own. Use Undo instead.');});
 $('#issues').addEventListener('click',e=>{const sb=e.target.closest('button[data-s]');if(sb){const g=sugLive();if(sb.dataset.s==='add'&&g){const r=runFix({fix:'line',a:g.a,b:g.b,pn:g.p,at:g.a});ui.sug=null;if(r)toast(r.msg+'. It is listed under Cutting checks with its own Undo.');}
     else if(sb.dataset.s==='join'&&g){const it=G.issues.find(i=>i.fix==='neck'&&i.msg===g.msg),r=it&&runFix({...it,join:true});if(r){ui.sug=null;toast(r.msg+'. It is listed under Cutting checks with its own Undo.');}else{post();toast('Joining it with a piece beside it doesn’t clear this either. Move the lines to widen the narrow part.');}}else{ui.sug=null;renderSide();req();}return;}
   const fb=e.target.closest('button[data-f]');if(fb){if(fb.dataset.f==='all')fixAll();else{const it=G.issues[+fb.dataset.f];if(it)fixOne(it);}return;}
@@ -2775,13 +2866,13 @@ $('#save').addEventListener('click',saveProject);$('#save2').addEventListener('c
 const openF=()=>$('#file').click();$('#open2').addEventListener('click',openF);
 $('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;pushUndo();load(d,false);if(d.photo)setPhoto(d.photo);setWin(d.window||null);toast('Opened '+fl.name);}).catch(()=>toast('That file isn’t a Leadline project.'));});
 $('#nshape').innerHTML=Object.entries(SHAPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('#new').addEventListener('click',()=>{$('#nu').textContent=metric()?'centimetres':'inches';$('#nw').value=fmtN(D.panel.w);$('#nh').value=fmtN(D.panel.h);$('#nshape').value=D.panel.shape;$('#nmineL').hidden=!mine;$('#modal').hidden=false;$('#nw').focus();});
+$('#new').addEventListener('click',()=>{$('#nu').textContent=metric()?'centimetres':'inches';$('#nw').value=fmtN(D.panel.w);$('#nh').value=fmtN(D.panel.h);$('#nshape').value=D.panel.shape;$('#nmineL').hidden=!mine;$('#nphotoL').hidden=!(win||photo);$('#nphoto').checked=false;$('#modal').hidden=false;$('#nw').focus();});
 $('#ncancel').addEventListener('click',()=>$('#modal').hidden=true);
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true;}));
 $('#nlib').addEventListener('click',openLib);$('#lib').addEventListener('click',openLib);
 $('#libg').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)useLib(+b.dataset.i);});
 $('#newf').addEventListener('submit',e=>{e.preventDefault();const w=parseLen($('#nw').value),h=parseLen($('#nh').value);if(!(w>0&&h>0&&w<1000&&h<1000)){toast('Enter a width and height, like 12 or 23 1/2.');return;}
-  const shape=$('#nshape').value,bd=+$('#nborder').value;pushUndo();$('#modal').hidden=true;const my=mine&&$('#nmine').checked;load({name:'Untitled panel',units:D.units,panel:{w,h,shape},strokes:borderStrokes(shape,w,h,bd),fills:[],glass:my?mine.glass:D.glass,settings:my?{...D.settings,...mine.set}:D.settings},false);setTool('line');});
+  const shape=$('#nshape').value,bd=+$('#nborder').value;pushUndo();$('#modal').hidden=true;const my=mine&&$('#nmine').checked;load({name:'Untitled panel',units:D.units,panel:{w,h,shape},strokes:borderStrokes(shape,w,h,bd),fills:[],glass:my?mine.glass:D.glass,settings:my?{...D.settings,...mine.set}:D.settings},false);if(!$('#nphoto').checked)dropPhotos();setTool('line');});
 let imgMode='trace';
 $('#imp').addEventListener('click',()=>{$('#impm').hidden=false;$('#impm .choices button')?.focus();});
 $('#impm').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=b.dataset.i;$('#impm').hidden=true;
@@ -2881,7 +2972,7 @@ $('#jdepd').addEventListener('change',e=>{D.job.depDate=isDay(e.target.value)?e.
 $('#jdep').addEventListener('input',e=>{const v=parseFloat(e.target.value);D.job.dep=isFinite(v)&&v>=0&&v<=1e7?v:0;if(D.job.dep&&!D.job.depDate){D.job.depDate=today();$('#jdepd').value=D.job.depDate;}renderJob();saveSoon();});
 $('#jinv').addEventListener('input',e=>{D.job.inv=e.target.value.trim().slice(0,30);saveSoon();});$('#jinv').addEventListener('change',e=>seenInv(D.job.inv));
 $('#jterms').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(isFinite(v)&&v>=0&&v<=365){D.job.terms=v;saveSoon();}});
-$('#jrelock').addEventListener('click',()=>{pushUndo();const fp=finalPrice(cutList());D.job.amount=fp.sub;D.job.tax=D.settings.tax;renderJob();saveSoon();toast(`The agreed price is now ${usd(fp.sub)} before tax.`);});
+$('#jrelock').addEventListener('click',()=>{pushUndo();const fp=finalPrice(cutList());D.job.amount=fp.sub;D.job.tax=D.settings.tax;renderJob();saveSoon();toast(`The agreed price is now ${cents(fp.sub)} before tax.`);});
 $('#jpaid').addEventListener('click',()=>{pushUndo();setStage('paid');syncInputs();saveSoon();toast('Marked paid in full.');});
 $('#invpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}const had=D.job.inv;const b=pdfBytes(buildInvoicePDF());syncInputs();saveSoon();saveFile(slug()+'-invoice-'+D.job.inv.replace(/[^\w-]+/g,'')+'.pdf',b,'application/pdf');if(!had)toast(`Invoice ${D.job.inv} made. The job is marked invoiced.`);});
 $('#pclient').addEventListener('input',e=>{D.proposal.client=e.target.value.slice(0,80);saveSoon();});
@@ -2893,7 +2984,7 @@ $('#scontact').addEventListener('input',e=>{studio.contact=e.target.value.slice(
 $('#pmark').addEventListener('change',e=>{studio.mark=e.target.checked;saveStudio();});
 $('#propdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}toast('Making the proposal…');
   setTimeout(()=>{let u8;try{u8=buildProposal();}catch(err){console.error(err);toast('Couldn’t make the proposal.');return;}saveFile(slug()+'-proposal.pdf',u8,'application/pdf');},30);});
-$('#mockdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}if(!win){toast('Add a window photo first, or use Save preview PNG.');return;}const t=mockCanvas(true);
+$('#mockdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}if(!win){toast('Add a window photo first, or use Save preview PNG.');return;}const t=mockCanvas(true);if(!t){toast(winProblem(win.q)||'Couldn’t place the panel in the window photo, so nothing was saved. Move the corners and try again.');return;}
   t.toBlob(b=>{if(!b){toast('Couldn’t make the image.');return;}saveFile(slug()+'-in-window.jpg',b,'image/jpeg');},'image/jpeg',.9);});
 $('#prevdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}const t=previewImage(2400,true);
   t.toBlob(b=>{if(!b){toast('Couldn’t make the image.');return;}saveFile(slug()+'-preview.png',b,'image/png');},'image/png');});
@@ -2912,7 +3003,7 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({cutPlan,moveGroup,deleteSeg,strokeLen,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;}}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({cutPlan,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }

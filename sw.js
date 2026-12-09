@@ -1,6 +1,8 @@
 /* Leadline's service worker: lets the app install and open with no connection.
    The page is fetched fresh when online (so updates show at once) and kept for offline use;
-   icons and the manifest come from the cache; Google Fonts are kept after first use. */
+   icons and the manifest come from the cache; Google Fonts are kept after first use.
+   Glass texture tiles (textures/*.webp) are on demand: not fetched at install, kept the first time a view asks for one
+   (the cache-first branch below), so a panel's glass looks the same offline once it has been seen. */
 const CACHE = 'leadline-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/favicon-32.png',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
@@ -27,7 +29,7 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match('./index.html')));
     return;
   }
-  /* icons, manifest and fonts: the saved copy first, fetched and kept when missing */
+  /* icons, manifest, texture tiles and fonts: the saved copy first, fetched and kept when missing */
   const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !font) return;
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {

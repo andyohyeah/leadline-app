@@ -65,6 +65,7 @@ button{font:inherit;color:inherit}
 .rail hr{width:36px;border:0;border-top:1px solid var(--line);margin:6px 0}
 .stage{grid-area:stage;position:relative;background:var(--bench);overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.cv3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 45%,#4a3626,#221a14 45%,#0d0b0a)}.cv3:active{cursor:grabbing}
 .wempty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;pointer-events:none}.wempty[hidden]{display:none}
 .wcard{pointer-events:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:380px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}.wcard h2{margin:0;font-size:18px}.wcard p{margin:0;color:var(--mute);line-height:1.45}
 .ov{position:absolute;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
@@ -172,6 +173,35 @@ tr.un td{color:var(--mute)}
 .histl img,.histl i{grid-row:span 2;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px}
 .histl small{font-weight:500;color:var(--mute);font-size:12px}
 .ordsrc{display:grid;gap:6px;max-height:200px;overflow:auto}
+.dlg.wide.jobs{width:min(1340px,100%)}
+#stkt td{vertical-align:top}
+.supl{display:grid;gap:12px}
+.supb{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.supb h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.supb h3 small{font-size:14px;color:var(--mute);font-weight:600}
+.supb.none{border-style:dashed}
+.suptxt{font:13px/1.4 ui-monospace,Consolas,monospace;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--soft);color:var(--ink)}
+#stkt input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:34px;padding:0 7px;width:72px}
+#stkt input.on{width:120px}
+.offc{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:20px;padding:0 2px 0 9px;margin:0 4px 4px 0;font-size:13px;white-space:nowrap}
+.offc button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;width:26px;height:26px;border-radius:13px}
+.offc button:hover{color:var(--err);background:var(--soft)}
+.offadd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.jcols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(176px,1fr);gap:10px;align-items:start;overflow-x:auto;padding-bottom:4px}
+.jcol{display:grid;gap:8px;align-content:start;background:var(--soft);border-radius:12px;padding:8px;min-height:140px}
+.jcol h3{margin:0 2px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.jcol h3 small{color:var(--mute);font-weight:600}
+.jcard{display:grid;gap:1px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+.jcard img,.jcard>i{width:100%;height:86px;object-fit:contain;background:#fff;border-radius:6px;margin-bottom:4px}
+.jcard small{color:var(--mute);font-size:12px}
+.jcard.over{border-color:var(--err)}
+.jcard.over .due{color:var(--err);font-weight:700}
+.jcard[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.jcard.arch{opacity:.62}
+.jact{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.jact button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;min-height:30px;min-width:30px;padding:0 8px;font-weight:600;font-size:12px;cursor:pointer}
+.jact button:hover{background:var(--soft)}
+.jact button:disabled{opacity:.35;cursor:default}
 .ordsrc small{font-weight:500;color:var(--mute);font-size:12px}
 .hpv{display:grid;gap:10px;justify-items:center}
 .hpv canvas{width:300px;max-width:100%;aspect-ratio:1;height:auto}
@@ -323,6 +353,7 @@ body{overflow:auto}
 
   <main class="stage" id="stage">
     <canvas id="cv" aria-label="Pattern drawing area"></canvas>
+    <canvas id="cv3" class="cv3" aria-label="The lamp in 3D: drag to turn it, scroll to zoom" hidden></canvas>
     <input id="noteed" class="noteed" maxlength="200" aria-label="Note text" placeholder="Note" hidden>
     <div id="winempty" class="wempty" hidden><div class="wcard"><h2>Show the customer their window</h2><p>Add a photo of their window. Then drag the four corners onto the edges of the glass opening, and the panel is fitted in, lit as it will look.</p><button type="button" id="winadd2" class="btn pri">Add window photo</button></div></div>
     <div class="ov tl">
@@ -336,6 +367,7 @@ body{overflow:auto}
       </div>
       <label class="chk" title="Show each piece’s number on the pattern"><input type="checkbox" id="nums" checked>Numbers</label>
       <label class="chk" title="Mark pieces that are too narrow, too small, too sharp or too tightly curved to cut"><input type="checkbox" id="chks" checked>Cut warnings</label>
+      <label class="chk" id="l3dL" hidden title="The lamp put together and lit from inside: drag to turn it, scroll to zoom"><input type="checkbox" id="l3d" checked>3D lamp</label>
     </div>
     <div class="ov tr"><div class="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="fit" title="Fit panel (0)">Fit</button><button id="zi" aria-label="Zoom in">+</button></div></div>
     <div class="ov bar"><span class="hint"><span id="hint"></span><span class="drawbtns" id="drawbtns"><button id="fin">Finish</button><button id="can">Cancel</button></span></span><span id="stat" class="stat"></span></div>
@@ -421,7 +453,7 @@ body{overflow:auto}
         <label class="fld" for="markup">Materials markup %<input id="markup" type="number" min="0" step="5"></label>
         <label class="fld" for="tax">Sales tax %<input id="tax" type="number" min="0" max="50" step="0.25"></label>
       </div>
-      <div class="rowb"><button id="qpdf" class="btn pri">Customer quote PDF</button><button id="cpdf" class="btn">Internal cost sheet</button><button id="ordbtn" class="btn" title="Glass, foil, came, solder and patina to buy for this and other projects together">Order list…</button></div>
+      <div class="rowb"><button id="qpdf" class="btn pri">Customer quote PDF</button><button id="cpdf" class="btn">Internal cost sheet</button><button id="ordbtn" class="btn" title="Glass, foil, came, solder and patina to buy for this and other projects together">Order list…</button><button id="stkbtn" class="btn" title="Full sheets and offcuts of each glass on hand; the Sheets view uses the offcuts first">Glass stock…</button><button id="supbtn" class="btn" title="Glass to order from each supplier by SKU: the sheets in the Sheets view, less the sheets in stock">Supplier orders…</button></div>
     </div></details>
 
     <details id="winsec"><summary>Preview, mockup and proposal</summary><div class="sec">
@@ -471,7 +503,7 @@ body{overflow:auto}
           <label class="fld" for="jterms">Payment due in (days)<input id="jterms" type="number" min="0" max="365" step="1"></label>
         </div>
         <p class="muted" id="jnote"></p>
-        <div class="rowb"><button id="jrelock" class="btn" hidden></button><button id="invpdf" class="btn pri">Invoice PDF</button><button id="jpaid" class="btn">Mark paid in full</button></div>
+        <div class="rowb"><button id="jrelock" class="btn" hidden></button><button id="invpdf" class="btn pri">Invoice PDF</button><button id="jpaid" class="btn">Mark paid in full</button><button id="jobbtn" class="btn" title="Every job in this browser, from quote to paid, each with its panel">Job board…</button></div>
       </details>
     </div></details>
 
@@ -492,13 +524,14 @@ body{overflow:auto}
 
     <details><summary>Panel size</summary><div class="sec">
       <div class="segc" id="units" role="group" aria-label="Units"><button data-v="in">Inches</button><button data-v="cm">Centimetres</button></div>
-      <div class="grid2">
+      <p class="muted" id="lampnote" hidden></p>
+      <div class="grid2" id="pszg">
         <label class="fld" for="pw"><span id="pwL">Width</span><input id="pw" inputmode="decimal"></label>
         <label class="fld" for="ph"><span id="phL">Height</span><input id="ph" inputmode="decimal"></label>
       </div>
-      <div class="rowb"><button id="apply" class="btn">Resize design to fit</button></div>
-      <p class="muted">Resizing stretches every line to the new opening. Inch sizes take fractions like 23 1/2.</p>
-      <div class="grid2">
+      <div class="rowb" id="pszb"><button id="apply" class="btn">Resize design to fit</button></div>
+      <p class="muted" id="pszn">Resizing stretches every line to the new opening. Inch sizes take fractions like 23 1/2.</p>
+      <div class="grid2" id="psecg">
         <label class="fld" for="secx">Build in sections: across<select id="secx"></select></label>
         <label class="fld" for="secy">Sections down<select id="secy"></select></label>
       </div>
@@ -529,13 +562,19 @@ body{overflow:auto}
 <div id="modal" class="modal" hidden>
   <form class="dlg" id="newf">
     <h2>New panel</h2>
-    <p class="muted">Size of the finished panel in <span id="nu">inches</span>.</p>
+    <p class="muted" id="nsz">Size of the finished panel in <span id="nu">inches</span>.</p>
     <div class="grid2">
-      <label class="fld" for="nw">Width<input id="nw" inputmode="decimal" value="12"></label>
-      <label class="fld" for="nh">Height<input id="nh" inputmode="decimal" value="16"></label>
+      <label class="fld" for="nw" id="nwL">Width<input id="nw" inputmode="decimal" value="12"></label>
+      <label class="fld" for="nh" id="nhL">Height<input id="nh" inputmode="decimal" value="16"></label>
       <label class="fld" for="nshape">Shape<select id="nshape"></select></label>
+      <label class="fld" for="nln" id="nlnL" hidden><span id="nlnT">Panels</span><select id="nln"></select></label>
+      <label class="fld" for="nlby" id="nlbyL" hidden title="Panel widths: each panel's own width at the rim. Across the flats: the lamp's width at the rim, from the middle of one panel to the middle of the one opposite.">Sizes are<select id="nlby"><option value="side">Panel widths</option><option value="flats">Across the flats</option></select></label>
+      <label class="fld" for="nlt" id="nltL" hidden><span id="nltT">Top</span><input id="nlt" inputmode="decimal"></label>
+      <label class="fld" for="nlb" id="nlbL" hidden><span id="nlbT">Bottom</span><input id="nlb" inputmode="decimal"></label>
+      <label class="fld" for="nlh" id="nlhL" hidden>Height, straight up<input id="nlh" inputmode="decimal"></label>
+      <p class="muted" id="nlinfo" hidden style="grid-column:1/-1;margin:0"></p>
       <label class="chk2" id="nmineL" hidden style="grid-column:1/-1"><input type="checkbox" id="nmine" checked>Start with my glass and prices</label><label class="chk2" id="nphotoL" hidden style="grid-column:1/-1"><input type="checkbox" id="nphoto">Keep this project’s photos (window and tracing)</label>
-      <label class="fld" for="nborder">Border strip<select id="nborder"><option value="0">None</option><option value="1">1 in</option><option value="1.5">1 1/2 in</option><option value="2">2 in</option></select></label>
+      <label class="fld" for="nborder" id="nborderL">Border strip<select id="nborder"><option value="0">None</option><option value="1">1 in</option><option value="1.5">1 1/2 in</option><option value="2">2 in</option></select></label>
     </div>
     <div class="rowb"><button type="submit" class="btn pri">Start blank panel</button><button type="button" id="nlib" class="btn">Pick a pattern</button><button type="button" id="ncancel" class="btn">Cancel</button></div>
   </form>
@@ -629,6 +668,8 @@ body{overflow:auto}
     <div class="selh"><h2 id="helph">Help</h2><button type="button" class="lnk" data-close>Close</button></div>
     <p class="muted">Four steps from a first line to a quote, each shown on the real controls.</p>
     <div class="rowb"><button type="button" class="btn pri" id="tourgo">Take the tour</button></div>
+    <h3 class="keyh">Lamps</h3>
+    <p class="muted">In New, pick <b>Lamp: flat panels</b> (a lamp of 3 to 12 straight panels, narrower at one rim) or <b>Lamp: cone shade</b> (a round shade in 3 to 12 sections), then give the number of panels, the sizes at the top and bottom and the height. You design one panel at its true flat shape; every piece is cut once for each panel, and the cut list, sheets, materials, quote and order list count them all. The joints between panels count once each. The full-size PDF prints the one panel, marked <i>cut ×N</i>, with the lamp from the side and above and the angles to set it at; SVG and DXF hold the one panel with the same note. In Preview, <b>3D lamp</b> shows it put together, lit by a bulb inside: drag to turn it, scroll or <kbd>+</kbd> <kbd>−</kbd> to zoom, <kbd>0</kbd> to set it straight. Save preview PNG saves the 3D view. The Library has three lamps to start from.</p>
     <h3 class="keyh">Keyboard shortcuts</h3>
     <table class="keys"><tbody>
       <tr><td><kbd>V</kbd> <kbd>L</kbd> <kbd>C</kbd> <kbd>P</kbd> <kbd>F</kbd> <kbd>E</kbd></td><td>Select, Line, Curve, Pen, Glass, Erase</td></tr>
@@ -638,7 +679,7 @@ body{overflow:auto}
       <tr><td><kbd>1</kbd> to <kbd>6</kbd></td><td>Glass, Pattern, Cut, Sheets, Window, Preview views</td></tr>
       <tr><td><kbd>Enter</kbd> <kbd>Esc</kbd></td><td>Finish or cancel the line you are drawing</td></tr>
       <tr><td><kbd>Delete</kbd></td><td>Delete the selected line</td></tr>
-      <tr><td><kbd>0</kbd> <kbd>+</kbd> <kbd>−</kbd></td><td>Fit the panel, zoom in, zoom out</td></tr>
+      <tr><td><kbd>0</kbd> <kbd>+</kbd> <kbd>−</kbd></td><td>Fit the panel, zoom in, zoom out (in the 3D lamp: set it straight, zoom)</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around the panel</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Undo, redo</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the project file</td></tr>
@@ -660,18 +701,54 @@ body{overflow:auto}
     <div class="rowb"><button type="button" class="btn" id="ordadd">Add project files…</button></div>
     <div class="scroll"><table id="ordt"></table></div>
     <p class="muted" id="ordnote" aria-live="polite"></p>
-    <div class="rowb"><button type="button" class="btn pri" id="ordcsv">Export CSV</button><button type="button" class="btn" id="ordpdf">Export PDF</button></div>
+    <div class="rowb"><button type="button" class="btn pri" id="ordcsv">Export CSV</button><button type="button" class="btn" id="ordpdf">Export PDF</button><button type="button" class="btn" id="ordsup" title="The glass of the ticked projects as one purchase order per supplier, by SKU">Per supplier…</button></div>
+  </div>
+</div>
+<div id="jobm" class="modal" hidden>
+  <div class="dlg wide jobs" role="dialog" aria-modal="true" aria-labelledby="jobh">
+    <div class="selh"><h2 id="jobh">Job board</h2><button type="button" class="lnk" data-close>Close</button></div>
+    <p class="muted">Every job in this browser, from quote to paid. Each card keeps its panel: Open loads its latest design. ‹ and › move a job a stage back or on, noting the day.</p>
+    <div class="rowb"><button type="button" class="btn" id="jobadd">Add this project</button><button type="button" class="btn" id="jobfile">Add project files…</button><label class="chk2"><input type="checkbox" id="jobarch">Show archived</label></div>
+    <div id="jcols" class="jcols"></div>
+    <p class="muted" id="jobnote" aria-live="polite"></p>
+  </div>
+</div>
+<div id="stkm" class="modal" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="stkh">
+    <div class="selh"><h2 id="stkh">Glass stock</h2><button type="button" class="lnk" data-close>Close</button></div>
+    <p class="muted">Full sheets and offcuts on hand, for every project in this browser. The same glass is the same supplier and SKU (without a SKU the same maker code, without either the same name). The Sheets view puts pieces on a glass’s offcuts first, the smallest that fits; moving a job into Cutting takes what it uses. Offcuts are width × height, the width along the grain.</p>
+    <div class="scroll"><table id="stkt"></table></div>
+    <p class="muted" id="stknote" aria-live="polite"></p>
+  </div>
+</div>
+<div id="takem" class="modal" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="takeh">
+    <div class="selh"><h2 id="takeh">Take glass from stock</h2><button type="button" class="lnk" data-close>Cancel</button></div>
+    <p class="muted" id="takei"></p>
+    <div class="scroll"><table id="taket"></table></div>
+    <label class="chk2"><input type="checkbox" id="takerem" checked>Put the unused part of each part-used sheet back in stock as an offcut</label>
+    <div class="rowb"><button type="button" class="btn pri" id="takego">Take it and start cutting</button><button type="button" class="btn" id="takeskip">Start cutting, take nothing</button></div>
+  </div>
+</div>
+<div id="supm" class="modal" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="suph">
+    <div class="selh"><h2 id="suph">Orders by supplier</h2><button type="button" class="lnk" data-close>Close</button></div>
+    <p class="muted" id="supi"></p>
+    <div id="supl" class="supl"></div>
+    <textarea id="suptxt" class="suptxt" rows="8" readonly hidden aria-label="Order as text"></textarea>
+    <p class="muted" id="supnote"></p>
   </div>
 </div>
 <div id="sympop" class="pop" role="menu" hidden></div>
 <div id="shppop" class="pop" role="dialog" aria-label="Shapes" hidden></div>
-<div id="savepop" class="pop" role="menu" aria-label="Save" hidden><button type="button" role="menuitem" data-a="save">Save project file</button><button type="button" role="menuitem" data-a="hist">Version history…</button><button type="button" role="menuitem" data-a="ord">Order list…</button></div>
+<div id="savepop" class="pop" role="menu" aria-label="Save" hidden><button type="button" role="menuitem" data-a="save">Save project file</button><button type="button" role="menuitem" data-a="hist">Version history…</button><button type="button" role="menuitem" data-a="ord">Order list…</button><button type="button" role="menuitem" data-a="jobs">Job board…</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <input type="file" id="fimg" accept="image/*" hidden>
 <input type="file" id="fsvg" accept=".svg,.dxf,.pdf,image/svg+xml,application/pdf,application/dxf,image/vnd.dxf" hidden>
 <input type="file" id="fwin" accept="image/*" hidden>
 <input type="file" id="ford" accept=".json,application/json" multiple hidden>
+<input type="file" id="fjob" accept=".json,application/json" multiple hidden>
 <input type="file" id="fcsv" accept=".csv,.txt,text/csv" hidden>
 <datalist id="pldl"></datalist>
 <i id="probe" aria-hidden="true"></i>
@@ -1598,7 +1675,7 @@ const CAT=(()=>{const L=[];let G=null;
     L.push({uid:'cat-'+(maker+'-'+code).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),mk,maker,mfr:maker,line,code,name,family:CATFAM[f],
       colour:'#'+hex,color:'#'+hex,hasGrain,coe,confirmed:!fl.includes('u'),tex:catTex(f,name,line,hasGrain),alt});}
   return L;})();
-const SHAPES={rect:'Rectangle',arch:'Arched top',gothic:'Pointed arch',round:'Circle or oval',octagon:'Octagon'};
+const SHAPES={rect:'Rectangle',arch:'Arched top',gothic:'Pointed arch',round:'Circle or oval',octagon:'Octagon',facet:'Lamp: flat panels',cone:'Lamp: cone shade'};
 const SYMS=[['off','Off'],['v','Mirror left and right'],['h','Mirror top and bottom'],['vh','Mirror four ways'],['r6','Repeat around the centre ×6'],['r8','Repeat around the centre ×8'],['r12','Repeat around the centre ×12'],['k8','Kaleidoscope ×8']];
 const NEWC=['#6a3d9a','#d95f02','#1b9e77','#e7298a','#66a61e','#a6761d','#386cb0','#8c564b'];
 
@@ -1715,17 +1792,71 @@ function inset(P,d){
 function arcStroke(cx,cy,rx,ry,a0,a1,n){const pts=[],c=[],da=(a1-a0)/n,k=1/Math.cos(da/2);for(let i=0;i<=n;i++){const a=a0+da*i;pts.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);if(i<n){const m=a+da/2;c.push([cx+rx*k*Math.cos(m),cy+ry*k*Math.sin(m)]);}}return {pts,c};}
 function joinStrokes(list){const o={pts:[list[0].pts[0].slice()],c:[]};for(const s of list)for(let i=1;i<s.pts.length;i++){if(dist(s.pts[i],o.pts[o.pts.length-1])<1e-9)continue;o.pts.push(s.pts[i].slice());o.c.push(s.c[i-1]?s.c[i-1].slice():null);}return o;}
 const lineS=(...p)=>({pts:p.map(q=>q.slice()),c:Array(p.length-1).fill(null)});
-function frameStroke(shape,w,h){
+function frameStroke(shape,w,h,lp){
+  if(LAMPS[shape]){const L=lp||D?.panel?.lamp;if(L&&normLamp(shape,L))return lampOutline(shape,L);shape='rect';}
   if(shape==='round'){const s=arcStroke(w/2,h/2,w/2,h/2,0,2*Math.PI,16);s.pts[16]=s.pts[0].slice();return s;}
   if(shape==='octagon'){const k=Math.min(w,h)*(1-1/(1+Math.SQRT2))/2;return lineS([k,0],[w-k,0],[w,k],[w,h-k],[w-k,h],[k,h],[0,h-k],[0,k],[k,0]);}
   if(shape==='arch'){const ry=Math.min(w/2,h*.75);return joinStrokes([lineS([0,h],[0,ry]),arcStroke(w/2,ry,w/2,ry,Math.PI,2*Math.PI,8),lineS([w,ry],[w,h],[0,h])]);}
   if(shape==='gothic'){const rise=Math.min(w*.866,h*.6),ry=rise/.866;return joinStrokes([lineS([0,h],[0,rise]),arcStroke(w,rise,w,ry,Math.PI,Math.PI*4/3,4),arcStroke(0,rise,w,ry,-Math.PI/3,0,4),lineS([w,rise],[w,h],[0,h])]);}
   return lineS([0,0],[w,0],[w,h],[0,h],[0,0]);}
 const BORDER_NODES={rect:[0,1,2,3],octagon:[0,1,2,3,4,5,6,7],round:[0,2,4,6,8,10,12,14],arch:[0,1,3,5,7,9,10],gothic:[0,1,3,5,7,9,10]};
-function borderStrokes(shape,w,h,b){const out=frameStroke(shape,w,h);if(!(b>0)||w<=2*b+1||h<=2*b+1)return [out];
+function borderStrokes(shape,w,h,b,lp){const out=frameStroke(shape,w,h,lp);if(!(b>0)||w<=2*b+1||h<=2*b+1||LAMPS[shape])return [out];
   const inn=frameStroke(shape,w-2*b,h-2*b);inn.pts=inn.pts.map(p=>[p[0]+b,p[1]+b]);inn.c=inn.c.map(q=>q&&[q[0]+b,q[1]+b]);
   return [out,inn,...BORDER_NODES[shape].map(i=>lineS(inn.pts[i],out.pts[i]))];}
 function flatRing(st){const R=[];st.pts.slice(1).forEach((_,i)=>{const f=segPts(st,i);for(let k=i?1:0;k<f.length;k++)R.push(f[k]);});if(R.length>1&&dist(R[0],R[R.length-1])<1e-6)R.pop();return R;}
+
+/* ---------- lamps ----------
+   A lamp is n panels alike: you design one and it is cut n times. "facet": flat panels round a regular n-sided truncated pyramid,
+   each a trapezoid; the top and bottom are given as the panel's own width there (by 'side') or across the flats of the n-sided rim
+   (by 'flats'), the height straight up. "cone": a truncated cone, developed flat into part of a ring and split into n sections alike;
+   top and bottom are the rim diameters. Both are developable, so the flat pattern is exact. D.panel.lamp holds {n, top, bot, ht, by}
+   (inches); D.panel.w and h are the one panel's box, worked out from it. The pattern has the lamp's top at its top. */
+const LAMPS={facet:SHAPES.facet,cone:SHAPES.cone},LAMPN=[3,12],LAMP0={facet:{n:6,top:4,bot:7,ht:9,by:'side'},cone:{n:8,top:5,bot:14,ht:7}};
+function lampGeom(shape,L){const n=L.n,H=L.ht;
+  if(shape==='cone'){const rt=L.top/2,rb=L.bot/2,sl=Math.hypot(H,rb-rt),big=Math.max(rt,rb),sm=Math.min(rt,rb),R2=sl*big/(big-sm),R1=R2-sl,all=TAU*(big-sm)/sl,th=all/n,
+      w=2*R2*Math.sin(th/2),h=R2-R1*Math.cos(th/2),flip=rt>rb,ay=-R1*Math.cos(th/2),
+      /* a point at distance R from the apex, th0 off the section's middle (to the right), on the pattern */
+      at=(R,a)=>{const p=[w/2+R*Math.sin(a),ay+R*Math.cos(a)];if(flip)p[1]=h-p[1];return p;},c=[at(R1,-th/2),at(R1,th/2),at(R2,th/2),at(R2,-th/2)];
+    return {shape,n,rt,rb,ht:H,sl,side:sl,R1,R2,all,th,w,h,flip,ay,at,tilt:Math.atan2(rb-rt,H),TL:c[flip?3:0],TR:c[flip?2:1],BR:c[flip?1:2],BL:c[flip?0:3]};}
+  const t=Math.tan(Math.PI/n),at=L.by==='flats'?L.top*t:L.top,ab=L.by==='flats'?L.bot*t:L.bot,rt=at/(2*t),rb=ab/(2*t),s=Math.hypot(H,rb-rt),w=Math.max(at,ab),tilt=Math.atan2(rb-rt,H),
+    /* the angle inside the lamp between neighbouring panels, from their outward normals */
+    dih=Math.PI-Math.acos(clamp(Math.cos(tilt)**2*Math.cos(TAU/n)+Math.sin(tilt)**2,-1,1));
+  return {shape,n,at,ab,rt,rb,Rt:at/(2*Math.sin(Math.PI/n)),Rb:ab/(2*Math.sin(Math.PI/n)),ht:H,s,side:Math.hypot(s,(ab-at)/2),w,h:s,tilt,dih,
+    TL:[(w-at)/2,0],TR:[(w+at)/2,0],BR:[(w+ab)/2,s],BL:[(w-ab)/2,s]};}
+/* a lamp's settings, checked: null when they don't make a lamp (sizes in inches) */
+function normLamp(shape,L){if(!LAMPS[shape]||!L||typeof L!=='object')return null;const ok=v=>typeof v==='number'&&isFinite(v);
+  const o={n:L.n,top:L.top,bot:L.bot,ht:L.ht};if(shape==='facet')o.by=L.by==='flats'?'flats':'side';
+  if(!Number.isInteger(o.n)||o.n<LAMPN[0]||o.n>LAMPN[1]||![o.top,o.bot,o.ht].every(v=>ok(v)&&v>=.5&&v<MAXP/2))return null;
+  if(shape==='cone'&&Math.abs(o.bot-o.top)<.25)return null;
+  const g=lampGeom(shape,o);return g.w>=.5&&g.h>=.5&&g.w<MAXP&&g.h<MAXP?o:null;}
+const lampErr=shape=>shape==='cone'?'Enter the top and bottom diameters and the height, each 1/2 in or more, with the top and bottom at least 1/4 in apart. For straight sides use Lamp: flat panels.':'Enter the top and bottom and the height, each 1/2 in or more.';
+/* the one panel's outline: straight sides and rims; for a cone, curved rims (curve segments of at most 0.1 radian, within a few
+   hundred-thousandths of an inch of the true arc) and straight sides running to the apex */
+function lampOutline(shape,L){const g=lampGeom(shape,L);if(shape==='facet')return lineS(g.TL,g.TR,g.BR,g.BL,g.TL);
+  const {w,ay,R1,R2,th}=g,m=Math.max(2,Math.ceil(th/.1)),a0=Math.PI/2+th/2,a1=Math.PI/2-th/2,c=(R,a)=>[w/2+R*Math.cos(a),ay+R*Math.sin(a)];
+  const st=joinStrokes([arcStroke(w/2,ay,R1,R1,a0,a1,m),lineS(c(R1,a1),c(R2,a1)),arcStroke(w/2,ay,R2,R2,a1,a0,m),lineS(c(R2,a0),c(R1,a0))]);
+  if(g.flip){st.pts=st.pts.map(p=>[p[0],g.h-p[1]]);st.c=st.c.map(q=>q&&[q[0],g.h-q[1]]);}return st;}
+const isLamp=P=>!!(P&&LAMPS[P.shape]&&P.lamp);
+/* how many of the panel make the job: n for a lamp, 1 for a flat panel. Everything bought, cut, nested and priced is multiplied by it. */
+const lampCount=()=>isLamp(D?.panel)?D.panel.lamp.n:1;
+const lampPanel=(shape,L)=>{const g=lampGeom(shape,L);return {w:g.w,h:g.h,shape,lamp:{...L}};};
+/* the two side edges, where one panel meets the next */
+function lampSides(){const g=lampGeom(D.panel.shape,D.panel.lamp);return [[g.TL,g.BL],[g.TR,g.BR]];}
+/* how the job is described on the quote, invoice, proposal, share page and PDFs; a flat panel reads as it always has */
+const pieceTot=()=>G.pieces.length*lampCount(),lampUnit=()=>D.panel.shape==='cone'?'section':'panel';
+function lampTxt(P=D.panel){const L=P.lamp,g=lampGeom(P.shape,L);return P.shape==='cone'?`${L.n}-section cone shade, ${fmt(L.ht)} tall, ${fmtN(L.top)} across the top and ${fmt(L.bot)} across the bottom`:L.by==='flats'?`${L.n}-panel lamp, ${fmt(L.ht)} tall, ${fmtN(L.top)} across the flats at the top and ${fmt(L.bot)} at the bottom`:`${L.n}-panel lamp, ${fmt(L.ht)} tall, panels ${fmtN(g.at)} wide at the top and ${fmt(g.ab)} at the bottom`;}
+const panelTxt=()=>isLamp(D.panel)?lampTxt():`${fmtN(D.panel.w)} × ${fmt(D.panel.h)} ${SHAPES[D.panel.shape].toLowerCase()} panel`;
+const sizeTxt=()=>isLamp(D.panel)?lampTxt():`${fmtN(D.panel.w)} × ${fmt(D.panel.h)}`;
+const pcsTxt=()=>{const n=G.pieces.length,N=lampCount();return N>1?`${n*N} pieces (${n} in each ${lampUnit()})`:`${n} pieces`;};
+const itemTxt=()=>isLamp(D.panel)?'Stained glass lamp':'Stained glass panel';
+/* what to cut and the sizes and angles to check while putting the lamp together (the full-size PDF and the New dialog) */
+function lampNotes(P=D.panel){const L=P.lamp,g=lampGeom(P.shape,L),N=L.n,dg=a=>(a*180/Math.PI).toFixed(1)+'°';
+  if(P.shape==='cone')return [`${N} sections alike: cut every piece ${N} times. Each section is part of a ring ${fmt(g.R1)} inside radius and ${fmt(g.R2)} outside, ${dg(g.th)} of it (all ${N}: ${dg(g.all)}).`,
+    `Side edges ${fmt(g.sl)} long, joined section to section. The sides slope ${dg(Math.abs(g.tilt))} from upright.`,
+    `Put together: ${fmt(L.ht)} tall, ${fmt(L.top)} across the top (${fmt(TAU*g.rt)} round) and ${fmt(L.bot)} across the bottom (${fmt(TAU*g.rb)} round).`];
+  return [`${N} panels alike: cut every piece ${N} times. Each panel ${fmt(g.at)} wide at the top, ${fmt(g.ab)} at the bottom and ${fmt(g.s)} from rim to rim.`,
+    `Side edges ${fmt(g.side)} long, joined panel to panel at ${dg(g.dih)} inside. The panels slope ${dg(Math.abs(g.tilt))} from upright.`,
+    `Put together: ${fmt(L.ht)} tall; ${fmt(2*g.rt)} across the flats at the top and ${fmt(2*g.rb)} at the bottom (${fmt(2*g.Rt)} and ${fmt(2*g.Rb)} corner to corner).`];}
 
 /* ---------- smoothing ---------- */
 function rdp(P,tol){if(P.length<3)return P.map(p=>p.slice());const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st=[[0,P.length-1]];
@@ -1889,14 +2020,22 @@ function sample(){
 /* ---------- the job, from quote to paid ----------
    stage: where the job is; log: the day it reached each stage; amount and tax: the price before tax and the tax rate agreed
    when the customer accepted (null until then: the quote's price is used); dep and depDate: deposit received; inv, invDate:
-   the invoice number and date, given the first time an invoice is made; terms: days to pay; paidDate: paid in full. */
-const STAGES={quote:'Quote sent',accepted:'Accepted',making:'In the studio',done:'Finished',invoiced:'Invoiced',paid:'Paid in full'},STAGEK=Object.keys(STAGES);
+   the invoice number and date, given the first time an invoice is made; terms: days to pay; paidDate: paid in full.
+   The keys are those of the first files (making is Cutting, accepted is Approved); deposit came later, between them. */
+const STAGES={quote:'Quote sent',accepted:'Approved',deposit:'Deposit paid',making:'Cutting',done:'Finished',invoiced:'Invoiced',paid:'Paid in full'},STAGEK=Object.keys(STAGES);
 const isDay=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
 function normJob(j){j=j&&typeof j==='object'?j:{};const num=v=>typeof v==='number'&&isFinite(v),log={};
   if(j.log&&typeof j.log==='object')for(const k of STAGEK)if(isDay(j.log[k]))log[k]=j.log[k];
   return {stage:STAGES[j.stage]?j.stage:'quote',log,amount:num(j.amount)&&j.amount>=0&&j.amount<=1e7?j.amount:null,tax:num(j.tax)&&j.tax>=0&&j.tax<=50?j.tax:null,
     due:isDay(j.due)?j.due:'',dep:num(j.dep)&&j.dep>=0&&j.dep<=1e7?j.dep:0,depDate:isDay(j.depDate)?j.depDate:'',inv:typeof j.inv==='string'?j.inv.slice(0,30):'',invDate:isDay(j.invDate)?j.invDate:'',
-    terms:num(j.terms)&&j.terms>=0&&j.terms<=365?Math.round(j.terms):14,paidDate:isDay(j.paidDate)?j.paidDate:''};}
+    terms:num(j.terms)&&j.terms>=0&&j.terms<=365?Math.round(j.terms):14,paidDate:isDay(j.paidDate)?j.paidDate:'',...(normTake(j.take)?{take:normTake(j.take)}:{})};}
+/* v7: what moving the job into Cutting took from this browser's glass stock (see takeApply): per glass its key, the sheet size (dk),
+   full sheets taken and short, the offcuts taken, and the ids of the offcuts saved back from its sheets. Files before v7 have none. */
+function normTake(t){if(!t||typeof t!=='object'||!Array.isArray(t.g))return null;const int=v=>Number.isInteger(v)&&v>=0&&v<1e4?v:0,g=[];
+  for(const l of t.g.slice(0,200)){if(!l||typeof l.key!=='string'||!l.key||typeof l.dk!=='string'||!/^\d+(\.\d+)?x\d+(\.\d+)?$/.test(l.dk))continue;
+    g.push({key:l.key.slice(0,200),name:typeof l.name==='string'?l.name.slice(0,40):'Glass',color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color.toLowerCase():'#999999',dk:l.dk,sheets:int(l.sheets),short:int(l.short),
+      offs:(Array.isArray(l.offs)?l.offs:[]).map(normOff).filter(Boolean).slice(0,200),add:(Array.isArray(l.add)?l.add:[]).filter(x=>typeof x==='string'&&/^[\w-]{3,48}$/.test(x)).slice(0,200)});}
+  return {at:isDay(t.at)?t.at:'',g};}
 /* the largest panel side, in inches (83 ft): beyond this nothing is a window panel, and the geometry would take minutes */
 const MAXP=1000;
 /* sections (see sections()): division lines at least SPLIT_MIN in from the panel edge and from each other, at most SPLIT_N sections a way */
@@ -1916,7 +2055,10 @@ function normFill(f){const num=v=>typeof v==='number'&&isFinite(v);return f&&num
 function normalize(d){
   d=d&&typeof d==='object'?d:{};const num=v=>typeof v==='number'&&isFinite(v),pt=p=>Array.isArray(p)&&p.length===2&&num(p[0])&&num(p[1]);
   const o={name:typeof d.name==='string'?d.name.slice(0,80):'Untitled panel',units:d.units==='cm'?'cm':'in',panel:{w:num(d.panel?.w)&&d.panel.w>0&&d.panel.w<MAXP?d.panel.w:12,h:num(d.panel?.h)&&d.panel.h>0&&d.panel.h<MAXP?d.panel.h:16,shape:SHAPES[d.panel?.shape]?d.panel.shape:'rect'},strokes:[],fills:[],glass:[],settings:{...SET0}};
-  const spl=normSplit(d.panel?.split,o.panel.w,o.panel.h);if(spl)o.panel.split=spl;
+  /* v7: a lamp keeps its settings, and its panel's size comes from them; a lamp is never split into sections. Settings that don't
+     make a lamp give a rectangle of the size stored. */
+  if(LAMPS[o.panel.shape]){const lp=normLamp(o.panel.shape,d.panel.lamp);if(lp)Object.assign(o.panel,lampPanel(o.panel.shape,lp));else o.panel.shape='rect';}
+  const spl=o.panel.lamp?null:normSplit(d.panel?.split,o.panel.w,o.panel.h);if(spl)o.panel.split=spl;
   /* the project's id, which its version history is kept under: files from before version history get one when opened */
   o.pid=typeof d.pid==='string'&&/^[\w-]{3,48}$/.test(d.pid)?d.pid:newUid();
   const far=Math.max(o.panel.w,o.panel.h)*2,nearP=p=>p[0]>-far&&p[0]<far&&p[1]>-far&&p[1]<far;
@@ -1958,7 +2100,7 @@ function normalize(d){
     scene:SCENES[pr.scene]?pr.scene:'plain',finish:FINISH[pr.finish]?pr.finish:o.settings.patina?'black':'solder',came:CAMEC[pr.came]?pr.came:'match',sun:normSun(pr.sun),qimg:pr.qimg!==false,pimg:pr.pimg!==false,cwq:pr.cwq===true};
   return o;
 }
-const snapDoc=()=>JSON.stringify({app:'leadline',v:6,pid:D.pid,name:D.name,units:D.units,panel:D.panel,strokes:D.strokes,fills:D.fills,nums:D.nums,glass:D.glass,settings:D.settings,proposal:D.proposal,job:D.job,notes:D.notes,guides:D.guides,cways:cwList(),cwOn:D.cwOn});
+const snapDoc=()=>JSON.stringify({app:'leadline',v:7,pid:D.pid,name:D.name,units:D.units,panel:D.panel,strokes:D.strokes,fills:D.fills,nums:D.nums,glass:D.glass,settings:D.settings,proposal:D.proposal,job:D.job,notes:D.notes,guides:D.guides,cways:cwList(),cwOn:D.cwOn});
 
 /* ---------- rebuild ---------- */
 /* Piece numbers stay with their pieces: D.nums holds each number at a point inside its piece, taken again after every change.
@@ -2001,6 +2143,8 @@ function rebuild(inherit){
   const A=arrange(segs,tags.some(t=>t)?tags:null);A.flat=flat;A.secs=SC.secs;A.divs=SC.divs;A.divLen=SC.len;
   /* a piece edge on a division is a section's outside edge: it gets border came, so it is cut back like the panel's outside edge */
   if(SC.divs.length)A.pieces.forEach(p=>{const n=p.P.length;for(let k=0;k<n;k++){if(p.be[k])continue;const a=p.P[k],b=p.P[(k+1)%n];if(SC.divs.some(d=>segD(a,d.a,d.b)<2*TOL&&segD(b,d.a,d.b)<2*TOL))p.be[k]=2;}});
+  /* a lamp panel's side edges join the next panel: marked 3, they are cut back like a lead line, not like the rim; sideLen is their length */
+  A.sideLen=0;if(isLamp(D.panel)){const sd=lampSides();A.pieces.forEach(p=>{const n=p.P.length;for(let k=0;k<n;k++){if(p.be[k]!==1)continue;const a=p.P[k],b=p.P[(k+1)%n];if(sd.some(([u,v])=>segD(a,u,v)<2*TOL&&segD(b,u,v)<2*TOL)){p.be[k]=3;A.sideLen+=dist(a,b);}}});}
   A.pieces.forEach(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of p.P){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
     p.bb=[x0,y0,x1,y1];p.ar=p.a-p.holes.reduce((s,h)=>s+Math.abs(area(h)),0);p.per=perim(p.P)+p.holes.reduce((s,h)=>s+perim(h),0);
     const L=pole(p);p.lab=[L[0],L[1]];p.r=L[2];
@@ -2055,7 +2199,7 @@ const nearOn=(q,P)=>{let best=null;for(let i=0;i<P.length;i++){const h=segDist(q
    changes two or three pieces, so what was found for each outline is kept and the rest are not worked out again. */
 let chkMemo=new Map();
 function pieceChk(p){const st=D.settings,P=p.P,m=P.length,di=gapW()/2,db=edgeIn(),ik=di+'|'+db;
-  const key=[ik,st.minW,st.minA,st.sharpA,st.minR,p.be?Array.from(p.be,b=>b?1:0).join(''):'',P.length,P.flat().join()].join('|');
+  const key=[ik,st.minW,st.minA,st.sharpA,st.minR,p.be?Array.from(p.be,b=>b===3?0:b?1:0).join(''):'',P.length,P.flat().join()].join('|');
   let r=chkMemo.get(key);if(r){if(p._ik!==ik){p._ik=ik;p._in=r.Q;p._ip=null;}return r;}
   let worst=null;
   for(let k=0;k<m;k++){const a=P[(k-1+m)%m],b=P[k],c=P[(k+1)%m],d1=sub(b,a),d2=sub(c,b);if(len(d1)<1e-6||len(d2)<1e-6)continue;const ia=180-Math.atan2(cross(d1,d2),dot(d1,d2))*180/Math.PI;if(ia>200&&(!worst||ia>worst.ia))worst={ia,at:b,a,c};}
@@ -2105,7 +2249,7 @@ const pieceAt=w=>G.pieces.find(p=>w[0]>=p.bb[0]&&w[0]<=p.bb[2]&&w[1]>=p.bb[1]&&w
 const segValid=r=>!!(D.strokes[r.s]&&r.i<D.strokes[r.s].pts.length-1);
 /* How far the glass edge sits back from the drawn line: half the heart or foil gap between pieces, and the border came's back on the outside edge. */
 const edgeIn=()=>{const s=D.settings;return s.edge==='h'?(s.edgeW+s.leadGap)/2:EDGE_BACK[s.edge]||0;};
-function insetOf(p){const di=gapW()/2,db=edgeIn(),k=di+'|'+db;if(p._ik!==k){p._ik=k;p._in=inset(p.P,p.be?Array.from(p.be,b=>b?db:di):di);p._ip=null;}return p._in;}
+function insetOf(p){const di=gapW()/2,db=edgeIn(),k=di+'|'+db;if(p._ik!==k){p._ik=k;p._in=inset(p.P,p.be?Array.from(p.be,b=>b&&b!==3?db:di):di);p._ip=null;}return p._in;}
 const allowText=()=>{const di=gapW()/2,db=edgeIn(),f=v=>metric()?(v*25.4).toFixed(1)+' mm':frac(v,64)+' in';const oe=G&&G.secs&&G.secs.length>1?'outside edge of each section':'outside edge';return `Pieces are cut back ${f(di)} at each lead line${Math.abs(db-di)<1e-9?' and at the '+oe:db?` and ${f(db)} at the ${oe} for the ${EDGES[D.settings.edge].replace(/^\w/,c=>c.toLowerCase())}`:', and not at all at the foiled '+oe}.`;};
 function insetPath(p){const Q=insetOf(p);if(!Q)return null;if(!p._ip){const pa=new Path2D();pa.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length;i++)pa.lineTo(Q[i][0],Q[i][1]);pa.closePath();p._ip=pa;}return p._ip;}
 function designBounds(){let x0=0,y0=0,x1=D.panel.w,y1=D.panel.h;for(const v of G.V){if(v[0]<x0)x0=v[0];if(v[0]>x1)x1=v[0];if(v[1]<y0)y0=v[1];if(v[1]>y1)y1=v[1];}return [x0-.1,y0-.1,x1+.1,y1+.1];}
@@ -2185,10 +2329,10 @@ function fxBack(h){const x=h&&h.fx;if(!x)return;const was=new Map(x.log);
   fixLog=[...new Set(x.log.map(a=>a[0]).concat(x.pj===fixPj?fixLog:[]))].sort((a,b)=>a.id-b.id);
   for(const e of fixLog){e.undone=was.has(e)?was.get(e):true;e.why='';}fixNo=x.no;fixPj=x.pj;renderFixLog();}
 function pushUndo(){hist.push(snapU());if(hist.length>150)hist.shift();fut.length=0;updUndo();}
-function undo(){if(!hist.length)return;fut.push(snapU());const h=hist.pop();load(JSON.parse(h),true);fxBack(h);}
-function redo(){if(!fut.length)return;hist.push(snapU());const h=fut.pop();load(JSON.parse(h),true);fxBack(h);}
+function undo(){if(!hist.length)return;fut.push(snapU());const h=hist.pop(),tk=D.job.take,pid=D.pid;load(JSON.parse(h),true);fxBack(h);takeCarry(tk,pid);}
+function redo(){if(!fut.length)return;hist.push(snapU());const h=fut.pop(),tk=D.job.take,pid=D.pid;load(JSON.parse(h),true);fxBack(h);takeCarry(tk,pid);}
 function updUndo(){$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;}
-let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{saveDoc();histAuto();},400);}
+let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{saveDoc();histAuto();jobSync();},400);}
 function load(d,keepView){D=normalize(d);seenInv(D.job.inv);if(!keepView&&typeof fixLog!=='undefined'){fixNo=new Map();fixPj++;if(fixLog.length){fixLog=[];renderFixLog();}}adoptNames(D.glass);if(!D.glass.some(g=>g.id===ui.glass))ui.glass=D.glass[0]?.id??null;ui.draw=null;ui.selPt=null;ui.selSeg=null;ui.hoverSeg=null;ui.hoverNode=null;ui.hoverPiece=-1;ui.meas=null;if(noteE){noteE=null;$('#noteed').hidden=true;}G=null;
   syncInputs();renderGlass();rebuild(false);hint();if(!keepView)fit();}
 
@@ -2268,6 +2412,7 @@ function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=
 function setGlass(id){ui.glass=id||null;$$('.grow').forEach(r=>r.setAttribute('aria-current',(r.dataset.id||null)===ui.glass));if(ui.tool!=='fill')setTool('fill');else hint();}
 function hint(){const t=ui.tool,d=ui.draw;let h='';
   if(ui.mode==='window')h=win&&winProblem(win.q)?winProblem(win.q):win?`Drag the four corners onto the corners of the window opening (for an arch or circle, the corners of the box around it). Drag inside the outline to move it. Lit ${LIGHTW[D.proposal.lit]}: change the light in Preview, mockup and proposal.`:'The panel lit as in the Preview view. Add a photo of the customer’s window in Preview, mockup and proposal to see it in place.';
+  else if(l3Show())h=`The ${lampTxt()}, put together and lit by a warm bulb inside: every ${lampUnit()} is the one you drew. Drag to turn it, scroll or + and − to zoom, 0 or Fit to set it straight. Untick 3D lamp to see one ${lampUnit()} flat.`;
   else if(ui.mode==='preview'){const LN=lightNow(),sc=SCENES[D.proposal.scene]||SCENES.plain;h=`The panel lit ${LN.sun?'by the sun at the install site':LIGHTW[LN.L]}${sc.bg?`, against ${sc.n.toLowerCase()}`:''}: each glass with its texture, grain as set, ${D.settings.method==='foil'?'foil seams':'lead came'} at the finished width (${fmt(leadW())}) in ${(FINISH[D.proposal.finish]||FINISH.black).n.toLowerCase()}.${LN.sun?' '+LN.sun.txt:''} Change the light, backdrop and finish in Preview, mockup and proposal. Switch to Glass or Pattern to edit.`;}
   else if(ui.mode==='sheets')h=(ui.nums&&G&&G.pieces.length?(lockHint()+' ').trimStart():'')+`Pieces nested by shape on each glass’s sheets, ${fmt(D.settings.nestGap)} apart and ${D.settings.sheetMg?fmt(D.settings.sheetMg)+' from the edge':'right to the edge'}, streaky glass kept to its grain. The dashed box is the glass each colour needs. Red numbers give a cutting order: break along the red dashed lines first, then cut each piece from its strip. Switch to Glass or Pattern to edit.`;
   else if(ui.phMove&&photo)h='Drag to move the photo. Use the Size slider in the Photo section to scale it.';
@@ -2288,7 +2433,7 @@ function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!G){needFit=t
   const ph=ui.mode==='window'&&win,tl=$('.tl'),bar=$('.bar'),b=ph?[0,0,win.w,win.h]:ui.mode==='sheets'?sheetLayout().bounds:designBounds(),pt=tl.offsetTop+tl.offsetHeight+(ph?12:26),pb=h-bar.offsetTop+(ph?8:14),px=ph?12:w<600?30:56,[lo,hi]=zoomLim(),s=clamp(Math.min((w-2*px)/(b[2]-b[0]),(h-pt-pb)/(b[3]-b[1])),lo,hi);
   view.s=s;view.ox=px+((w-2*px)-(b[2]-b[0])*s)/2-b[0]*s;view.oy=pt+((h-pt-pb)-(b[3]-b[1])*s)/2-b[1]*s;req();}
 const zoomLim=()=>ui.mode==='window'&&win?[.02,16]:ui.mode==='sheets'?[.5,600]:[3,600];
-function zoomAt(x,y,f){ui.moved=true;const w=W(x,y),[lo,hi]=zoomLim();view.s=clamp(view.s*f,lo,hi);view.ox=x-w[0]*view.s;view.oy=y-w[1]*view.s;req();}
+function zoomAt(x,y,f){if(l3Show()){l3.zoom=clamp(l3.zoom*f,.4,2.5);req();return;}ui.moved=true;const w=W(x,y),[lo,hi]=zoomLim();view.s=clamp(view.s*f,lo,hi);view.ox=x-w[0]*view.s;view.oy=y-w[1]*view.s;req();}
 let rq=0;const req=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw();});};
 let rbq=0;const rebuildSoon=()=>{if(!rbq)rbq=requestAnimationFrame(()=>{rbq=0;rebuild(true);});};
 let C={};function readColors(){const pr=$('#probe'),o={};for(const k of ['ink','mute','acc','err','warn','bg','table','ok','line']){pr.style.color=`var(--${k})`;o[k]=getComputedStyle(pr).color;}C=o;req();}
@@ -2301,6 +2446,7 @@ function draw(){
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   if(mode==='sheets'){drawSheets(c,dpr,w,h);return;}
   if(mode==='window'){drawWindow(c,dpr);return;}
+  {const lm=mode==='preview'&&isLamp(D.panel),on=l3Show();$('#l3dL').hidden=!lm;$('#cv3').hidden=!on;if(on){draw3d(w,h,dpr);return;}}
   if(mode==='preview'){drawPreview(c,dpr,w,h);return;}
   c.setTransform(dpr*s,0,0,dpr*s,dpr*view.ox,dpr*view.oy);c.lineCap='round';c.lineJoin='round';
   const pp=panelPath();c.save();c.shadowColor='rgba(0,0,0,.22)';c.shadowBlur=16;c.shadowOffsetY=3;c.fillStyle=mode==='cut'?'#2b2b30':mode==='glass'?C.table:'#ffffff';c.fill(pp.path);c.restore();
@@ -2498,7 +2644,7 @@ function drawGuides(c,w,h){const Gd=D.guides;if(Gd.x.length||Gd.y.length){c.save
 function guideAt(x,y){const Gd=D.guides,r=ui.touch?10:5;for(const ax of ['x','y'])for(let i=Gd[ax].length-1;i>=0;i--){const Z=S([Gd[ax][i],Gd[ax][i]])[ax==='x'?0:1];if(Math.abs((ax==='x'?x:y)-Z)<r)return {ax,i};}return null;}
 
 /* ---------- status ---------- */
-function status(){if(ui.mode==='preview'){const sc=SCENES[D.proposal.scene];$('#stat').textContent=`${G.pieces.length} pieces · ${D.proposal.sun?.on?'Sun at the install site':LIGHTS[D.proposal.lit]}${sc?.bg?' · '+sc.n:''} · ${Math.round(view.s/96*100)}%`;return;}
+function status(){if(l3Show()){$('#stat').textContent=`${pieceTot()} pieces · ${lampCount()} ${lampUnit()}s in 3D · ${Math.round(l3.zoom*100)}%`;return;}if(ui.mode==='preview'){const sc=SCENES[D.proposal.scene];$('#stat').textContent=`${pieceTot()} pieces · ${D.proposal.sun?.on?'Sun at the install site':LIGHTS[D.proposal.lit]}${sc?.bg?' · '+sc.n:''} · ${Math.round(view.s/96*100)}%`;return;}
   if(ui.mode==='window'){$('#stat').textContent=win?Math.round(view.s*100)+'%':Math.round(view.s/96*100)+'%';return;}
   const parts=[];const hp=ui.hoverPiece>=0?G.pieces[ui.hoverPiece]:null;
   if(ui.draw&&ui.snap&&ui.draw.stage!==2){const a=lastDrawPt(),b=ui.snap.p,L=dist(a,b);parts.push(`Length ${fmt(L)} · ${Math.round(((Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI)+360)%360)}°`);}
@@ -2615,7 +2761,7 @@ addEventListener('keydown',e=>{
   if(k==='g'){toggleGrid();return;}
   if(k==='m'){openSym();return;}
   if(k==='1')setMode('glass');else if(k==='2')setMode('pattern');else if(k==='3')setMode('cut');else if(k==='4')setMode('sheets');else if(k==='5')setMode('window');else if(k==='6')setMode('preview');
-  else if(k==='0')fit();else if(k==='='||k==='+')zoomAt(cv.clientWidth/2,cv.clientHeight/2,1.25);else if(k==='-')zoomAt(cv.clientWidth/2,cv.clientHeight/2,.8);
+  else if(k==='0')l3Show()?l3Reset():fit();else if(k==='='||k==='+')zoomAt(cv.clientWidth/2,cv.clientHeight/2,1.25);else if(k==='-')zoomAt(cv.clientWidth/2,cv.clientHeight/2,.8);
 });
 addEventListener('keyup',e=>{ui.shift=e.shiftKey;if(e.key===' '){ui.space=false;cv.style.cursor=ui.tool==='select'?'default':'crosshair';}});
 function toggleGrid(){D.settings.grid=!D.settings.grid;$('#gridb').setAttribute('aria-pressed',D.settings.grid);saveSoon();req();}
@@ -2711,6 +2857,8 @@ function jobMoney(){const J=D.job,fp=finalPrice(cutList()),locked=J.amount!=null
 function setStage(k,day){const J=D.job;if(!STAGES[k])return;day=day||today();const i=STAGEK.indexOf(k);J.stage=k;for(let t=i+1;t<STAGEK.length;t++)delete J.log[STAGEK[t]];
   for(let t=1;t<=i;t++){const s=STAGEK[t];if(!J.log[s]&&(t===i||s==='accepted'))J.log[s]=day;}
   if(i>=1&&J.amount==null){const fp=finalPrice(cutList());J.amount=fp.sub;J.tax=D.settings.tax;}
+  /* deposit paid, with none entered yet: the deposit the proposal asks for, received that day */
+  if(k==='deposit'&&!J.dep){const M=jobMoney();J.dep=r2(M.total*D.proposal.deposit/100);if(!J.depDate)J.depDate=day;}
   if(k==='paid'&&!J.paidDate)J.paidDate=day;if(k!=='paid')J.paidDate='';}
 function nextInvoice(){const n=studio.inv||1001;studio.inv=n+1;saveStudio();return 'INV-'+n;}
 /* Invoice numbers count up in this browser. A project that already carries a higher number (made on another computer, or typed in)
@@ -2722,7 +2870,7 @@ function renderJob(){const J=D.job;if(!J||!G||!$('#jstat'))return;const M=jobMon
   $('#jnote').textContent=[st.length?st.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':'',
     `${M.locked?'Agreed':'Quoted'}: ${u(M.sub)} before tax${M.rate?`, ${u(M.total)} with ${M.rate}% tax`:''}.`,
     M.credit?`${u(M.dep)} received: ${u(M.credit)} more than the total, owed back to the customer.`:J.stage==='paid'?`Paid in full${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}.`:M.dep?`Deposit ${u(M.dep)} received; ${u(M.bal)} still to pay.`:`${u(M.bal)} to pay.`,
-    J.due&&J.stage!=='paid'&&J.stage!=='invoiced'&&J.due<today()&&STAGEK.indexOf(J.stage)<3?'Past the promised date.':''].filter(Boolean).join(' ');
+    J.due&&J.stage!=='paid'&&J.stage!=='invoiced'&&J.due<today()&&STAGEK.indexOf(J.stage)<STAGEK.indexOf('done')?'Past the promised date.':''].filter(Boolean).join(' ');
   const rl=$('#jrelock');rl.hidden=!(M.locked&&Math.abs(M.now-M.sub)>.005);rl.textContent=`Use the current price (${u(M.now)})`;
   $('#jpaid').hidden=J.stage==='paid';}
 function finalPrice(cl){const pr=D.proposal,rate=D.settings.tax/100;
@@ -2743,15 +2891,18 @@ function skuViews(){for(const k in MATS){const el=document.getElementById('skuv-
    pieces' area plus the waste %. Waste is the share of that glass not in a cut piece. Came and foil add an offcut allowance.
    Solder for copper foil follows the seam length, beaded on both sides; for lead came it follows the joints, both sides.
    Patina follows the seam length, both sides. Reinforcing bars run across the width when a side is longer than the limit. */
-function cutList(){const st=D.settings,N=nest(),how=st.glassBy,wf=1+st.waste/100,cw=1+st.cameWaste/100,rows=D.glass.map(g=>({g,n:0,a:0})),idx=new Map(rows.map(r=>[r.g.id,r])),un={n:0,a:0};let areaT=0,per=0;
-  for(const p of G.pieces){const r=idx.get(p.g)||un;r.n++;r.a+=p.ar;areaT+=p.ar;per+=p.per;}
+/* A lamp (lampCount() panels alike) counts every piece, its area and edges, the nesting and the labour that many times. Its panels
+   join at their side edges: each of the n joints is one seam (H came or a soldered foil seam), so the side edges count once a pair;
+   only the top and bottom rims are border. */
+function cutList(){const st=D.settings,N=nest(),how=st.glassBy,wf=1+st.waste/100,cw=1+st.cameWaste/100,rows=D.glass.map(g=>({g,n:0,a:0})),idx=new Map(rows.map(r=>[r.g.id,r])),un={n:0,a:0},LN=lampCount();let areaT=0,per=0;
+  for(const p of G.pieces){const r=idx.get(p.g)||un;r.n+=LN;r.a+=p.ar*LN;areaT+=p.ar*LN;per+=p.per*LN;}
   let glass=0;
   /* charged glass: whole sheets, the bounding rectangle the nested pieces take (a part sheet counts its used corner), or the cut
      pieces' area plus the waste %. The sheet count and rectangle are always kept for ordering. waste: share of the charged glass not
      in a cut piece; wasteAct: the same for the nested layout, whatever is charged. */
   rows.forEach(r=>{const n=N.get(r.g.id),pp=glassPrice(r.g);r.n2=n;r.dims=sheetOf(r.g);r.sheets=n?n.sheets.filter(s=>!s.big).length:0;r.big=n?.big;r.need=n?n.sheets.reduce((s,sh)=>sh.big?s:s+sh.cw*sh.ch,0):0;r.cut=n?n.cut:r.a;r.full=n?n.sheets.reduce((s,sh)=>sh.big?s:s+sh.w*sh.h,0):0;
     r.buy=!n?r.a*wf:how==='sheets'?r.full:how==='layout'?r.need:r.cut*wf;r.waste=r.buy>0?clamp(1-r.cut/r.buy,0,1):0;r.wasteAct=n?n.waste:0;r.pp=pp.per;r.it=pp.it;r.bad=pp.bad;r.cost=r.buy/144*pp.per;glass+=r.cost;});
-  const mats=[],ft=v=>v/12,n=G.pieces.length,seam=ft(G.inner+G.border),mm=metric();
+  const sd=G.sideLen||0,inner=LN*(G.inner+sd/2),border=LN*(G.border-sd),mats=[],ft=v=>v/12,n=G.pieces.length*LN,seam=ft(inner+border),mm=metric();
   /* the assumed rate behind each line, marked when it differs from the default, for checking against real jobs */
   const rt=(k,f)=>f(st[k])+(st[k]===SET0[k]?' (default)':` (default ${f(SET0[k])})`),pc=v=>v+'% extra for offcuts';
   const oz=v=>mm?(v*93.0102).toFixed(0)+' g per m of seam, each side':v+' oz per ft of seam, each side',joz=v=>mm?(v*28.3495).toFixed(1)+' g per joint, each side':v+' oz per joint, each side',pf=v=>mm?(v*1.03066).toFixed(1)+' m of seam per 100 ml':v+' ft of seam per fl oz',rb=v=>v>0?'a bar when a side is over '+fmt(v):'never';
@@ -2761,29 +2912,29 @@ function cutList(){const st=D.settings,N=nest(),how=st.glassBy,wf=1+st.waste/100
   if(st.method==='foil'){const q=ft((per+0.5*n)*cw);add('foil',`Copper foil ${wlab(st.foilW)}`,q,'ft',st.foilPrice,`every piece edge, ${st.cameWaste}% extra · ${Math.ceil(q/108-1e-9)} roll${q>108?'s':''} of 36 yd`);}
   /* where sections join, each section has its own border came instead of H came: the division lines count as border, once per section */
   /* lines given their own came (Select a line) are counted by width and profile; U came is priced as border came */
-  else{let rest=Math.max(0,G.inner-(G.divLen||0));const own=[];for(const [t,L] of G.tl||[]){const [w,p]=t.split('|');if(+w===st.came&&p==='h')continue;rest-=L;own.push([+w,p,L]);}
+  else{let rest=Math.max(0,inner-(G.divLen||0));const own=[];for(const [t,L0] of G.tl||[]){const [w,p]=t.split('|'),L=L0*LN;if(+w===st.came&&p==='h')continue;rest-=L;own.push([+w,p,L]);}
     const q=ft(Math.max(0,rest)*cw);if(q>1e-9||!own.length)add('came',`Lead H came ${wlab(st.came)}`,q,'ft',st.cameH,`inside lines, ${st.cameWaste}% extra · ${sticks(q)}`);
     own.sort((a,b)=>a[1].localeCompare(b[1])||a[0]-b[0]).forEach(([w,p,L])=>{const q=ft(L*cw);add('came',`Lead ${p==='u'?'U':'H'} came ${wlab(w)}`,q,'ft',p==='u'?st.cameU:st.cameH,`lines set to their own came, ${st.cameWaste}% extra · ${sticks(q)}`,p==='u'?'border':'came');});}
-  if(st.edge!=='none'){const SC=G.secs||[],q=ft((SC.length>1?SC.reduce((s,x)=>s+x.per,0):G.border)*cw);add('border',`${st.edge==='zinc'?'Zinc U came':st.edge==='u'?'Lead U came':'Lead H came'} ${wlab(st.edgeW)}, border`,q,'ft',st.cameU,`${SC.length>1?`around ${SC.length} sections`:'around the panel'}, ${st.cameWaste}% extra · ${sticks(q)}`);}
+  if(st.edge!=='none'){const SC=G.secs||[],q=ft((SC.length>1?SC.reduce((s,x)=>s+x.per,0):border)*cw);add('border',`${st.edge==='zinc'?'Zinc U came':st.edge==='u'?'Lead U came':'Lead H came'} ${wlab(st.edgeW)}, border`,q,'ft',st.cameU,`${SC.length>1?`around ${SC.length} sections`:'around the panel'}, ${st.cameWaste}% extra · ${sticks(q)}`);}
   if(st.method==='foil')add('solder','Solder 60/40',seam*2*st.solderOz/16,'lb',st.solderPrice,`${qtyTxt(seam,'ft')} of seams, both sides`);
-  else add('solder','Solder 60/40',(G.joints||0)*2*st.jointOz/16,'lb',st.solderPrice,`${G.joints||0} joints, both sides`);
+  else add('solder','Solder 60/40',(G.joints||0)*LN*2*st.jointOz/16,'lb',st.solderPrice,`${(G.joints||0)*LN} joints, both sides`);
   if(st.patina)add('patina','Patina',seam*2/st.patFt,'floz',st.patinaPrice,`${qtyTxt(seam,'ft')} of seams, both sides`);
-  const BR=barsOf();if(BR.length)add('rebar','Reinforcing bar',ft(BR.reduce((s,b)=>s+b.len,0)),'ft',st.rebarPrice,barText(BR));
+  const BR=barsOf();if(BR.length)add('rebar','Reinforcing bar',ft(BR.reduce((s,b)=>s+b.len,0))*LN,'ft',st.rebarPrice,barText(BR)+(LN>1?` · in each of ${LN} panels`:''));
   const total=glass+mats.reduce((s,m)=>s+m.cost,0),auto=n*st.minPer/60,hrs=st.labHrs>=0?st.labHrs:auto,labour=r2(hrs*st.labor),mk=total*st.markup/100,sell=r2(total+mk),sub=r2(sell+labour),tax=r2(sub*st.tax/100),price=r2(sub+tax);
   return {rows:rows.filter(r=>r.n),un,area:areaT,glass,mats,total,auto,hrs,labour,mk,sell,sub,tax,price};}
 function renderSide(){const cl=cutList(),u=metric(),st=D.settings;
-  $('#fSize').textContent=`${fmtN(D.panel.w)} × ${fmtN(D.panel.h)}`;$('#fSizeU').textContent=(u?'centimetres':'inches')+(G.secs.length>1?` · ${G.secs.length} sections`:'');
+  $('#fSize').textContent=`${fmtN(D.panel.w)} × ${fmtN(D.panel.h)}`;$('#fSizeU').textContent=(u?'centimetres':'inches')+(G.secs.length>1?` · ${G.secs.length} sections`:'')+(lampCount()>1?` · one ${lampUnit()} of ${lampCount()}`:'');
   $('#secnote').textContent=G.secs.length>1?`Each section is made as its own panel with its own border came, then they are joined at the heavy lines. Drag a heavy line with the Select tool to move it. `+G.secs.map(sc=>`${sc.name}: ${fmtN(sc.w)} × ${fmt(sc.h)}`).join(' · '):'Large windows are easier to build and carry in sections, each with its own border came.';
-  $('#fPieces').textContent=G.pieces.length;$('#fPieces').nextElementSibling.textContent=G.pieces.length===1?'piece':'pieces';$('#fArea').textContent=areaN(cl.area);$('#fAreaU').textContent=(u?'m²':'sq ft')+' of glass';$('#fCost').textContent='$'+Math.round(cl.total);
+  $('#fPieces').textContent=pieceTot();$('#fPieces').nextElementSibling.textContent=(pieceTot()===1?'piece':'pieces')+(lampCount()>1?` · ${lampCount()} × ${G.pieces.length}`:'');$('#fArea').textContent=areaN(cl.area);$('#fAreaU').textContent=(u?'m²':'sq ft')+' of glass';$('#fCost').textContent='$'+Math.round(cl.total);
   const fp=finalPrice(cl);$('#fQuote').textContent=money(fp.total);$('#fQuoteU').textContent=(fp.over?'price set by hand':'quote total')+(st.tax>0?` + ${st.tax}% tax`:'');
   const bad=t=>t?` · <span class=bad>${esc(t)}</span>`:'',src=it=>it?` · ${esc(it.s?it.s+' ':'')}${esc(it.sku)}`:'';
   let h=`<thead><tr><th>Glass</th><th class=n>Pcs</th><th class=n>Sheets</th><th class=n>${u?'m²':'Sq ft'}</th><th class=n title="${OFFT}">Offcuts</th><th class=n>Cost</th></tr></thead><tbody>`;
-  cl.rows.forEach(r=>h+=`<tr><td><span class=sw style="background:${r.g.color}"></span>${esc(r.g.name)}<small>${r.g.code?esc(catLabel(r.g))+' · ':''}${dimsLabel(r.dims)} sheets${r.n2?(r.big?' · <span style="color:var(--err)">'+esc(bigText(r.n2))+'</span>':' · order '+esc(needText(r.n2))):''}${st.glassBy==='area'?` · <span title="${ALLT}">${allowTxt(st.waste)}</span>`:''}${src(r.it)}${bad(r.bad)}</small></td><td class=n>${r.n}</td><td class=n${r.big?' style="color:var(--err)" title="A piece is bigger than the sheet"':''}>${r.sheets}${r.big?'!':''}</td><td class=n>${areaN(r.buy)}</td><td class=n title="${offTxt(r.waste)}. ${OFFT}">${Math.round(r.waste*100)}%</td><td class=n>${money(r.cost)}</td></tr>`);
+  cl.rows.forEach(r=>h+=`<tr><td><span class=sw style="background:${r.g.color}"></span>${esc(r.g.name)}<small>${r.g.code?esc(catLabel(r.g))+' · ':''}${dimsLabel(r.dims)} sheets${r.n2?(r.big?' · <span style="color:var(--err)">'+esc(bigText(r.n2))+'</span>':' · order '+esc(needText(r.n2))):''}${st.glassBy==='area'?` · <span title="${ALLT}">${allowTxt(st.waste)}</span>`:''}${src(r.it)}${bad(r.bad)}${(t=>t?' · in stock: '+t:'')(stockTxt(stockOf(glassKey(r.g)),dimK(r.dims)))}</small></td><td class=n>${r.n}</td><td class=n${r.big?' style="color:var(--err)" title="A piece is bigger than the sheet"':''}>${r.sheets}${r.big?'!':''}</td><td class=n>${areaN(r.buy)}</td><td class=n title="${offTxt(r.waste)}. ${OFFT}">${Math.round(r.waste*100)}%</td><td class=n>${money(r.cost)}</td></tr>`);
   if(cl.un.n)h+=`<tr class=un><td><span class="sw hz"></span>No glass yet</td><td class=n>${cl.un.n}</td><td class=n colspan=4>–</td></tr>`;
   h+='<tr class=hd><td colspan=6>Materials</td></tr>';
   cl.mats.forEach(m=>h+=`<tr><td colspan=3>${esc(m.name)}<small>${esc(m.sub)}${src(m.it)}${bad(m.bad)}</small></td><td class=n colspan=2>${m.txt}</td><td class=n>${money(m.cost)}</td></tr>`);
   h+=`<tr class=tot><td colspan=5>Materials total</td><td class=n>${money(cl.total)}</td></tr></tbody>`;$('#cut').innerHTML=h;
-  $('#cutnote').textContent=(st.glassBy==='area'?`Glass is charged at the cut pieces' area, ${allowTxt(st.waste)} for breakage and offcuts.`:st.glassBy==='sheets'?'Glass is charged by the whole sheet.':`Glass is charged for the rectangle the nested pieces take from each sheet (the dashed box in the Sheets view); the rest of a part sheet stays in stock.`)+` Sheets and the order size come from the Sheets view (${fmt(st.nestGap)} apart${st.sheetMg?', '+fmt(st.sheetMg)+' clear of the edge':''}). Offcuts: the share of the glass charged that is not in a cut piece. Areas in ${u?'m²':'sq ft'}.`;
+  $('#cutnote').textContent=(st.glassBy==='area'?`Glass is charged at the cut pieces' area, ${allowTxt(st.waste)} for breakage and offcuts.`:st.glassBy==='sheets'?'Glass is charged by the whole sheet.':`Glass is charged for the rectangle the nested pieces take from each sheet (the dashed box in the Sheets view); the rest of a part sheet stays in stock.`)+` Sheets and the order size come from the Sheets view (${fmt(st.nestGap)} apart${st.sheetMg?', '+fmt(st.sheetMg)+' clear of the edge':''}). Offcuts: the share of the glass charged that is not in a cut piece. Areas in ${u?'m²':'sq ft'}.`+(lampCount()>1?` A lamp of ${lampCount()} ${lampUnit()}s alike: pieces, glass, sheets, came, foil, solder and labour are for all ${lampCount()}; each joint between ${lampUnit()}s is counted once, as a seam.`:'');
   $('#quote').innerHTML=`<span>Quote to the customer${st.tax>0?', with tax':''}</span><b>${money(cl.price)}</b><span class=muted>Materials ${money(cl.total)} + ${st.markup}% = ${money(cl.sell)}</span><span class=muted>Labour ${cl.hrs.toFixed(1)} h × $${st.labor} = ${money(cl.labour)}${st.labHrs>=0?' (hours set by hand)':''}</span>${st.tax>0?`<span class=muted>Tax ${st.tax}% on ${money(cl.sub)} = ${money(cl.tax)}</span>`:''}${fp.over?`<span>Price to customer set by hand: <b style="font-size:inherit">${money(fp.sub)}</b> before tax (${fp.sub>=cl.sub?'+':'−'}${money(Math.abs(fp.sub-cl.sub))})${st.tax>0?`, ${money(fp.total)} with ${st.tax}% tax`:''}</span>`:''}`;
   $('#lhrs').placeholder=cl.auto.toFixed(1)+' (auto)';
   $('#pprice').placeholder='Suggested '+usd(cl.sub);
@@ -2831,6 +2982,9 @@ function syncInputs(){const st=D.settings,u=metric();$('#name').value=D.name;
   $('#cameL').hidden=st.method==='foil';$('#foilwL').hidden=st.method!=='foil';$('#edgewL').hidden=st.edge==='none';$('#allowNote').textContent=`The ${st.method==='foil'?'gap':'heart'} is the width between pieces; the cartoon prints lines this wide. `+allowText()+(st.edge!=='none'?' Panel size is measured to the outside of the border came.':'');
   $('#pwL').textContent=`Width (${u?'cm':'in'})`;$('#phL').textContent=`Height (${u?'cm':'in'})`;$('#pw').value=fmtN(D.panel.w);$('#ph').value=fmtN(D.panel.h);
   {const sp=splitOf(),ns=[1,2,3,4,5,6];opt('secx',ns,String,sp.x.length+1);opt('secy',ns,String,sp.y.length+1);}
+  /* a lamp's size comes from its panels, rims and height, set in New; it is not stretched or built in sections */
+  {const lm=isLamp(D.panel);['pszg','pszb','pszn','psecg','secnote'].forEach(i=>$('#'+i).hidden=lm);$('#lampnote').hidden=!lm;
+    if(lm)$('#lampnote').textContent=`One ${lampUnit()} of a ${lampTxt()}: ${fmtN(D.panel.w)} × ${fmt(D.panel.h)}. `+lampNotes().slice(1).join(' ')+' To change the lamp’s size, start a New panel with the lamp shape.';}
   $('#gridb').setAttribute('aria-pressed',st.grid);$('#waste').value=st.waste;
   const lu=u?'m':'ft';$('#foilp').value=+(st.foilPrice*LEN_K()).toFixed(3);$('#cameh').value=+(st.cameH*LEN_K()).toFixed(2);$('#cameu').value=+(st.cameU*LEN_K()).toFixed(2);
   $('#foilpL').firstChild.textContent=`Foil $ per ${lu}`;$('#camehL').firstChild.textContent=`H came $ per ${lu}`;$('#cameuL').firstChild.textContent=`Border came $ per ${lu}`;
@@ -2853,7 +3007,7 @@ const TILE_M={ms:0.4,mt:0.6,mb:1.55};
 function layout(){const st=D.settings,[PW,PH]=PAPER[st.paper],m=0.6,{ms,mt,mb}=TILE_M,ov=0.25,b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1];
   const lay=(pw,ph)=>{const cw=pw-2*ms,ch=ph-mt-mb;return {pw,ph,cw,ch,nc:Math.max(1,Math.ceil((bw-ov)/(cw-ov))),nr:Math.max(1,Math.ceil((bh-ov)/(ch-ov)))};};
   const a=lay(PW,PH),l=lay(PH,PW);return {T:l.nc*l.nr<a.nc*a.nr?l:a,b,m,ms,mt,mb,ov,PW,PH};}
-function layPages(){if(!D.settings.pdfLayouts)return 0;let n=0;for(const v of nest().values())n+=v.sheets.length;return Math.ceil(n/4);}
+function layPages(){if(!D.settings.pdfLayouts)return 0;let n=0;for(const v of nestS().values())n+=v.sheets.length;return Math.ceil(n/4);}
 function pdfPages(){const {T}=layout();return buildPDF(true)+T.nc*T.nr*(D.settings.sheets==='both'?2:1)+layPages();}
 function tileNote(){const {T}=layout(),n=T.nc*T.nr,lp=layPages();$('#tilenote').textContent=`Full size takes ${n} sheet${n>1?'s':''} of paper per copy (${T.nr} × ${T.nc}${T.pw>T.ph?', landscape':''}), ${G.pieces.length?pdfPages():n*(D.settings.sheets==='both'?2:1)+1+lp} pages with the cover and piece list${lp?' and glass layouts':''}. Print at 100% or Actual size and check the ${metric()?'2 cm':'1 inch'} square on the cover or any tile page.`;}
 
@@ -2944,26 +3098,52 @@ function nestRun(ord,mode,list,o){const {SW,SH,mg,r,lo,res,W,H}=o,open=[],bigs=[
   return {sheets,need:sheets.reduce((s,sh)=>s+sh.cw*sh.ch,0),big:bigs.length>0};}
 /* one glass's pieces ({p, Q: the outline as cut, k: nestKey}) on SW x SH sheets; sorts list in place, as the result's items index it */
 const nestKey=(p,Q,dir)=>(dir?(p.ga||0)+'|':'')+Q.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' ');
-function nestList(list,dir,SW,SH,gp,mg){const r=gp/2,lo=mg-r,res=Math.max(Math.min(clamp(Math.max(SW,SH)/400,.04,.12),gp*.4),Math.sqrt(SW*SH/250000),.025),
+const nestRes=(SW,SH,gp)=>Math.max(Math.min(clamp(Math.max(SW,SH)/400,.04,.12),gp*.4),Math.sqrt(SW*SH/250000),.025);
+function nestList(list,dir,SW,SH,gp,mg){const r=gp/2,lo=mg-r,res=nestRes(SW,SH,gp),
     o={SW,SH,mg,r,lo,res,W:Math.floor((SW-2*lo)/res+1e-6),H:Math.floor((SH-2*lo)/res+1e-6)};
   list.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
   const key=`${SW}x${SH}|${gp}|${mg}|${dir}|`+list.map(e=>e.k).join('/');let R=NEST_K.get(key);
   if(!R){R=nestGroup(list,dir,o);NEST_K.set(key,R);if(NEST_K.size>80)NEST_K.delete(NEST_K.keys().next().value);}
   return R;}
-function nest(){if(nestC)return nestC;const gp=D.settings.nestGap,mg=D.settings.sheetMg,out=new Map(),groups=new Map();
-  for(const p of G.pieces){if(!p.g)continue;if(!groups.has(p.g))groups.set(p.g,[]);groups.get(p.g).push(p);}
+function nest(){if(nestC)return nestC;const gp=D.settings.nestGap,mg=D.settings.sheetMg,out=new Map(),groups=new Map(),LN=lampCount();
+  /* a lamp's pieces go on the sheets once for each panel */
+  for(const p of G.pieces){if(!p.g)continue;if(!groups.has(p.g))groups.set(p.g,[]);for(let k=0;k<LN;k++)groups.get(p.g).push(p);}
   for(const [gid,ps] of groups){const g=gmap.get(gid),dir=DIRTEX.has(g?.tex),[SW,SH]=sheetOf(g);
     const list=ps.map(p=>{const Q=insetOf(p)||p.P;return {p,Q,k:nestKey(p,Q,dir)};}),R=nestList(list,dir,SW,SH,gp,mg);
     /* cut: the glass in the pieces as cut (after the lead or foil allowance, less any openings); waste: the rest of the glass taken */
     const used=ps.reduce((s,p)=>s+p.ar,0),cut=list.reduce((s,e)=>s+Math.max(0,Math.abs(area(e.Q))-(e.p.a-e.p.ar)),0);
     out.set(gid,{sheets:R.sheets.map(s=>({...s,items:s.items.map(it=>({...it,p:list[it.i].p}))})),dims:[SW,SH],used,cut,need:R.need,pct:R.need?Math.min(1,used/R.need):0,waste:R.need?clamp(1-cut/R.need,0,1):0,big:R.big});}
   return nestC=out;}
+/* One glass's pieces on its offcuts first (offs: {id, w along the grain, h}), then on SW x SH sheets. Each offcut is a small sheet
+   with the same gap, edge margin and grain as the full ones, on the same grid; pieces go largest first, each to the smallest offcut
+   where it fits (beside any already there), and the rest are nested on full sheets as nestList does. Items carry their piece (p). */
+function nestOffs(list,dir,SW,SH,gp,mg,offs){const r=gp/2,lo=mg-r,res=nestRes(SW,SH,gp),O=[];
+  for(const f of offSort(offs.slice())){const W=Math.floor((f.w-2*lo)/res+1e-6),H=Math.floor((f.h-2*lo)/res+1e-6);if(W>0&&H>0)O.push({f,W,H,S:null});}
+  list.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);const on=new Set();
+  const info=list.map((e,i)=>{const Q=e.Q;let A=0;for(let j=0,n=Q.length;j<n;j++){const a=Q[j],b=Q[(j+1)%n];A+=a[0]*b[1]-b[0]*a[1];}return {i,A:Math.abs(A),masks:nestAngles(Q,dir,e.p.ga).map(a=>nestMask(Q,a,res,r))};}).sort((a,b)=>b.A-a.A||a.i-b.i);
+  for(const {i,masks} of info)for(const o of O){if(!masks.some(M=>M.mw<=o.W&&M.mh<=o.H))continue;if(!o.S)o.S=nestSheet(o.W,o.H);const b=nestBest(o.S,masks,0);if(b){nestPut(o.S,b.M,b.x,b.y,i);on.add(i);break;}}
+  const sheets=O.filter(o=>o.S&&o.S.its.length).map(o=>{const items=o.S.its.map(t=>({...nestItem(list[t.i],t.M,lo+t.x*res-t.M.gx,lo+t.y*res-t.M.gy,t.i),p:list[t.i].p}));let mx=0,my=0;
+    for(const it of items){mx=Math.max(mx,it.x+it.w);my=Math.max(my,it.y+it.h);}return {w:o.f.w,h:o.f.h,items,cw:Math.min(o.f.w,mx+mg),ch:Math.min(o.f.h,my+mg),off:{...o.f}};});
+  const rest=list.filter((_,i)=>!on.has(i)),R=rest.length?nestList(rest,dir,SW,SH,gp,mg):{sheets:[],big:false};
+  sheets.push(...R.sheets.map(s=>({...s,items:s.items.map(it=>({...it,p:rest[it.i].p}))})));
+  return {sheets,need:sheets.reduce((s,sh)=>s+sh.cw*sh.ch,0),big:R.big};}
+/* The layout to cut from: nest(), with each glass's pieces on the offcuts in stock first (or, once the job is in Cutting, on the offcuts
+   it took). A glass with no offcuts, or none its pieces fit, is laid out exactly as nest() has it; with no stock this is nest() itself.
+   Costing (cutList) stays on nest(), so the quote doesn't move with the stock. */
+let nestSC=null;
+function nestS(){const N=nest(),t=D.job.take||null;if(nestSC&&nestSC.N===N&&nestSC.v===stockV&&nestSC.t===t)return nestSC.out;let out=N;const gp=D.settings.nestGap,mg=D.settings.sheetMg;
+  for(const [gid,n] of N){const g=gmap.get(gid),offs=g?offsFor(g):[];if(!offs.length)continue;const dir=DIRTEX.has(g.tex),list=[];
+    for(const sh of n.sheets)for(const it of sh.items){const Q=insetOf(it.p)||it.p.P;list.push({p:it.p,Q,k:nestKey(it.p,Q,dir)});}
+    const R=nestOffs(list,dir,n.dims[0],n.dims[1],gp,mg,offs);if(!R.sheets.some(s=>s.off))continue;
+    if(out===N)out=new Map(N);out.set(gid,{...n,sheets:R.sheets,need:R.need,pct:R.need?Math.min(1,n.used/R.need):0,waste:R.need?clamp(1-n.cut/R.need,0,1):0,big:R.big});}
+  nestSC={N,v:stockV,t,out};return out;}
+const offDims=f=>`${fmtN(f.w)} × ${fmt(f.h)}`;
 const needDims=s=>`${fmtN(s.ch)} × ${fmt(s.cw)}`;
 function bigText(n){const k=n.sheets.filter(s=>s.big).length,ok=n.sheets.length-k,bg=k===1?(n.sheets.find(s=>s.big).items[0].p.num?'piece '+n.sheets.find(s=>s.big).items[0].p.num+' is':'1 piece is'):k+' pieces are';
   return `${bg} larger than a ${dimsLabel(n.dims)} sheet${ok?'; order '+needTextOk(n)+' for the rest':''}`;}
 const needTextOk=n=>needText({...n,sheets:n.sheets.filter(s=>!s.big)});
-function needText(n){const part=n.sheets.filter(s=>!s.big&&s.cw*s.ch<s.w*s.h*.9),full=n.sheets.length-part.length;
-  return [full?`${full} sheet${full>1?'s':''}`:'',...part.map(needDims)].filter(Boolean).join(' + ');}
+function needText(n){const S=n.sheets.filter(s=>!s.off),part=S.filter(s=>!s.big&&s.cw*s.ch<s.w*s.h*.9),full=S.length-part.length,k=n.sheets.length-S.length;
+  return [full?`${full} sheet${full>1?'s':''}`:'',...part.map(needDims),k?`${k} offcut${k>1?'s':''} from stock`:''].filter(Boolean).join(' + ');}
 /* Cutting order for one sheet. Glass breaks cleanly only along a score that runs edge to edge, so the sheet is first broken into
    strips along straight lines that pass between the pieces, each strip into smaller ones the same way, and so on; the pieces are
    then cut out of what is left, strip by strip from one edge. Breaks run the way that gives the most of them. (A straight edge-to-edge
@@ -3021,13 +3201,13 @@ function cutPlan(sh){if(sh.plan)return sh.plan;const breaks=[],order=[],locks=[]
 /* Plain notes for pieces on a sheet that lock together, and the same for the Sheets view naming the glass and sheet. */
 function lockNotes(sh,where){const and=L=>L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:String(L[0]);
   return [...new Set(cutPlan(sh).locks.map(l=>`Pieces ${and([l.it,...l.with].map(t=>t.p.num).sort((a,b)=>a-b))} lock together on ${where||'this sheet'}: cut ${l.it.p.num} with relief cuts, or move them apart.`))];}
-function lockHint(){const N=nest(),out=[];
+function lockHint(){const N=nestS(),out=[];
   for(const g of D.glass){const n=N.get(g.id);if(n)n.sheets.forEach((s,i)=>out.push(...lockNotes(s,n.sheets.length>1?`${g.name} sheet ${i+1}`:`the ${g.name} sheet`)));}
   return out.slice(0,2).join(' ')+(out.length>2?` And ${out.length-2} more like this.`:'');}
 /* Sheets are laid out in inches. The rows are broken wherever gives the largest fit on this stage (a phone gets its sheets side by side
    when that is bigger than one tall column). Each glass's title is 13 screen px tall, so the room above a sheet for it, and so the gap
    between rows, is worked out from the scale the layout takes when fitted: it stays put while zooming. */
-function sheetLayout(){const N=nest(),blocks=[];
+function sheetLayout(){const N=nestS(),blocks=[];
   for(const g of D.glass){const n=N.get(g.id);if(!n)continue;blocks.push({g,n,w:n.sheets.reduce((s,sh)=>s+sh.w,0)+1.5*(n.sheets.length-1),h:Math.max(...n.sheets.map(s=>s.h))});}
   if(!blocks.length)return {groups:[],bounds:[0,0,D.panel.w,D.panel.h]};
   const run=(pad,target)=>{const groups=[];let x=0,y=0,rowH=0,maxX=0;
@@ -3050,11 +3230,13 @@ function drawSheets(c,dpr,w,h){const L=sheetLayout(),s=view.s;
         c.lineWidth=1.5/s;c.strokeStyle='#111114';c.stroke(pa);}
       if(ui.nums){const pl=cutPlan(sh);c.save();c.setLineDash([3/s,3/s]);c.lineWidth=1.2/s;c.strokeStyle=C.err;for(const b of pl.breaks){c.beginPath();c.moveTo(b.x0,b.y0);c.lineTo(b.x1,b.y1);c.stroke();}c.restore();}
       if(!sh.big&&sh.cw*sh.ch<sh.w*sh.h*.995){c.setLineDash([6/s,4/s]);c.lineWidth=1.5/s;c.strokeStyle=C.acc;c.strokeRect(0,0,sh.cw,sh.ch);c.setLineDash([]);}
-      c.lineWidth=1.5/s;c.strokeStyle=sh.big?C.err:'#55555c';c.strokeRect(0,0,sh.w,sh.h);c.restore();}}
+      c.lineWidth=(sh.off?2.5:1.5)/s;c.strokeStyle=sh.big?C.err:sh.off?C.acc:'#55555c';c.strokeRect(0,0,sh.w,sh.h);c.restore();}}
   c.setTransform(dpr,0,0,dpr,0,0);c.textBaseline='middle';
   const fitT=(t,mw)=>{if(c.measureText(t).width<=mw)return t;while(t.length>3&&c.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…';};
   for(const gr of L.groups){const [lx,ly]=S([gr.x,gr.y+gr.pad]),nx=Math.min(...L.groups.filter(o=>o.y===gr.y&&o.x>gr.x).map(o=>S([o.x,0])[0]-8),w-10),mw=Math.max(80,gr.w*s,nx-lx);c.textAlign='left';c.textBaseline='bottom';
-    c.font='700 13px Archivo, system-ui, sans-serif';c.fillStyle=gr.n.big?C.err:C.ink;c.fillText(fitT(`${gr.g.name} · ${dimsLabel(gr.n.dims)} · ${needText(gr.n)} · offcuts ${Math.round(gr.n.waste*100)}% of layout${gr.n.big?' · piece too big for a sheet':''}${DIRTEX.has(gr.g.tex)?' · grain ↔':''}`,mw),lx,ly-6);c.textBaseline='middle';
+    c.font='700 13px Archivo, system-ui, sans-serif';c.fillStyle=gr.n.big?C.err:C.ink;const stk=stockTxt(stockOf(glassKey(gr.g)),dimK(gr.n.dims));c.fillText(fitT(`${gr.g.name} · ${dimsLabel(gr.n.dims)} · ${needText(gr.n)} · offcuts ${Math.round(gr.n.waste*100)}% of layout${gr.n.big?' · piece too big for a sheet':''}${DIRTEX.has(gr.g.tex)?' · grain ↔':''}${stk?' · in stock: '+stk:''}`,mw),lx,ly-6);
+    c.font='600 11px Archivo, system-ui, sans-serif';c.fillStyle=C.acc;c.textBaseline='top';for(const sh of gr.sheets)if(sh.off){const [ox,oy]=S([sh.x,sh.y+sh.h]);c.fillText(fitT(`Offcut ${offDims(sh.off)}${sh.off.note?' · '+sh.off.note:''}`,Math.max(60,sh.w*s+40)),ox,oy+4);}
+    c.textBaseline='middle';
     c.textAlign='center';for(const sh of gr.sheets)for(const it of sh.items){const cx=sh.x+it.x+(it.lx??it.w/2),cy=sh.y+it.y+(it.ly??it.h/2),[qx,qy]=S([cx,cy]),fs=clamp(Math.min(it.w,it.h)*s*.35,9,14);
       if(Math.min(it.w,it.h)*s<14)continue;c.font=`800 ${fs}px Archivo, system-ui, sans-serif`;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.fillStyle='#fff';c.strokeText(it.p.num,qx,qy);c.fillText(it.p.num,qx,qy);
       const sq=ui.nums&&cutPlan(sh).seq.get(it);if(sq&&Math.min(it.w,it.h)*s>=30){const by=qy+fs*.6+8,r=7.5;c.beginPath();c.arc(qx,by,r,0,7);c.fillStyle=C.err;c.fill();c.lineWidth=1.5;c.strokeStyle='#fff';c.stroke();
@@ -3069,7 +3251,7 @@ async function saveFile(name,data,mime){
   if(window.claude){const d=await dls();if(!d){toast('Downloads aren’t available in this view.');return;}
     try{await d.save({filename:name,data});toast('Saved '+name);}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file'+(e&&e.message?': '+e.message:'.'));}return;}
   const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Saved '+name);}
-function saveProject(){snapHist('save');const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();saveFile(slug()+'.json',JSON.stringify(d,null,1),'application/json');}
+function saveProject(){snapHist('save');jobSync();const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();saveFile(slug()+'.json',JSON.stringify(d,null,1),'application/json');}
 function asc(s){return String(s).replace(/×/g,'x').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/°/g,' deg').replace(/²/g,'2').replace(/[^\x20-\x7e]/g,'?');}
 const pesc=s=>asc(s).replace(/[\\()]/g,m=>'\\'+m);
 function tw(s,size){let w=0;for(const ch of asc(s))w+=/[0-9]/.test(ch)?.556:ch===' '?.278:/[A-Z]/.test(ch)?.68:/[ilj.,:;'|!]/.test(ch)?.26:/[mwMW]/.test(ch)?.85:.53;return w*size;}
@@ -3080,7 +3262,7 @@ function layWrap(s,size,maxW){const out=[],lim=maxW*72;let line='';const w=x=>tw
     while(w(wd)>lim&&wd.length>1){let n=wd.length-1;while(n>1&&w(wd.slice(0,n))>lim)n--;out.push(wd.slice(0,n));wd=wd.slice(n);}line=wd;}
   if(line)out.push(line);return out;}
 function buildPDF(dry){
-  const st=D.settings,{T,b,m,ms,mt,mb,ov,PW,PH}=layout(),gap=gapW(),V=G.V,f=v=>(+v).toFixed(2),pages=[];let o=null,ph=0;
+  const st=D.settings,{T,b,m,ms,mt,mb,ov,PW,PH}=layout(),gap=gapW(),V=G.V,LN=lampCount(),f=v=>(+v).toFixed(2),pages=[];let o=null,ph=0;
   const page=(w,h)=>{o=[];ph=h;pages.push({w,h,o});};
   const rgb=hex=>{const n=parseInt(hex.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ');};
   const text=(x,y,str,size,bold,al)=>{let X=x*72;const w=tw(str,size)*(bold?1.06:1);if(al==='c')X-=w/2;else if(al==='r')X-=w;o.push(`BT /${bold?'F2':'F1'} ${size} Tf ${f(X)} ${f((ph-y)*72)} Td (${pesc(str)}) Tj ET`);};
@@ -3093,7 +3275,8 @@ function buildPDF(dry){
   /* cover */
   page(PW,PH);
   text(m,m+0.2,name,20,true);
-  text(m,m+0.5,`${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel, ${G.pieces.length} pieces, ${method}, ${gapLabel()} gap`,10);
+  if(LN>1)layWrap(`One ${lampUnit()} of a ${lampTxt()}: cut x${LN}, ${G.pieces.length} pieces each (${G.pieces.length*LN} in all), ${method}, ${gapLabel()} gap.`,9,PW-2*m-1.3).slice(0,2).forEach((l,i)=>text(m,m+.5+i*.16,l,9));
+  else text(m,m+0.5,`${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel, ${G.pieces.length} pieces, ${method}, ${gapLabel()} gap`,10);
   /* sections (when more than one) and reinforcing bars: sizes on the cover, outlines and letters on the drawings, bars listed */
   const SC=G.secs,nsec=SC.length>1,BR=barsOf(),divL=G.divs.map(d=>[d.a,d.b]),segL=(X,Y,L)=>L.map(d=>d.map((q,i)=>`${X(q[0])} ${Y(q[1])} ${i?'l':'m'}`).join(' ')).join('\n');
   if(nsec)layWrap(`Built in ${SC.length} sections, each with its own border came: `+SC.map(sc=>`${sc.name} ${fmtN(sc.w)} x ${fmt(sc.h)}`).join(', ')+'.',9,PW-2*m-1.3).slice(0,2).forEach((l,i)=>text(m,m+.72+i*.16,l,9));
@@ -3121,7 +3304,21 @@ function buildPDF(dry){
     if(nsec)SC.forEach(sc=>ln(`Section ${sc.name}: ${fmtN(sc.w)} x ${fmt(sc.h)}, ${G.pieces.filter(p=>p.sec===sc.i).length} pieces, ${fmt(sc.per)} around`));
     BR.forEach(x=>ln(`Bar ${x.n}${nsec?', section '+SC[x.sec].name:''}, ${fmt(x.len)}${x.lead?', soldered along a lead line':', straight across'}`));
     y+=.25;if(y>PH-m-.6){page(PW,PH);y=m+.3;}}
-  text(m,y,'Pieces',11,true);y+=.24;const colW=(PW-2*m)/4;let col=0,y0p=y;
+  /* a lamp: the lamp from the side and from above, its joints drawn, beside the sizes and angles to check while putting it together */
+  if(LN>1){if(y>PH-m-2.2){page(PW,PH);y=m+.3;}text(m,y,`Putting the lamp together`,11,true);y+=.2;
+    const g=lampGeom(D.panel.shape,D.panel.lamp),Lp=D.panel.lamp,cone=D.panel.shape==='cone',bx=1.3,k=bx/Math.max(2*Math.max(g.rt,g.rb)/(cone?1:Math.cos(Math.PI/LN)),Lp.ht),y0=y+.12,X=v=>f(v*72),Y=v=>f((ph-v)*72);
+    const R0=cone?g.rt:g.Rt,R1=cone?g.rb:g.Rb,A=[...Array(LN)].map((_,i)=>(i+.5)*TAU/LN),c1=m+bx/2,c2=m+bx*1.5+.35,cy=y0+bx/2;
+    o.push('0.2 0.2 0.22 RG 0.8 w 1 j 1 J');
+    /* from the side, a panel (or a section's middle) facing you: the outline, and the joints on the near side */
+    const vis=A.filter(a=>Math.cos(a)>-1e-9),xs0=vis.map(a=>R0*Math.sin(a)),xs1=vis.map(a=>R1*Math.sin(a)),hw0=cone?g.rt:Math.max(...xs0),hw1=cone?g.rb:Math.max(...xs1);
+    o.push(`${X(c1-hw0*k)} ${Y(y0)} m ${X(c1+hw0*k)} ${Y(y0)} l ${X(c1+hw1*k)} ${Y(y0+Lp.ht*k)} l ${X(c1-hw1*k)} ${Y(y0+Lp.ht*k)} l h S`);
+    o.push('0.4 w '+vis.map(a=>`${X(c1+R0*Math.sin(a)*k)} ${Y(y0)} m ${X(c1+R1*Math.sin(a)*k)} ${Y(y0+Lp.ht*k)} l`).join(' ')+' S 0.8 w');
+    /* from above: both rims and the joints between them */
+    const rim=R=>cone?[...Array(48)].map((_,i)=>[R*Math.sin(i*TAU/48),R*Math.cos(i*TAU/48)]):A.map(a=>[R*Math.sin(a),R*Math.cos(a)]),poly=Q=>Q.map((q,i)=>`${X(c2+q[0]*k)} ${Y(cy+q[1]*k)} ${i?'l':'m'}`).join(' ')+' h S';
+    o.push(poly(rim(R0))+' '+poly(rim(R1)));o.push('0.4 w '+A.map(a=>`${X(c2+R0*Math.sin(a)*k)} ${Y(cy+R0*Math.cos(a)*k)} m ${X(c2+R1*Math.sin(a)*k)} ${Y(cy+R1*Math.cos(a)*k)} l`).join(' ')+' S 0 G 0 g');
+    text(c1,y0+bx+.17,'From the side',7,false,'c');text(c2,y0+bx+.17,'From above',7,false,'c');
+    let ty=y0+.02;const tx=m+bx*2+.75;lampNotes().forEach(t=>layWrap(t,8,PW-m-tx).forEach(l=>{text(tx,ty,l,8);ty+=.15;}));y=Math.max(y0+bx+.45,ty+.2);}
+  text(m,y,LN>1?`Pieces: cut each ${LN} times`:'Pieces',11,true);y+=.24;const colW=(PW-2*m)/4;let col=0,y0p=y;
   G.pieces.forEach(p=>{if(y>PH-m){col++;y=y0p;if(col>3){page(PW,PH);col=0;y=y0p=m+.3;}}text(m+col*colW,y,`${p.num}  ${p.g?gname(p.g):'no glass'}${nsec?', section '+SC[p.sec].name:''}`,8);y+=.17;});
   if(dry)return pages.length;
   /* full-size tiles */
@@ -3155,7 +3352,7 @@ function buildPDF(dry){
     if(r<T.nr-1)text(ms+T.cw/2,cb+.17,`Bottom edge joins tile ${tname(r+1,c)}`,7,false,'c');
     if(c>0)textUp(ms/2,mt+T.ch/2,`Left edge joins tile ${tname(r,c-1)}`,7);
     if(c<T.nc-1)textUp(T.pw-ms/2,mt+T.ch/2,`Right edge joins tile ${tname(r,c+1)}`,7);
-    text(ms,.33,`${name}: ${kind==='cartoon'?'cartoon (layout copy)':'cutting pattern'}`,9,true);
+    text(ms,.33,`${name}: ${kind==='cartoon'?'cartoon (layout copy)':'cutting pattern'}${LN>1?`, one ${lampUnit()}: cut x${LN}`:''}`,9,true);
     text(T.pw-ms,.33,`Tile ${tname(r,c)}: row ${String.fromCharCode(65+r)}, column ${c+1} (of ${T.nr} x ${T.nc})`,9,true,'r');
     /* calibration square and instructions in the bottom margin */
     const sy=cb+.3;o.push(`0 G 0.8 w ${f(ms*72)} ${f((ph-sy-cal)*72)} ${f(cal*72)} ${f(cal*72)} re S`);text(ms+cal/2,sy+cal/2+.05,calL,9,true,'c');
@@ -3167,13 +3364,13 @@ function buildPDF(dry){
     {const nt=[nsec?'Heavy lines: where the sections join (each section has its own border came).':'',kind==='cartoon'&&BR.length?'Grey dashes: reinforcing bars.':'',kind==='cartoon'&&D.notes.length?'Blue text: notes.':''].filter(Boolean).join(' ');if(nt)text(tx2,sy+(many?.96:.81),nt,7.5);}
     if(many){const cs=Math.min(.16,1/T.nc,.85/T.nr),mx=T.pw-ms-cs*T.nc,my=sy;for(let rr=0;rr<T.nr;rr++)for(let cc=0;cc<T.nc;cc++){const here=rr===r&&cc===c;o.push(`${here?'0.14 0.28 0.84':'0.9 0.9 0.92'} rg 0.6 G 0.4 w ${f((mx+cc*cs)*72)} ${f((ph-my-(rr+1)*cs)*72)} ${f(cs*72)} ${f(cs*72)} re B 0 g 0 G`);}
       text(T.pw-ms,my+T.nr*cs+.15,'Tile map',7,false,'r');}}
-  if(st.pdfLayouts){const N=nest(),cells=[],tint=hex=>rgb(hex).split(' ').map(v=>(.45+.55*v).toFixed(3)).join(' ');for(const g of D.glass){const n=N.get(g.id);if(n)n.sheets.forEach((s,i)=>cells.push({g,s,i,n:n.sheets.length}));}
+  if(st.pdfLayouts){const N=nestS(),cells=[],tint=hex=>rgb(hex).split(' ').map(v=>(.45+.55*v).toFixed(3)).join(' ');for(const g of D.glass){const n=N.get(g.id);if(n)n.sheets.forEach((s,i)=>cells.push({g,s,i,n:n.sheets.length}));}
     const cw=(PW-2*m)/2,chh=(PH-2*m-0.4)/2;
     cells.forEach((cel,ci)=>{if(ci%4===0){page(PW,PH);text(m,m-.1,`${name}: glass sheet layouts`,11,true);text(m,PH-m+0.25,'Red #: cutting order. Break the sheet along the red dashed lines first (each runs edge to edge), then cut the pieces out strip by strip.',7.5,false);}
       const col=ci%2,row=(ci%4)>>1,ox=m+col*cw,oy=m+0.3+row*chh,k=Math.min((cw-0.3)/cel.s.w,(chh-0.6)/cel.s.h),X=x=>f((ox+x*k)*72),Y=y=>f((ph-(oy+0.3+y*k))*72);
       const part=!cel.s.big&&cel.s.cw*cel.s.ch<cel.s.w*cel.s.h*.995;
       /* the heading wraps to at most two lines inside its column, shrinking if it still does not fit */
-      {const hd=`${cel.g.name}, ${cel.s.big?'oversize':dimsLabel([cel.s.w,cel.s.h])} sheet ${cel.i+1} of ${cel.n}${part?`: cut ${needDims(cel.s)}`:''}${DIRTEX.has(cel.g.tex)?' (grain left to right)':''}`,hw=cw-.2;
+      {const hd=`${cel.g.name}, ${cel.s.off?`offcut ${offDims(cel.s.off)} from stock${cel.s.off.note?' ('+cel.s.off.note+')':''},`:cel.s.big?'oversize':dimsLabel([cel.s.w,cel.s.h])} sheet ${cel.i+1} of ${cel.n}${part?`: cut ${needDims(cel.s)}`:''}${DIRTEX.has(cel.g.tex)?' (grain left to right)':''}`,hw=cw-.2;
         let hs=9,hl=layWrap(hd,hs,hw);while(hl.length>2&&hs>6){hs-=.5;hl=layWrap(hd,hs,hw);}
         if(hl.length>2){hl=hl.slice(0,2);let t=hl[1];while(t.length>1&&tw(t+'...',hs)*1.06>hw*72)t=t.slice(0,-1);hl[1]=t+'...';}
         hl.forEach((l,li)=>text(ox,oy+0.12-(hl.length-1-li)*.12,l,hs,true));}
@@ -3207,7 +3404,7 @@ function buildKeyPDF(){const st=D.settings,f=v=>(+v).toFixed(2),pages=[],b=desig
   const wrap=(s,size,w)=>{const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(tw(t,size)>w*72&&line){out.push(line);line=word;}else line=t;}if(line)out.push(line);return out;};
   const name=D.name||'Untitled panel',groups=D.glass.map(g=>({g,ps:G.pieces.filter(p=>p.g===g.id)})).filter(x=>x.ps.length),un=G.pieces.filter(p=>!p.g);
   page();text(m,m+.25,name,18,true);
-  text(m,m+.5,`Numbered pattern and colour key: ${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel, ${G.pieces.length} pieces, ${st.method==='foil'?'copper foil':'lead came'}. Not to scale.`,9);
+  text(m,m+.5,`Numbered pattern and colour key: ${lampCount()>1?`one ${lampUnit()} of ${lampCount()} alike (cut each piece x${lampCount()})`:`${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel`}, ${G.pieces.length} pieces, ${st.method==='foil'?'copper foil':'lead came'}. Not to scale.`,9);
   const keyH=Math.min(PH*.45,1.2+.37*(groups.length+(un.length?1:0))),top=m+.75,boxW=PW-2*m,boxH=PH-top-m-keyH,k=Math.min(boxW/bw,boxH/bh),ox=m+(boxW-bw*k)/2;
   const X=x=>f((ox+(x-b[0])*k)*72),Y=y=>f((ph-(top+(y-b[1])*k))*72);
   G.pieces.forEach(p=>o.push(`${p.g?tint(gcol(p.g)):'1 1 1'} rg ${ring(p.P,X,Y)} ${p.holes.map(hh=>ring(hh,X,Y)).join(' ')} f*`));
@@ -3239,18 +3436,20 @@ function cutParts(){const how=D.settings.cutLay,parts=[],frames=[],labels=[],sp=
       s.items.forEach(it=>parts.push({p:it.p,Q:it.poly.map(q=>[q[0]+it.x+x0,q[1]+it.y+.45]),at:[x0+it.x+(it.lx??it.w/2),.45+it.y+(it.ly??it.h/2)],g:g.id}));x0+=s.w+1;y1=Math.max(y1,s.h+1.2);});}
     const un=cut.filter(p=>!p.g);if(un.length)shelf(un,null,title('No glass chosen',un.length),y1,Math.max(W,x0-1));}
   else{let y=0;for(const g of D.glass){const ps=cut.filter(p=>p.g===g.id);y=shelf(ps,g.id,title(g.name,ps.length),y,W);}const un=cut.filter(p=>!p.g);shelf(un,null,title('No glass chosen',un.length),y,W);}
+  /* a lamp: one panel's pieces, with a note to cut them n times; laid out on the sheets, every panel's pieces are there */
+  const LN=lampCount();if(LN>1)labels.unshift({x:0,y:-.35,t:how==='sheets'?`Lamp: the sheets hold the pieces of all ${LN} ${lampUnit()}s`:`Lamp: one ${lampUnit()}. Cut every piece ×${LN}`,g:null});
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const grow=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);};
   parts.forEach(pt=>pt.Q.forEach(q=>grow(q[0],q[1])));frames.forEach(fr=>{grow(fr.x,fr.y);grow(fr.x+fr.w,fr.y+fr.h);});labels.forEach(l=>{grow(l.x,l.y-.2);grow(l.x+tw(l.t,14.4)/72,l.y);});
   if(how==='place'){grow(0,0);grow(D.panel.w,D.panel.h);}
   return {parts,frames,labels,b:[x0-.25,y0-.25,x1+.25,y1+.25]};}
 const layerName=g=>g?('GLASS-'+(gmap.get(g)?.name||g)).toUpperCase().replace(/[^A-Z0-9-]+/g,'_').replace(/_+$/,'').slice(0,31):'NO_GLASS';
 function cutStroke(g){if(!g)return '#000000';const n=parseInt(gcol(g).slice(1),16),r=n>>16&255,gg=n>>8&255,bl=n&255,lum=(.3*r+.59*gg+.11*bl)/255;if(lum<.7)return gcol(g);const k=.55/lum;return '#'+[r,gg,bl].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('');}
-function buildSVG(){const {parts,frames,labels,b}=cutParts(),mm=metric(),U=mm?25.4:1,u=mm?'mm':'in',n=v=>(v*U).toFixed(mm?3:4),bw=b[2]-b[0],bh=b[3]-b[1];
-  let s=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(bw)}${u}" height="${n(bh)}${u}" viewBox="${n(b[0])} ${n(b[1])} ${n(bw)} ${n(bh)}">\n<title>${esc(D.name)} cutting pattern</title>\n<desc>${esc(allowText())} Shapes are true size; units are ${mm?'millimetres':'inches'}. Layout: ${esc(CUTLAY[D.settings.cutLay].toLowerCase())}.</desc>\n`;
+function buildSVG(){const seen=new Map(),{parts,frames,labels,b}=cutParts(),mm=metric(),U=mm?25.4:1,u=mm?'mm':'in',n=v=>(v*U).toFixed(mm?3:4),bw=b[2]-b[0],bh=b[3]-b[1];
+  let s=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(bw)}${u}" height="${n(bh)}${u}" viewBox="${n(b[0])} ${n(b[1])} ${n(bw)} ${n(bh)}">\n<title>${esc(D.name)} cutting pattern</title>\n<desc>${esc(allowText())} Shapes are true size; units are ${mm?'millimetres':'inches'}. Layout: ${esc(CUTLAY[D.settings.cutLay].toLowerCase())}.${lampCount()>1?esc(` A lamp of ${lampCount()} ${lampUnit()}s alike: ${D.settings.cutLay==='sheets'?'the sheets hold every '+lampUnit()+'’s pieces':'cut every piece ×'+lampCount()}.`):''}</desc>\n`;
   if(frames.length)s+=`<g id="sheets" inkscape:groupmode="layer" inkscape:label="Glass sheets" fill="none" stroke="#999999" stroke-width="${n(.01)}" stroke-dasharray="${n(.1)} ${n(.06)}">\n`+frames.map(fr=>`<rect x="${n(fr.x)}" y="${n(fr.y)}" width="${n(fr.w)}" height="${n(fr.h)}"/>\n`).join('')+'</g>\n';
   for(const g of [...D.glass.map(g=>g.id),null]){const ps=parts.filter(pt=>pt.g===g);if(!ps.length)continue;
     s+=`<g id="${layerName(g).toLowerCase()}" inkscape:groupmode="layer" inkscape:label="${esc(g?gname(g):'No glass chosen')}" fill="none" stroke="${cutStroke(g)}" stroke-width="${n(.01)}">\n`;
-    ps.forEach(pt=>s+=`<path id="piece-${pt.p.num}" d="M${pt.Q.map(q=>n(q[0])+' '+n(q[1])).join(' L')} Z"/>\n`);s+='</g>\n';}
+    ps.forEach(pt=>{const k=(seen.get(pt.p.num)||0)+1;seen.set(pt.p.num,k);s+=`<path id="piece-${pt.p.num}${k>1?'-'+k:''}" d="M${pt.Q.map(q=>n(q[0])+' '+n(q[1])).join(' L')} Z"/>\n`;});s+='</g>\n';}
   s+=`<g id="numbers" inkscape:groupmode="layer" inkscape:label="Piece numbers" font-family="Helvetica, Arial, sans-serif" font-size="${n(.2)}" text-anchor="middle" fill="#000000">\n`;
   parts.forEach(pt=>s+=`<text x="${n(pt.at[0])}" y="${n(pt.at[1]+.07)}">${pt.p.num}</text>\n`);s+='</g>\n';
   if(labels.length)s+=`<g id="labels" inkscape:groupmode="layer" inkscape:label="Labels" font-family="Helvetica, Arial, sans-serif" font-size="${n(.2)}" font-weight="bold" fill="#000000">\n`+labels.map(l=>`<text x="${n(l.x)}" y="${n(l.y)}">${esc(l.t)}</text>\n`).join('')+'</g>\n';
@@ -3259,6 +3458,7 @@ function buildSVG(){const {parts,frames,labels,b}=cutParts(),mm=metric(),U=mm?25
 function buildDXF(){const {parts,frames,labels,b}=cutParts(),mm=metric(),U=mm?25.4:1,L=[],add=(...a)=>a.forEach(v=>L.push(String(v))),n=v=>(+v*U).toFixed(mm?3:4),H=b[3];
   const poly=(layer,P)=>{add(0,'POLYLINE',8,layer,66,1,70,1,10,0,20,0,30,0);P.forEach(q=>add(0,'VERTEX',8,layer,10,n(q[0]),20,n(H-q[1]),30,0));add(0,'SEQEND',8,layer);};
   const txt=(layer,x,y,t,al)=>add(0,'TEXT',8,layer,10,n(x),20,n(H-y),30,0,40,n(.2),1,asc(t),...(al?[72,1,73,2,11,n(x),21,n(H-y),31,0]:[]));
+  if(lampCount()>1)add(999,asc(`Leadline lamp: ${lampCount()} ${lampUnit()}s alike. ${D.settings.cutLay==='sheets'?'The sheets hold the pieces of every '+lampUnit()+'.':'Cut every piece x'+lampCount()+'.'}`));
   add(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,mm?4:1,9,'$MEASUREMENT',70,mm?1:0,0,'ENDSEC',0,'SECTION',2,'ENTITIES');
   frames.forEach(fr=>poly('SHEETS',[[fr.x,fr.y],[fr.x+fr.w,fr.y],[fr.x+fr.w,fr.y+fr.h],[fr.x,fr.y+fr.h]]));
   parts.forEach(pt=>{poly(layerName(pt.g),pt.Q);txt('NUMBERS',pt.at[0],pt.at[1],String(pt.p.num),true);});
@@ -3439,8 +3639,9 @@ const litNow=()=>lightNow().L;
 function shadeHex(hex,f){const n=parseInt(hex.slice(1),16);return 'rgb('+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*f)).join(',')+')';}
 let prevC=null;
 const prevSig=(L,scn=D.proposal.scene)=>litSig()+'|'+L+'|'+tileGen+'|'+scn+'|'+JSON.stringify([D.proposal.finish,D.proposal.came,D.proposal.sun])+'|'+[D.settings.foilW,D.settings.foilGap,D.settings.came,D.settings.edge,D.settings.edgeW,D.settings.rebarAt].join();
-function renderPreview(k,L,scn=D.proposal.scene){L=LIGHTS[L]?L:'day';if(!SCENES[scn])scn='plain';const sig=prevSig(L,scn);if(prevC&&prevC.G===G&&prevC.sig===sig&&prevC.k===k)return prevC;
-  const LN=lightNow(scn),sc=SCENES[scn];
+/* inside: for the 3D lamp, a picture of the glass lit evenly from behind (no sun, no hot spot): the 3D view lights it from its bulb */
+function renderPreview(k,L,scn=D.proposal.scene,inside=false){L=LIGHTS[L]?L:'day';if(!SCENES[scn])scn='plain';const sig=prevSig(L,scn)+(inside?'|in':'');if(prevC&&prevC.G===G&&prevC.sig===sig&&prevC.k===k)return prevC;
+  const LN=inside?{L,t:[1,1,1],hs:null}:lightNow(scn),sc=SCENES[scn];
   const b=designBounds(),P=D.panel,night=L==='night',w=Math.max(1,Math.ceil((b[2]-b[0])*k)),h=Math.max(1,Math.ceil((b[3]-b[1])*k)),t=document.createElement('canvas');t.width=w;t.height=h;
   const g=t.getContext('2d'),pp=panelPath();g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);g.lineCap='round';g.lineJoin='round';
   for(const p of G.pieces){const gl=p.g&&gmap.get(p.g);g.fillStyle=gl?lightCol(gl.color,gl.tex,L):night?'#2a2622':L==='warm'?'#fbf1e2':'#f4f7f8';g.fill(p.path,'evenodd');const tx=gl&&glassPat(gl,p.num);
@@ -3455,7 +3656,7 @@ function renderPreview(k,L,scn=D.proposal.scene){L=LIGHTS[L]?L:'day';if(!SCENES[
   /* the light: a soft hot spot behind the glass (where the sun is, with the sun on), or the room's light glancing off it at night */
   const hs=LN.hs,cx=P.w*(hs?hs.x:L==='warm'?.5:.36),cy=P.h*(hs?hs.y:L==='warm'?.62:.26),R=Math.hypot(P.w,P.h)*(hs?.6+.3*hs.a:.85),gr=g.createRadialGradient(cx,cy,0,cx,cy,R);
   if(night){gr.addColorStop(0,'rgba(255,226,190,.16)');gr.addColorStop(.6,'rgba(255,226,190,0)');}else{gr.addColorStop(0,`rgba(255,255,255,${hs?hs.a:.7})`);gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.3)');}
-  g.save();g.globalCompositeOperation=night?'screen':'soft-light';g.fillStyle=gr;for(const p of G.pieces)g.fill(p.path,'evenodd');g.restore();
+  if(!inside){g.save();g.globalCompositeOperation=night?'screen':'soft-light';g.fillStyle=gr;for(const p of G.pieces)g.fill(p.path,'evenodd');g.restore();}
   /* lead lines at their finished width in the chosen finish, kept inside the panel; the border (and section came) at its own width and colour */
   const fin=FINISH[D.proposal.finish]||FINISH.black,cm=D.settings.edge!=='none'&&D.proposal.came!=='match'&&CAMEC[D.proposal.came]||fin,lf=night?.95:L==='warm'?.78:.72,
     metal=(M,w,draw)=>{g.strokeStyle=shadeHex(M.c,lf);g.lineWidth=w;draw();g.save();g.translate(-w*.13,-w*.13);g.strokeStyle=M.hi;g.globalAlpha=night?.32:.24;g.lineWidth=w*.3;draw();g.restore();};
@@ -3475,12 +3676,99 @@ function drawPreview(c,dpr,w,h){const scn=SCENES[D.proposal.scene]?D.proposal.sc
   const k=Math.min(Math.pow(2,Math.ceil(Math.log2(Math.max(s*dpr,1))*2)/2),Math.sqrt(6e6/(bw*bh))),R=renderPreview(k,L,scn),[x,y]=S([b[0],b[1]]);
   c.save();if(L==='night'){c.shadowColor='rgba(255,200,140,.12)';c.shadowBlur=34;}else{c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=22;c.shadowOffsetY=5;}c.imageSmoothingQuality='high';c.drawImage(R.cv,x,y,bw*s,bh*s);c.restore();}
 
+/* ---------- 3D lamp ----------
+   The lamp put together: every panel (or cone section) is the one panel's lit picture (renderPreview, warm light behind, nothing
+   seen through it) laid on its place with the true geometry of lampGeom. A faceted panel maps rigidly onto its face; a cone section
+   is rolled onto the cone, each point keeping its distance from the apex and its arc length. A warm bulb in the middle lights each
+   point by its distance and the angle the light meets the glass; inside surfaces (seen through the openings) show dimmer.
+   WebGL draws it; without WebGL a 2D canvas draws the same triangles back to front. Drag turns it, the wheel or + and − zoom. */
+function lampMesh(shape,L,rows=6,cols=4){const g=lampGeom(shape,L),n=L.n,cone=shape==='cone',pos=[],nrm=[],pat=[],tri=[];
+  const big=Math.max(g.rt,g.rb),sm=Math.min(g.rt,g.rb),sinA=cone?(big-sm)/g.sl:0,cosA=cone?L.ht/g.sl:0,yA=cone?L.ht/2+g.R1*cosA:0,tc=Math.atan2(big-sm,L.ht),sg=g.flip?-1:1;
+  /* where pattern point q of panel i sits on the lamp (y up, the lamp's middle at 0), and the outward normal there */
+  const at3=(q,i)=>{if(!cone){const t=q[1]/g.h,u=q[0]-g.w/2,ph=TAU*i/n,c=Math.cos(ph),s=Math.sin(ph),r=g.rt+(g.rb-g.rt)*t;
+      return [[r*c+u*s,L.ht/2-L.ht*t,r*s-u*c],[Math.cos(g.tilt)*c,Math.sin(g.tilt),Math.cos(g.tilt)*s]];}
+    const qy=g.flip?g.h-q[1]:q[1],dx=q[0]-g.w/2,dy=qy-g.ay,R=Math.hypot(dx,dy),ps=TAU*i/n-Math.atan2(dx,dy)*TAU/g.all,r=R*sinA,c=Math.cos(ps),s=Math.sin(ps);
+    return [[r*c,sg*(yA-R*cosA),r*s],[Math.cos(tc)*c,sg*Math.sin(tc),Math.cos(tc)*s]];};
+  const grid=(u,v)=>cone?g.at(g.R1+(g.R2-g.R1)*v,-g.th/2+g.th*u):lerp(lerp(g.TL,g.TR,u),lerp(g.BL,g.BR,u),v);
+  for(let i=0;i<n;i++){const o=pos.length;
+    for(let j=0;j<=rows;j++)for(let k=0;k<=cols;k++){const q=grid(k/cols,j/rows),[P,N]=at3(q,i);pos.push(P);nrm.push(N);pat.push(q);}
+    for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){const a=o+j*(cols+1)+k,b=a+1,d=a+cols+1,c=d+1;
+      for(const t of [[a,b,c],[a,c,d]]){const [p0,p1,p2]=t.map(x=>pos[x]),e1=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],e2=[p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2]],N=nrm[t[0]],
+        cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];tri.push(cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2]<0?[t[0],t[2],t[1]]:t);}}}
+  return {g,pos,nrm,pat,tri,faces:n,rad:Math.hypot(cone?big:Math.max(g.Rt,g.Rb),L.ht/2),r0:(g.rt+g.rb)/2,at3};}
+/* 4×4 matrices, column by column as WebGL takes them */
+const m4=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;};
+function l3View(M,aspect){const fov=.6,d=M.rad/Math.sin(fov/2)*1.08/l3.zoom/Math.min(1,aspect),cp=Math.cos(l3.pitch),E=[d*cp*Math.sin(l3.yaw),d*Math.sin(l3.pitch),d*cp*Math.cos(l3.yaw)],
+    nz=Math.hypot(...E),z=E.map(v=>v/nz),xr=[z[2],0,-z[0]],nx=Math.hypot(...xr)||1,x=xr.map(v=>v/nx),y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],
+    dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt(x,E),-dt(y,E),-dt(z,E),1]),
+    nr=Math.max(d-M.rad*1.6,d*.02),fr=d+M.rad*2,t=1/Math.tan(fov/2),Pm=new Float32Array([t/aspect,0,0,0,0,t,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]);
+  return {VP:m4(Pm,V),E};}
+const l3={on:true,yaw:-.5,pitch:.3,zoom:1,X:null,M:null,mk:'',drag:null,tex:-1};
+const l3Show=()=>!!(ui.mode==='preview'&&l3.on&&D&&isLamp(D.panel)&&G&&G.pieces.length);
+const L3VS='attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uM;varying vec3 vP;varying vec3 vN;varying vec2 vT;void main(){vP=aP;vN=aN;vT=aT;gl_Position=uM*vec4(aP,1.);}',
+  L3FS='precision mediump float;uniform sampler2D uS;uniform vec3 uB;uniform float uR;varying vec3 vP;varying vec3 vN;varying vec2 vT;void main(){vec4 c=texture2D(uS,vT);if(c.a<.04)discard;vec3 L=vP-uB;float d=length(L);'+
+    'float k=abs(dot(normalize(vN),L/d)),f=uR*uR/(d*d),lit=clamp(.3+.8*k*f,0.,1.3);vec3 w=vec3(1.,.86,.66);vec3 col=gl_FrontFacing?c.rgb*lit*mix(vec3(1.),w,.3)+w*.1*pow(clamp(k*f,0.,1.4),3.)*c.a:c.rgb*.5*w+w*.06*c.a;gl_FragColor=vec4(col,c.a);}',
+  L3VB='attribute vec2 aQ;uniform mat4 uM;uniform vec3 uB;uniform vec2 uZ;varying vec2 vQ;void main(){vQ=aQ;vec4 c=uM*vec4(uB,1.);gl_Position=c+vec4(aQ*uZ,0.,0.);}',
+  L3FB='precision mediump float;varying vec2 vQ;void main(){float r=dot(vQ,vQ),a=exp(-r*7.)+.6*exp(-r*60.);gl_FragColor=vec4(vec3(1.,.8,.52)*a,a);}';
+/* the drawing context: WebGL with its two programs (glass, bulb glow), or a 2D canvas when WebGL can't be had */
+function l3Ctx(){if(l3.X)return l3.X;let cv=$('#cv3'),gl=null;
+  try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true})||cv.getContext('experimental-webgl');}catch(e){gl=null;}
+  if(gl)try{const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;},
+      prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;};
+    const P=prog(L3VS,L3FS),B=prog(L3VB,L3FB),loc=(p,n)=>gl.getAttribLocation(p,n),u=(p,n)=>gl.getUniformLocation(p,n),buf=()=>gl.createBuffer(),quad=buf();
+    gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    return l3.X={cv,gl,P,B,quad,aP:loc(P,'aP'),aN:loc(P,'aN'),aT:loc(P,'aT'),uM:u(P,'uM'),uS:u(P,'uS'),uB:u(P,'uB'),uR:u(P,'uR'),aQ:loc(B,'aQ'),bM:u(B,'uM'),bB:u(B,'uB'),bZ:u(B,'uZ'),
+      pb:buf(),nb:buf(),tb:buf(),ib:buf(),tex:gl.createTexture()};}
+  catch(e){const c2=document.createElement('canvas');c2.id='cv3';c2.className=cv.className;c2.hidden=cv.hidden;c2.setAttribute('aria-label',cv.getAttribute('aria-label')||'');cv.replaceWith(c2);l3Wire(c2);cv=c2;}
+  return l3.X={cv,c2:cv.getContext('2d')};}
+const l3Bulb=M=>[0,M.g.ht*.05,0];
+/* the lamp's picture for its faces: px per inch so the longer side is at most 1600 px */
+function l3Tex(){const b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1];return renderPreview(Math.min(1600/Math.max(bw,bh),Math.sqrt(2.5e6/(bw*bh))),'warm','plain',true);}
+function draw3d(cw,ch,dpr,X=l3Ctx()){const cv=X.cv,W=Math.round(cw*dpr),H=Math.round(ch*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const key=JSON.stringify([D.panel.shape,D.panel.lamp,!!X.gl]);if(l3.mk!==key){l3.mk=key;l3.M=lampMesh(D.panel.shape,D.panel.lamp,X.gl?8:4,X.gl?6:2);l3.up=0;}
+  const M=l3.M,T=l3Tex(),{VP}=l3View(M,W/H),uv=M.pat.map(q=>[(q[0]-T.b[0])*T.k/T.w,(q[1]-T.b[1])*T.k/T.h]),B=l3Bulb(M);
+  if(X.gl){const gl=X.gl;
+    if(l3.up!==M){l3.up=M;gl.bindBuffer(gl.ARRAY_BUFFER,X.pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(M.pos.flat()),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,X.nb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(M.nrm.flat()),gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,X.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(M.tri.flat()),gl.STATIC_DRAW);l3.tex=-1;}
+    if(l3.tex!==T.id){l3.tex=T.id;gl.bindBuffer(gl.ARRAY_BUFFER,X.tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv.flat()),gl.STATIC_DRAW);gl.bindTexture(gl.TEXTURE_2D,X.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T.cv);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);}
+    gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.depthMask(true);
+    gl.useProgram(X.P);for(const [a,bf,n] of [[X.aP,X.pb,3],[X.aN,X.nb,3],[X.aT,X.tb,2]]){gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,0,0);}
+    gl.uniformMatrix4fv(X.uM,false,VP);gl.uniform3fv(X.uB,B);gl.uniform1f(X.uR,M.r0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,X.tex);gl.uniform1i(X.uS,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,X.ib);gl.drawElements(gl.TRIANGLES,M.tri.length*3,gl.UNSIGNED_SHORT,0);[X.aP,X.aN,X.aT].forEach(a=>gl.disableVertexAttribArray(a));
+    /* the bulb's glow, where it can be seen: through the openings */
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.useProgram(X.B);gl.bindBuffer(gl.ARRAY_BUFFER,X.quad);gl.enableVertexAttribArray(X.aQ);gl.vertexAttribPointer(X.aQ,2,gl.FLOAT,false,0,0);
+    const z=M.r0*.9/Math.tan(.3);gl.uniformMatrix4fv(X.bM,false,VP);gl.uniform3fv(X.bB,B);gl.uniform2f(X.bZ,z*H/W,z);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(X.aQ);gl.depthMask(true);gl.disable(gl.BLEND);
+    return {W,H,faces:M.faces,tris:M.tri.length,gl:true};}
+  /* 2D: each triangle textured by an affine map, far ones first; shaded at its middle */
+  const c=X.c2,P=M.pos.map(p=>{const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];return [(x/w+1)/2*W,(1-y/w)/2*H,w];}),tw=T.w,th=T.h;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+  const order=M.tri.map((t,i)=>[i,(P[t[0]][2]+P[t[1]][2]+P[t[2]][2])/3]).sort((a,b)=>b[1]-a[1]);
+  for(const [i] of order){const t=M.tri[i],[a,b,d]=t.map(x=>P[x]);if(a[2]<=0||b[2]<=0||d[2]<=0)continue;const [u0,u1,u2]=t.map(x=>[uv[x][0]*tw,uv[x][1]*th]),den=(u1[0]-u0[0])*(u2[1]-u0[1])-(u2[0]-u0[0])*(u1[1]-u0[1]);if(Math.abs(den)<1e-9)continue;
+    const front=(b[0]-a[0])*(d[1]-a[1])-(d[0]-a[0])*(b[1]-a[1])<0,m=[(a[0]+b[0]+d[0])/3,(a[1]+b[1]+d[1])/3],ex=q=>[q[0]+(q[0]-m[0])*.02+Math.sign(q[0]-m[0])*.4,q[1]+(q[1]-m[1])*.02+Math.sign(q[1]-m[1])*.4];
+    const A=((b[0]-a[0])*(u2[1]-u0[1])-(d[0]-a[0])*(u1[1]-u0[1]))/den,Bx=((d[0]-a[0])*(u1[0]-u0[0])-(b[0]-a[0])*(u2[0]-u0[0]))/den,Cc=((b[1]-a[1])*(u2[1]-u0[1])-(d[1]-a[1])*(u1[1]-u0[1]))/den,Dd=((d[1]-a[1])*(u1[0]-u0[0])-(b[1]-a[1])*(u2[0]-u0[0]))/den;
+    c.save();c.beginPath();[a,b,d].map(ex).forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.clip();
+    c.setTransform(A,Cc,Bx,Dd,a[0]-A*u0[0]-Bx*u0[1],a[1]-Cc*u0[0]-Dd*u0[1]);c.drawImage(T.cv,0,0);c.setTransform(1,0,0,1,0,0);
+    const p3=[0,1,2].map(k=>(M.pos[t[0]][k]+M.pos[t[1]][k]+M.pos[t[2]][k])/3),Lv=p3.map((v,k)=>v-B[k]),dl=Math.hypot(...Lv),N=M.nrm[t[0]],kk=Math.abs((N[0]*Lv[0]+N[1]*Lv[1]+N[2]*Lv[2])/dl),lit=front?clamp(.3+.8*kk*M.r0*M.r0/(dl*dl),0,1.3):.5;
+    if(lit<1){c.fillStyle=`rgba(20,12,4,${(1-lit).toFixed(3)})`;c.fill();}else{c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,200,140,${((lit-1)*.35).toFixed(3)})`;c.fill();}c.restore();}
+  return {W,H,faces:M.faces,tris:M.tri.length,gl:false};}
+/* the background the 3D view sits on (CSS on the canvas; drawn under it in the saved picture) */
+function l3Back(g,W,H){const r=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.hypot(W,H)*.6);r.addColorStop(0,'#4a3626');r.addColorStop(.45,'#221a14');r.addColorStop(1,'#0d0b0a');g.fillStyle=r;g.fillRect(0,0,W,H);}
+/* Save preview PNG with the 3D lamp showing: the view as it is, drawn again at about 2000 px, on its background */
+function l3Image(){const X=l3Ctx(),cw=X.cv.clientWidth||1000,ch=X.cv.clientHeight||700,k=2000/Math.max(cw,ch),r=draw3d(cw,ch,k,X),t=document.createElement('canvas');t.width=r.W;t.height=r.H;const g=t.getContext('2d');
+  l3Back(g,t.width,t.height);g.drawImage(X.cv,0,0);stamp(g,t.width,t.height,false);req();return t;}
+const l3Reset=()=>{Object.assign(l3,{yaw:-.5,pitch:.3,zoom:1});req();status();};
+function l3Wire(cv){cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(err){}l3.drag=[e.clientX,e.clientY];});
+  cv.addEventListener('pointermove',e=>{if(!l3.drag)return;const dx=e.clientX-l3.drag[0],dy=e.clientY-l3.drag[1];l3.drag=[e.clientX,e.clientY];l3.yaw-=dx*.01;l3.pitch=clamp(l3.pitch+dy*.01,-1.3,1.3);req();});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,()=>{l3.drag=null;});
+  cv.addEventListener('wheel',e=>{e.preventDefault();l3.zoom=clamp(l3.zoom*Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0016)),.4,2.5);req();status();},{passive:false});}
+
 /* ---------- client proposal (PDF with JPEG images) ---------- */
 /* Crops the mockup around the window, widening toward the page box's shape so the window prints as large as it can. */
 function cropTo(cv,q,aspect){const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   let h=(Math.max(...ys)-Math.min(...ys))*1.3,w=Math.max((Math.max(...xs)-Math.min(...xs))*1.3,h*aspect);h=Math.max(h,w/aspect);w=Math.min(w,cv.width);h=Math.min(h,cv.height);
   if(w*h>cv.width*cv.height*.85)return cv;const x0=Math.round(clamp(cx-w/2,0,cv.width-w)),y0=Math.round(clamp(cy-h/2,0,cv.height-h)),t=document.createElement('canvas');t.width=Math.round(w);t.height=Math.round(h);t.getContext('2d').drawImage(cv,x0,y0,t.width,t.height,0,0,t.width,t.height);return t;}
-function setStudio(s){s=s&&typeof s==='object'?s:{};studio={name:typeof s.name==='string'?s.name.slice(0,60):'',contact:typeof s.contact==='string'?s.contact.slice(0,120):'',mark:s.mark!==false,inv:Number.isInteger(s.inv)&&s.inv>0&&s.inv<1e9?s.inv:1001};$('#sname').value=studio.name;$('#scontact').value=studio.contact;$('#pmark').checked=studio.mark;}
+function setStudio(s){s=s&&typeof s==='object'?s:{};studio={name:typeof s.name==='string'?s.name.slice(0,60):'',contact:typeof s.contact==='string'?s.contact.slice(0,120):'',mark:s.mark!==false,inv:Number.isInteger(s.inv)&&s.inv>0&&s.inv<1e9?s.inv:1001,po:Number.isInteger(s.po)&&s.po>0&&s.po<1e9?s.po:1001};$('#sname').value=studio.name;$('#scontact').value=studio.contact;$('#pmark').checked=studio.mark;}
 const saveStudio=()=>{try{localStorage.setItem(SKEY,JSON.stringify(studio));}catch(e){}};
 const W1252={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153};
 const pescW=s=>[...String(s).replace(/[\r\n\t]+/g,' ')].map(ch=>{const c=ch.codePointAt(0),w=W1252[ch];return w?'\\'+w.toString(8):c>=32&&c<127?(ch==='\\'||ch==='('||ch===')'?'\\'+ch:ch):c>=160&&c<256?'\\'+c.toString(8):'?';}).join('');
@@ -3495,7 +3783,7 @@ function buildProposal(){
   const image=(cv,x,yy,w,h)=>{const u=cv.toDataURL('image/jpeg',.9),bin=atob(u.slice(u.indexOf(',')+1));imgs.push({w:cv.width,h:cv.height,bin});const n=imgs.length;pages[pages.length-1].im.push(n);o.push(`q ${f(w*72)} 0 0 ${f(h*72)} ${f(x*72)} ${f((PH-yy-h)*72)} cm /Im${n} Do Q`);};
   const wrap=(s,size,maxW)=>{const out=[];for(const para of String(s).split(/\r?\n/)){let line='';for(const wd of para.split(/\s+/).filter(Boolean)){const t=line?line+' '+wd:wd;if(line&&tw(t,size)>maxW*72){out.push(line);line=wd;}else line=t;}out.push(line);}while(out.length&&!out[out.length-1])out.pop();return out;};
   const day=d=>d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),now=new Date(),until=new Date(now.getTime()+pr.valid*864e5);
-  const sn=studio.name.trim(),sc=studio.contact.trim(),name=D.name.trim()||'Stained glass panel',client=pr.client.trim(),size=`${fmtN(P.w)} × ${fmt(P.h)}`;
+  const sn=studio.name.trim(),sc=studio.contact.trim(),name=D.name.trim()||'Stained glass panel',client=pr.client.trim(),size=sizeTxt();
   const foot=()=>{if(studio.mark)text(PW/2,PH-.38,'Designed with Leadline',7,false,'c',MUTE);};
   const bot=PH-m-.15,need=h=>{if(y+h>bot){foot();page();text(m,y+.1,`${name}${client?', for '+client:''}: proposal continued`,9,false,null,MUTE);y+=.45;}};
   /* page 1: who, what it looks like, what it costs */
@@ -3515,7 +3803,7 @@ function buildProposal(){
   need(detH+.2);
   const vx=m+1.05;let yl=y+.3;text(m,y,'The panel',11,true);
   const row=(k,v)=>{text(m,yl,k,9,false,null,MUTE);text(vx,yl,v,9);yl+=.2;};
-  row('Size',size);row('Shape',SHAPES[P.shape]);row('Pieces',String(G.pieces.length));row('Made with',st.method==='foil'?'Copper foil (Tiffany method)':'Lead came');
+  row('Size',size);row('Shape',SHAPES[P.shape]);row('Pieces',lampCount()>1?pcsTxt():String(G.pieces.length));row('Made with',st.method==='foil'?'Copper foil (Tiffany method)':'Lead came');
   text(m,yl,'Glass',9,false,null,MUTE);if(!shown.length){text(vx,yl,'To be chosen together',9);yl+=.2;}
   shown.forEach(r=>{const tx=TEX[r.g.tex].toLowerCase();swatch(vx,yl-.01,r.g.color);text(vx+.17,yl,glassOrd(r.g,9,PW-m-vx-.2,r.g.tex!=='cathedral'&&!r.g.name.toLowerCase().includes(tx.slice(0,4))?', '+tx:''),9);yl+=.2;});
   if(gl.length>7){text(vx,yl,`and ${gl.length-7} more`,9,false,null,MUTE);yl+=.2;}
@@ -3532,7 +3820,7 @@ function buildProposal(){
   need(.75);y+=.42;text(m,y,'Approved by',9,false,null,MUTE);hline(y+.02,m+.95,m+cw*.58,'0.45 0.45 0.48');text(m+cw*.63,y,'Date',9,false,null,MUTE);hline(y+.02,m+cw*.63+.4,PW-m,'0.45 0.45 0.48');
   y+=.27;text(m,y,pr.deposit>0?'Sign and return with the deposit to start the work.':'Sign and return to start the work.',8,false,null,MUTE);foot();
   /* page 2, with a window photo: the design itself and its glass */
-  if(win&&pr.pimg){page();text(m,y+.2,name+': the design',15,true);text(m,y+.42,`${size}, ${G.pieces.length} pieces, shown ${LIGHTW[litNow()]}`,9,false,null,MUTE);y+=.62;
+  if(win&&pr.pimg){page();text(m,y+.2,name+': the design',15,true);text(m,y+.42,`${size}, ${pcsTxt()}, shown ${LIGHTW[litNow()]}`,9,false,null,MUTE);y+=.62;
     const legH=gl.length?.4+Math.ceil(gl.length/3)*.22:0,im=previewImage(2000,false),a2=im.width/im.height,mh=PH-m-y-legH-.5;let w2=cw,h2=w2/a2;if(h2>mh){h2=mh;w2=h2*a2;}
     image(im,m+(cw-w2)/2,y,w2,h2);y+=h2+.38;
     if(gl.length){text(m,y,'Glass',10,true);y+=.27;gl.forEach((r,i)=>{const gx=m+(i%3)*cw/3,gy=y+Math.floor(i/3)*.22;swatch(gx,gy-.01,r.g.color);text(gx+.17,gy,`${r.g.name} (${r.n} piece${r.n>1?'s':''})`,9);});}
@@ -3582,7 +3870,7 @@ const quoteNo=now=>{const p=v=>String(v).padStart(2,'0');return 'Q-'+p(now.getFu
 function quoteLines(cl,fp){const st=D.settings,P=D.panel,name=D.name.trim()||'Stained glass panel';
   const mats=[...new Set([cl.rows.length?'art glass':'',...cl.mats.map(x=>x.key==='foil'?'copper foil':x.key==='came'?'lead came':x.key==='border'?(st.edge==='zinc'?'zinc border came':'lead border came'):x.key==='solder'?'solder':x.key==='patina'?'patina':'reinforcing bar')].filter(Boolean))];
   const matTxt=mats.length?mats.join(', ').replace(/^./,c=>c.toUpperCase()):'';
-  if(D.proposal.style==='lump')return [[`Stained glass panel: ${name}`,fp.sub,`${fmtN(P.w)} × ${fmt(P.h)}, ${G.pieces.length} pieces, ${methodText().replace(/^./,c=>c.toLowerCase())}. Design, glass, materials and labour.`]];
+  if(D.proposal.style==='lump')return [[`${itemTxt()}: ${name}`,fp.sub,`${sizeTxt()}, ${pcsTxt()}, ${methodText().replace(/^./,c=>c.toLowerCase())}. Design, glass, materials and labour.`]];
   return [['Glass and materials',fp.mat,matTxt],[st.method==='foil'?'Labour: cutting, grinding, foiling, soldering and finishing':'Labour: cutting, leading, soldering, cementing and finishing',fp.lab,fp.over?'':`${+cl.hrs.toFixed(2)} hours`]];}
 /* the deposit and balance, [description, amount] */
 function quoteTerms(fp){const pr=D.proposal;if(pr.deposit>0&&pr.deposit<100){const dep=r2(fp.total*pr.deposit/100);return [[`Deposit to start (${+pr.deposit.toFixed(1)}%)`,dep],['Balance on completion',r2(fp.total-dep)]];}
@@ -3597,7 +3885,7 @@ function buildQuotePDF(){const cl=cutList(),st=D.settings,pr=D.proposal,P=D.pane
   d.y+=Math.max(.72,.42+cl2.length*.16+.08);d.hline(d.y,m,PW-m);d.y+=.38;
   if(client){T(m,d.y,'Prepared for',9,false,null,MUTE);T(m+1.05,d.y,client,10,true);d.y+=.22;}
   T(m,d.y,'Good until',9,false,null,MUTE);T(m+1.05,d.y,pdfDay(until),10);d.y+=.44;
-  T(m,d.y,name,18,true);d.y+=.26;T(m,d.y,`${fmtN(P.w)} × ${fmt(P.h)} ${SHAPES[P.shape].toLowerCase()} panel, ${G.pieces.length} pieces, ${methodText().replace(/^./,c=>c.toLowerCase())}`,10,false,null,MUTE);d.y+=.27;
+  T(m,d.y,name,18,true);d.y+=.26;T(m,d.y,`${panelTxt()}, ${pcsTxt()}, ${methodText().replace(/^./,c=>c.toLowerCase())}`,10,false,null,MUTE);d.y+=.27;
   /* drawing on the left, glass on the right */
   const notes=pr.notes.trim()?d.wrap(pr.notes.trim(),9.5,cw):[],below=.37+.94+.05+(st.tax>0?.6:0)+.5+(pr.deposit>0?(pr.deposit<100?.6:.3):0)+(pr.weeks>0?.3:0)+(notes.length?.44+notes.length*.165:0)+.62;
   const pw=cw*.48,ph=clamp(d.PH-m-.15-d.y-.45-below,1.4,3.6),used=pr.qimg?d.picture(m,d.y,pw,ph):d.panel(m,d.y,pw,ph),gx=m+pw+.35,gw=PW-m-gx;let gy=d.y+.12;
@@ -3697,7 +3985,7 @@ function buildShare(now=new Date()){const cl=cutList(),fp=finalPrice(cl),st=D.se
 <body>
 <main>
 <section><header><div><div class=st>${E(sn||'Stained glass quote')}</div>${sc?`<div class=mu>${E(sc)}</div>`:''}</div><div><div class=tag>QUOTE</div><div class=mu>${E(pdfDay(now))}<br>No. ${E(no)}</div></div></header></section>
-<section><h1>${E(name)}</h1><p class=mu>${client?`Prepared for ${E(client)} · `:''}${E(`${fmtN(P.w)} × ${fmt(P.h)} ${SHAPES[P.shape].toLowerCase()} panel, ${G.pieces.length} pieces, ${methodText().replace(/^./,c=>c.toLowerCase())}`)}</p>
+<section><h1>${E(name)}</h1><p class=mu>${client?`Prepared for ${E(client)} · `:''}${E(`${panelTxt()}, ${pcsTxt()}, ${methodText().replace(/^./,c=>c.toLowerCase())}`)}</p>
 ${mock||prev?`<div class=pics>${mock?`<figure class=wide><img id=mock src="${mock}" alt="The panel in your window"><figcaption>${E(`The panel in your window, ${lit}.`)}</figcaption></figure>`:''}${prev?`<figure${mock?' class=side':''}><img id=prev src="${prev}" alt="The panel, lit"><figcaption>${E(`The panel ${lit}. Real glass varies in colour and texture.`)}</figcaption></figure>`:''}</div>`:''}
 <h2 style="margin-top:16px">Glass</h2>${glist(cl.rows)}</section>
 <section><h2>Price</h2><table id=quote><tbody>${quoteLines(cl,fp).map(([k,v,s])=>row(k,cents(v),s)).join('')}${st.tax>0?row('Subtotal',cents(fp.sub))+row(`Sales tax (${st.tax}%)`,cents(fp.tax)):''}${row('Total',cents(fp.total),'','tot')}${quoteTerms(fp).map(([k,v])=>row(k,cents(v))).join('')}</tbody></table></section>
@@ -3729,7 +4017,7 @@ function buildInvoicePDF(){const J=D.job,M=jobMoney(),P=D.panel,name=D.name.trim
   if(J.stage!=='paid'&&M.bal>0){T(m,d.y,'Due by',9,false,null,MUTE);T(m+1.05,d.y,J.terms?pdfDay(due):'On receipt',10);d.y+=.22;}
   d.y+=.3;const rx=PW-m,row=(k,v,sub,bold)=>{d.need(.4);T(m,d.y,k,10,!!bold);T(rx,d.y,v,10,!!bold,'r');if(sub)for(const l of d.wrap(sub,8.5,cw-1.3)){d.y+=.17;T(m,d.y,l,8.5,false,null,MUTE);}d.y+=.3;};
   T(m,d.y,'Description',9,true,null,MUTE);T(rx,d.y,'Amount',9,true,'r',MUTE);d.y+=.1;d.hline(d.y,m,PW-m);d.y+=.27;
-  row(`Stained glass panel: ${name}`,cents(M.sub),`${fmtN(P.w)} × ${fmt(P.h)} ${SHAPES[P.shape].toLowerCase()} panel, ${G.pieces.length} pieces, ${methodText().replace(/^./,c=>c.toLowerCase())}. Design, glass, materials and labour${J.log.accepted?`, as agreed ${pdfDay(dayOf(J.log.accepted))}`:''}.`);
+  row(`${itemTxt()}: ${name}`,cents(M.sub),`${panelTxt()}, ${pcsTxt()}, ${methodText().replace(/^./,c=>c.toLowerCase())}. Design, glass, materials and labour${J.log.accepted?`, as agreed ${pdfDay(dayOf(J.log.accepted))}`:''}.`);
   d.hline(d.y-.15,m,PW-m);d.y+=.05;
   if(M.rate>0){row('Subtotal',cents(M.sub));row(`Sales tax (${M.rate}%)`,cents(M.tax));}
   row('Total',cents(M.total),'',true);
@@ -3738,14 +4026,14 @@ function buildInvoicePDF(){const J=D.job,M=jobMoney(),P=D.panel,name=D.name.trim
   d.need(.5);d.box(m+cw*.45,d.y-.25,cw*.55,.42,'0.953 0.957 0.973');T(m+cw*.45+.15,d.y,M.credit?'Credit due to you':J.stage==='paid'?'Paid in full':'Balance due',12,true);T(rx-.15,d.y,cents(M.credit||M.bal),14,true,'r');d.y+=.6;
   d.need(.3);T(m,d.y,M.credit?'Thank you. The credit above is owed to you; please quote the invoice number if you contact us about it.':J.stage==='paid'?'Thank you.':'Thank you. Please quote the invoice number with your payment.',9.5);d.y+=.3;
   if(studio.mark)d.footer='Designed with Leadline';
-  if(STAGEK.indexOf(J.stage)<4)setStage('invoiced',J.invDate);
+  if(STAGEK.indexOf(J.stage)<STAGEK.indexOf('invoiced'))setStage('invoiced',J.invDate);
   return d.file();}
 /* For the studio only: every quantity, where each price came from, and how the quote is built up. */
 function buildCostPDF(){const cl=cutList(),fp=finalPrice(cl),st=D.settings,pr=D.proposal,P=D.panel,name=D.name.trim()||'Stained glass panel',client=pr.client.trim(),u=metric(),au=u?'m²':'sq ft',how=st.glassBy;
   const d=pdfDoc(`${name}: cost sheet continued`),{m,PW,cw,MUTE,ACC}=d,T=d.text,rx=PW-m;
   T(m,d.y+.2,'Internal cost sheet',15,true);T(PW-m,d.y+.18,'NOT FOR THE CUSTOMER',9,true,'r',ACC);T(PW-m,d.y+.38,pdfDay(new Date()),9,false,'r',MUTE);
   d.y+=.5;T(m,d.y,`${name}${client?' · for '+client:''}`,11,true);d.y+=.2;
-  T(m,d.y,`${fmtN(P.w)} × ${fmt(P.h)}, ${G.pieces.length} pieces, ${methodText().replace(/^./,c=>c.toLowerCase())}, ${gapLabel()} ${st.method==='foil'?'foil gap':'came heart'}`,9,false,null,MUTE);d.y+=.16;
+  T(m,d.y,`${sizeTxt()}, ${pcsTxt()}, ${methodText().replace(/^./,c=>c.toLowerCase())}, ${gapLabel()} ${st.method==='foil'?'foil gap':'came heart'}`,9,false,null,MUTE);d.y+=.16;
   T(m,d.y,`Nesting: ${fmt(st.nestGap)} between pieces, ${st.sheetMg?fmt(st.sheetMg)+' unusable sheet edge':'no unusable edge'}. Glass charged by ${how==='area'?'used area, '+allowTxt(st.waste):GLASSBY[how].toLowerCase()}.`,9,false,null,MUTE);d.y+=.12;
   d.hline(d.y,m,PW-m);d.y+=.4;
   /* glass */
@@ -3768,7 +4056,7 @@ function buildCostPDF(){const cl=cutList(),fp=finalPrice(cl),st=D.settings,pr=D.
   d.need(2.6);T(m,d.y,'Labour and quote',11,true);d.y+=.26;
   const line=(k,v,bold,col)=>{d.need(.25);T(m,d.y,k,9,!!bold,null,col);T(rx,d.y,v,9,!!bold,'r',col);d.y+=.21;};
   line('Materials at cost',cents(r2(cl.total)));line(`Markup on materials (${st.markup}%)`,cents(r2(cl.sell-r2(cl.total))));line('Materials to the customer',cents(cl.sell),true);
-  line(`Labour: ${G.pieces.length} pieces × ${st.minPer} min = ${cl.auto.toFixed(2)} h${st.labHrs>=0?`, set by hand to ${+st.labHrs.toFixed(2)} h`:''} × $${st.labor}/h`,cents(cl.labour));
+  line(`Labour: ${pieceTot()} pieces × ${st.minPer} min = ${cl.auto.toFixed(2)} h${st.labHrs>=0?`, set by hand to ${+st.labHrs.toFixed(2)} h`:''} × $${st.labor}/h`,cents(cl.labour));
   d.hline(d.y-.1,m,PW-m);d.y+=.06;line('Subtotal',cents(cl.sub),true);if(st.tax>0)line(`Sales tax (${st.tax}%)`,cents(cl.tax));line(fp.over?'Calculated quote total':'Quote total',cents(cl.price),true,fp.over?null:ACC);
   if(fp.over){const df=fp.sub-cl.sub;line('Price to customer (set by hand), before tax',cents(fp.sub),true,ACC);
     line(`Difference from the calculated subtotal`,`${df>=0?'+':'-'}${cents(Math.abs(r2(df)))} (${df>=0?'+':'-'}${cl.sub>0?Math.abs(df/cl.sub*100).toFixed(1):'0'}%)`,false,df<0?'0.75 0.1 0.1':null);
@@ -4246,7 +4534,7 @@ function healRaw(raw,tol){const segs=[],cs=Math.max(tol*4,0.25),grid=new Map(),c
   raw.forEach(st=>delete st._L);return healed;}
 /* Which panel outline matches the drawing's outside edge (rectangle unless another shape fits within 1%). */
 function guessShape(raw,w,h){const A=piecesOf(raw),U=A.pieces.reduce((s,p)=>s+p.a-p.holes.reduce((t,q)=>t+Math.abs(area(q)),0),0);let best='rect',bs=Infinity;
-  for(const sh of Object.keys(SHAPES)){const d=Math.abs(Math.abs(area(flatRing(frameStroke(sh,w,h))))-U)/(w*h);if(d<bs-1e-9){bs=d;best=sh;}}
+  for(const sh of Object.keys(SHAPES)){if(LAMPS[sh])continue;const d=Math.abs(Math.abs(area(flatRing(frameStroke(sh,w,h))))-U)/(w*h);if(d<bs-1e-9){bs=d;best=sh;}}
   return bs<0.01?best:'rect';}
 function placeVector(imp,how,unit){let raw=mapRaw(imp.raw,p=>[p[0]*unit,p[1]*unit]);const b=rawBox(raw),w=b[2]-b[0],h=b[3]-b[1];if(!(w>0.05&&h>0.05))return null;
   const P0=D.panel;let T,panel;
@@ -4254,7 +4542,7 @@ function placeVector(imp,how,unit){let raw=mapRaw(imp.raw,p=>[p[0]*unit,p[1]*uni
   else{T=p=>[p[0]-b[0],p[1]-b[1]];panel={w,h,shape:'rect'};}
   raw=chainRaw(dedupeRaw(mapRaw(raw,T)));const healed=healRaw(raw,0.03);raw=raw.filter(st=>perim(st.pts)>.02||st.c.some(Boolean));
   if(how!=='fit')panel.shape=guessShape(raw,w,h);
-  pushUndo();const d=JSON.parse(snapDoc());load({...d,pid:newUid(),panel,strokes:[frameStroke(panel.shape,panel.w,panel.h),...raw],fills:[],nums:null},false);
+  pushUndo();const d=JSON.parse(snapDoc());load({...d,pid:newUid(),panel,strokes:[frameStroke(panel.shape,panel.w,panel.h,panel.lamp),...raw],fills:[],nums:null},false);
   return {lines:raw.length,healed,shape:panel.shape,pieces:G.pieces.length};}
 
 /* ---------- pattern library ---------- */
@@ -4354,21 +4642,40 @@ function patHalfFan(){const W=30,H=20,c=[15,15],fs=frameStroke('arch',W,H),rh=3,
   for(const x of [6,12,18,24])S.push(lineS([x,15],[x,H]));
   return mkDoc('Half-round fan',W,H,'arch',S,q=>{if(q[1]>15)return Math.floor(q[0]/6)%2?'g3':'g7';const r=dist(q,c),k=sector(q,c,Math.PI,Math.PI/8);if(r<rh)return 'g2';
     if(r>ro)return 'g1';return r<rs+.6?(k%2?'g4':'g3'):(k%2?'g5':'g8');});}
+/* Lamps: one panel (or cone section) drawn inside its outline; the lamp is that panel n times. */
+function mkLamp(name,shape,L,draw,rule){const P=lampPanel(shape,L),g=lampGeom(shape,L),d=mkDoc(name,P.w,P.h,shape,[lampOutline(shape,L),...draw(g)],q=>rule(q,g));d.panel.lamp={...L};return d;}
+/* where a level line at height y meets the left and right side of a faceted panel */
+const sideAt=(g,y)=>[g.TL[0]+(g.BL[0]-g.TL[0])*y/g.h,g.TR[0]+(g.BR[0]-g.TR[0])*y/g.h];
+/* Six-panel lantern: a rim band at top and bottom (the bottom one in three), and a diamond with gently bowed sides across the middle line. */
+function patLantern(){return mkLamp('Six-panel lantern','facet',{n:6,top:4.5,bot:8,ht:10,by:'side'},g=>{const cx=g.w/2,y1=1.4,y2=g.h-1.4,ym=(y1+y2)/2,dw=2.5,T=[cx,y1],B=[cx,y2],Lf=[cx-dw,ym],Rt=[cx+dw,ym],
+    bow=(a,b,k)=>{const m=lerp(a,b,.5),d=sub(b,a),l=len(d);return {pts:[a,b],c:[[m[0]-d[1]/l*k,m[1]+d[0]/l*k]]};},[a1,b1]=sideAt(g,y1),[a2,b2]=sideAt(g,y2),[am,bm]=sideAt(g,ym);
+    return [lineS([a1,y1],[b1,y1]),lineS([a2,y2],[b2,y2]),lineS([am,ym],[bm,ym]),bow(T,Lf,.35),bow(Lf,B,.35),bow(B,Rt,.35),bow(Rt,T,.35),lineS([cx-2,y2],[cx-2,g.h]),lineS([cx+2,y2],[cx+2,g.h])];},
+  (q,g)=>{const cx=g.w/2,y1=1.4,y2=g.h-1.4;if(q[1]<y1)return 'g7';if(q[1]>y2)return Math.abs(q[0]-cx)<2?'g7':'g1';return Math.abs(q[0]-cx)/2.5+Math.abs(q[1]-(y1+y2)/2)/((y2-y1)/2)<1?'g2':'g3';});}
+/* Eight-panel shade: a top and a bottom band, festoons hanging from the sides, and a line down the middle. */
+function patShade(){const Ys=[2.6,4.4,6.2];return mkLamp('Eight-panel shade','facet',{n:8,top:5,bot:16,ht:8,by:'flats'},g=>{const cx=g.w/2,y1=1,y2=g.h-1.4,S=[];
+    for(const y of [y1,y2]){const [a,b]=sideAt(g,y);S.push(lineS([a,y],[b,y]));}S.push(lineS([cx,y1],[cx,y2]));
+    for(const Y of Ys){const [a,b]=sideAt(g,Y),B=[cx,Y+.9];for(const A of [[a,Y],[b,Y]]){const m=lerp(A,B,.5);S.push({pts:[A,B],c:[[m[0],m[1]+.3]]});}}return S;},
+  (q,g)=>{const y2=g.h-1.4;if(q[1]<1||q[1]>y2)return 'g1';const k=Ys.filter(Y=>{const [a,b]=sideAt(g,Y);return q[1]>Y+.9*(1-Math.abs(q[0]-g.w/2)/((b-a)/2));}).length;return k%2?'g4':'g5';});}
+/* Twelve-section cone: rings round the shade, cut across by lines toward the apex. */
+function patCone(){return mkLamp('Twelve-section cone','cone',{n:12,top:4,bot:16,ht:7},g=>{const c=[g.w/2,g.ay],m=Math.PI/2,a0=m+g.th/2,a1=m-g.th/2,r1=g.R1+1.3,r2=g.R1+4,r3=g.R2-1.3,d=g.th/6;
+    return [arcThru(c,r1,a0,a1,[m]),arcThru(c,r2,a0,a1,[m,m-d,m+d]),arcThru(c,r3,a0,a1,[m-d,m+d]),lineS(PT(c,r1,m),PT(c,r2,m)),lineS(PT(c,r2,m-d),PT(c,r3,m-d)),lineS(PT(c,r2,m+d),PT(c,r3,m+d))];},
+  (q,g)=>{const [r,a]=polar(q,[g.w/2,g.ay]);if(r<g.R1+1.3)return 'g4';if(r<g.R1+4)return a<Math.PI/2?'g3':'g2';if(r<g.R2-1.3)return Math.abs(a-Math.PI/2)<g.th/6?'g5':'g7';return 'g1';});}
 const TPL=[['Six-petal rosette','20 in circle',()=>patRosette('Six-petal rosette',6,20)],['Eight-petal rosette','20 in circle',()=>patRosette('Eight-petal rosette',8,20)],['Gothic rose','24 in circle',patGothic],
   ['Half-round fan','30 × 20 in arched',patHalfFan],['Five-point star','16 in circle',()=>patStarN('Five-point star',5,16,36)],['Six-point star','16 in circle',()=>patStarN('Six-point star',6,16,60)],
   ['Compass star','18 in circle · 8 points',()=>patStarN('Compass star',8,18,46,.75)],['Trefoil','16 in circle',()=>patFoil('Trefoil',3,16,false,2.75,3.3,1.2)],
-  ['Quatrefoil','16 × 16 in · bordered',()=>patFoil('Quatrefoil',4,16,true,2.8,2.7,1.1)],['Cinquefoil','18 in circle',()=>patFoil('Cinquefoil',5,18,false,3.8,3,1.4)]];
+  ['Quatrefoil','16 × 16 in · bordered',()=>patFoil('Quatrefoil',4,16,true,2.8,2.7,1.1)],['Cinquefoil','18 in circle',()=>patFoil('Cinquefoil',5,18,false,3.8,3,1.4)],
+  ['Six-panel lantern','Lamp · 6 panels · 10 in tall',patLantern],['Eight-panel shade','Lamp · 8 panels · 16 in across',patShade],['Twelve-section cone','Lamp · cone · 16 in across',patCone]];
 const LIB=[['Sunrise panel','12 × 16 in · beginner',sample],['First panel','10 × 10 in · 9 pieces',patFirst],['Leaded diamonds','12 × 18 in · classic quarries',patDiamonds],['Prairie column','10 × 24 in · geometric',patPrairie],['Tulip','12 × 18 in · floral',patTulip],['Sunset waves','18 × 12 in · landscape',patWaves],['Eight-point star','16 × 16 in · symmetric',patStar],['Rose window','20 in circle',patRose],['Fan transom','24 × 16 in arched',patFan]];
 let libDocs=null;
 function thumb(doc,cv2,px){const A=piecesOf(doc.strokes),g=cv2.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),S2=(px||130)*dpr;cv2.width=cv2.height=S2;const P=doc.panel,k=(S2-8*dpr)/Math.max(P.w,P.h),ox=(S2-P.w*k)/2,oy=(S2-P.h*k)/2,gm=new Map(doc.glass.map(x=>[x.id,x.color]));
   g.setTransform(k,0,0,k,ox,oy);for(const p of A.pieces){const f=doc.fills.find(f=>insideP([f.x,f.y],p));g.fillStyle=f?gm.get(f.g)||'#ccc':'#eee';g.beginPath();[p.P,...p.holes].forEach(Rr=>{Rr.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();});g.fill('evenodd');}
   g.strokeStyle='#202024';g.lineWidth=Math.max(1.4*dpr/k,.09);g.lineJoin='round';g.lineCap='round';g.beginPath();A.E.forEach(([u,v])=>{g.moveTo(A.V[u][0],A.V[u][1]);g.lineTo(A.V[v][0],A.V[v][1]);});g.stroke();}
 function openLib(){$('#modal').hidden=true;$('#libm').hidden=false;if(!libDocs){libDocs=[...LIB.map(x=>[...x,0]),...TPL.map(x=>[...x,1])].map(([n,note,make,grp])=>({n,note,grp,doc:make()}));const box=$('#libg');box.innerHTML='';
-    [['Patterns',''],['Templates','Rosettes, foils, stars, a gothic rose and a fan to start from: every piece closed, checked and coloured.']].forEach(([h,p],grp)=>{
+    [['Patterns',''],['Templates','Rosettes, foils, stars, a gothic rose, a fan and three lamps to start from: every piece closed, checked and coloured. A lamp shows one panel; it is cut once for each.']].forEach(([h,p],grp)=>{
       box.insertAdjacentHTML('beforeend',`<h3 id="libh${grp}">${h}</h3>${p?`<p class="muted">${p}</p>`:''}<div class="lib" role="group" aria-labelledby="libh${grp}"></div>`);const g=box.lastElementChild;
       libDocs.forEach((L,i)=>{if(L.grp!==grp)return;const b=document.createElement('button');b.type='button';b.dataset.i=i;const c2=document.createElement('canvas');b.append(c2);b.insertAdjacentHTML('beforeend',`<span>${esc(L.n)}</span><small>${esc(L.note)}</small>`);g.append(b);thumb(L.doc,c2);});});}
   $('#libg button')?.focus();}
-function useLib(i){const L=libDocs[i];if(!L)return;const d=JSON.parse(JSON.stringify(L.doc));d.units=D.units;d.settings={...D.settings};pushUndo();$('#libm').hidden=true;load(d,false);const had=dropPhotos();setMode('glass');toast(`Opened ${L.n}: ${G.pieces.length} pieces, ${G.issues.filter(x=>x.t!=='info').length?'check the list':'all cuttable'}.${had?' The last project’s photos were cleared.':''}`);}
+function useLib(i){const L=libDocs[i];if(!L)return;const d=JSON.parse(JSON.stringify(L.doc));d.units=D.units;d.settings={...D.settings};pushUndo();$('#libm').hidden=true;load(d,false);const had=dropPhotos();setMode('glass');toast(`Opened ${L.n}: ${pcsTxt()}, ${G.issues.filter(x=>x.t!=='info').length?'check the list':'all cuttable'}.${had?' The last project’s photos were cleared.':''}`);}
 /* A new job doesn't carry the last customer's window photo or tracing photo into its saved file. */
 function dropPhotos(){const had=!!(win||photo);if(win)setWin(null);if(photo)setPhoto(null);return had;}
 
@@ -4630,7 +4937,8 @@ $('#renum').addEventListener('click',()=>renumber($('#renby').value));
 $('#chks').addEventListener('change',e=>{ui.checks=e.target.checked;req();});
 $('#zi').addEventListener('click',()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,1.25));
 $('#zo').addEventListener('click',()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,.8));
-$('#fit').addEventListener('click',fit);
+$('#fit').addEventListener('click',()=>l3Show()?l3Reset():fit());
+l3Wire($('#cv3'));$('#l3d').addEventListener('change',e=>{l3.on=e.target.checked;hint();status();req();});
 $('#fin').addEventListener('click',finishDraw);$('#can').addEventListener('click',cancelDraw);
 $('#undo').addEventListener('click',undo);$('#redo').addEventListener('click',redo);
 $('#name').addEventListener('focus',()=>{pendingUndo=snapDoc();});
@@ -4778,7 +5086,7 @@ function resetRates(){for(const k of RATES)D.settings[k]=SET0[k];}
 $('#ratesreset').addEventListener('click',()=>{pushUndo();resetRates();syncInputs();renderSide();saveSoon();toast('Offcut, solder, patina and reinforcing amounts are back to the defaults.');});
 $('#patina').addEventListener('change',e=>{D.settings.patina=e.target.checked;renderSide();saveSoon();});
 $('#rebarat').addEventListener('change',e=>{D.settings.rebarAt=+e.target.value;renderSide();req();saveSoon();});
-for(const ax of ['x','y'])$('#sec'+ax).addEventListener('change',e=>{pushUndo();e.target.value=String(setSplit(ax,+e.target.value));rebuild(true);hint();});
+for(const ax of ['x','y'])$('#sec'+ax).addEventListener('change',e=>{if(isLamp(D.panel))return;pushUndo();e.target.value=String(setSplit(ax,+e.target.value));rebuild(true);hint();});
 $('#smg').addEventListener('change',e=>{D.settings.sheetMg=+e.target.value;nestC=null;renderSide();hint();if(ui.mode==='sheets')fit();req();saveSoon();});
 $('#plimp').addEventListener('click',()=>$('#fcsv').click());
 $('#fcsv').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();}catch(err){toast('Couldn’t read that file.');return;}
@@ -4790,7 +5098,7 @@ $('#cpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some c
 $('#paper').addEventListener('change',e=>{D.settings.paper=e.target.value;tileNote();saveSoon();});
 $('#sheets').addEventListener('change',e=>{D.settings.sheets=e.target.value;tileNote();saveSoon();});
 $('#cutlay').addEventListener('change',e=>{D.settings.cutLay=e.target.value;saveSoon();});
-$('#apply').addEventListener('click',()=>{const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
+$('#apply').addEventListener('click',()=>{if(isLamp(D.panel))return;const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
   pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});if(D.nums)D.nums=D.nums.map(a=>({...a,x:a.x*sx,y:a.y*sy}));const sp=splitOf(),ns=normSplit({x:sp.x.map(v=>v*sx),y:sp.y.map(v=>v*sy)},w,h);D.panel={w,h,shape:D.panel.shape};if(ns)D.panel.split=ns;syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
 const doPDF=()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-pattern.pdf',buildPDF(),'application/pdf');};
 $('#pdf').addEventListener('click',doPDF);$('#pdf2').addEventListener('click',doPDF);
@@ -4800,13 +5108,28 @@ $('#save').addEventListener('click',saveProject);$('#save2').addEventListener('c
 const openF=()=>$('#file').click();$('#open2').addEventListener('click',openF);
 $('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;if(+d.panel?.w>=MAXP||+d.panel?.h>=MAXP){toast(`${fl.name} has a panel over 999 in a side, too large to open.`);return;}if(d.strokes.length&&!normalize(d).strokes.length)throw 0;pushUndo();load(d,false);if(d.photo)setPhoto(d.photo);setWin(d.window||null);toast('Opened '+fl.name);}).catch(()=>toast('That file isn’t a Leadline project.'));});
 $('#nshape').innerHTML=Object.entries(SHAPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('#new').addEventListener('click',()=>{$('#nu').textContent=metric()?'centimetres':'inches';$('#nw').value=fmtN(D.panel.w);$('#nh').value=fmtN(D.panel.h);$('#nshape').value=D.panel.shape;$('#nmineL').hidden=!mine;$('#nphotoL').hidden=!(win||photo);$('#nphoto').checked=false;$('#modal').hidden=false;$('#nw').focus();});
+/* New: the shape list ends with the two lamps; picking one swaps width, height and border for the lamp's panels, rims and height,
+   with what they make (lampNotes) shown as they are typed */
+const nLamp=()=>LAMPS[$('#nshape').value]?$('#nshape').value:null;
+const nlRead=()=>({n:+$('#nln').value,top:parseLen($('#nlt').value),bot:parseLen($('#nlb').value),ht:parseLen($('#nlh').value),by:$('#nlby').value});
+function nlSync(fill){const sh=nLamp(),on=!!sh;['nwL','nhL','nborderL'].forEach(i=>$('#'+i).hidden=on);['nlnL','nltL','nlbL','nlhL','nlinfo'].forEach(i=>$('#'+i).hidden=!on);$('#nlbyL').hidden=sh!=='facet';
+  $('#newf [type=submit]').textContent=on?'Start blank lamp':'Start blank panel';$('#nsz').firstChild.textContent=on?'You design one panel; it is cut once for each panel of the lamp. Sizes in ':'Size of the finished panel in ';if(!on)return;
+  if(fill){const L=isLamp(D.panel)&&D.panel.shape===sh?D.panel.lamp:LAMP0[sh];$('#nln').value=String(L.n);$('#nlt').value=fmtN(L.top);$('#nlb').value=fmtN(L.bot);$('#nlh').value=fmtN(L.ht);$('#nlby').value=L.by||'side';}
+  const fl=sh==='facet'&&$('#nlby').value==='flats';$('#nlnT').textContent=sh==='cone'?'Sections':'Panels';
+  $('#nltT').textContent=sh==='cone'?'Top diameter':fl?'Top, across the flats':'Panel width at the top';$('#nlbT').textContent=sh==='cone'?'Bottom diameter':fl?'Bottom, across the flats':'Panel width at the bottom';
+  const L=normLamp(sh,nlRead());$('#nlinfo').textContent=L?lampNotes({shape:sh,lamp:L}).slice(0,2).join(' '):lampErr(sh);}
+$('#nln').innerHTML=Array.from({length:LAMPN[1]-LAMPN[0]+1},(_,i)=>`<option>${i+LAMPN[0]}</option>`).join('');
+$('#nshape').addEventListener('change',()=>nlSync(true));for(const i of ['nln','nlby','nlt','nlb','nlh'])$('#'+i).addEventListener(i==='nln'||i==='nlby'?'change':'input',()=>nlSync(false));
+$('#new').addEventListener('click',()=>{$('#nu').textContent=metric()?'centimetres':'inches';$('#nw').value=fmtN(D.panel.w);$('#nh').value=fmtN(D.panel.h);$('#nshape').value=D.panel.shape;nlSync(true);$('#nmineL').hidden=!mine;$('#nphotoL').hidden=!(win||photo);$('#nphoto').checked=false;$('#modal').hidden=false;$(nLamp()?'#nlt':'#nw').focus();});
 $('#ncancel').addEventListener('click',()=>$('#modal').hidden=true);
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true;}));
 $('#nlib').addEventListener('click',openLib);$('#lib').addEventListener('click',openLib);
 $('#libg').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)useLib(+b.dataset.i);});
-$('#newf').addEventListener('submit',e=>{e.preventDefault();const w=parseLen($('#nw').value),h=parseLen($('#nh').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
-  const shape=$('#nshape').value,bd=+$('#nborder').value;pushUndo();$('#modal').hidden=true;const my=mine&&$('#nmine').checked;load({name:'Untitled panel',units:D.units,panel:{w,h,shape},strokes:borderStrokes(shape,w,h,bd),fills:[],glass:my?mine.glass:D.glass,settings:my?{...D.settings,...mine.set}:D.settings},false);if(!$('#nphoto').checked)dropPhotos();setTool('line');});
+$('#newf').addEventListener('submit',e=>{e.preventDefault();const shape=$('#nshape').value,lp=nLamp()&&normLamp(shape,nlRead());let panel,strokes;
+  if(nLamp()){if(!lp){toast(lampErr(shape));return;}panel=lampPanel(shape,lp);strokes=[frameStroke(shape,panel.w,panel.h,lp)];}
+  else{const w=parseLen($('#nw').value),h=parseLen($('#nh').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
+    panel={w,h,shape};strokes=borderStrokes(shape,w,h,+$('#nborder').value);}
+  pushUndo();$('#modal').hidden=true;const my=mine&&$('#nmine').checked;load({name:lp?'Untitled lamp':'Untitled panel',units:D.units,panel,strokes,fills:[],glass:my?mine.glass:D.glass,settings:my?{...D.settings,...mine.set}:D.settings},false);if(!$('#nphoto').checked)dropPhotos();setTool('line');});
 let imgMode='trace';
 $('#imp').addEventListener('click',()=>{$('#impm').hidden=false;$('#impm .choices button')?.focus();});
 $('#impm').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=b.dataset.i;$('#impm').hidden=true;
@@ -4915,7 +5238,9 @@ $('#fwin').addEventListener('change',e=>{const fl=e.target.files[0];e.target.val
 $('#winreset').addEventListener('click',()=>{if(!win)return;win.q=defQuad(win.w,win.h);saveWin();if(ui.mode!=='window')setMode('window');hint();req();});
 $('#windel').addEventListener('click',()=>{setWin(null);toast('Window photo removed.');});
 
-$('#jstat').addEventListener('change',e=>{pushUndo();setStage(e.target.value);syncInputs();saveSoon();toast(`Job: ${STAGES[D.job.stage].toLowerCase()}${D.job.amount!=null&&D.job.stage!=='quote'?`. The price is agreed at ${cents(D.job.amount)} before tax`:''}.`);});
+$('#jstat').addEventListener('change',e=>{const k=e.target.value;syncInputs();stageTo(D.pid,k,R=>{saveSoon();const add=D.job.stage!=='quote'&&!jobGet(D.pid)&&jobPut({...jobEntry(),arch:false});
+  toast(`Job: ${STAGES[D.job.stage].toLowerCase()}${D.job.amount!=null&&D.job.stage!=='quote'?`. The price is agreed at ${cents(D.job.amount)} before tax`:''}.${takeMsg(R)}${add?' It is on the job board now.':''}`);});});
+$('#jobbtn').addEventListener('click',()=>openJobs());
 $('#jdue').addEventListener('change',e=>{D.job.due=isDay(e.target.value)?e.target.value:'';renderJob();saveSoon();});
 $('#jdepd').addEventListener('change',e=>{D.job.depDate=isDay(e.target.value)?e.target.value:'';renderJob();saveSoon();});
 $('#jdep').addEventListener('input',e=>{const v=parseFloat(e.target.value);D.job.dep=isFinite(v)&&v>=0&&v<=1e7?v:0;if(D.job.dep&&!D.job.depDate){D.job.depDate=today();$('#jdepd').value=D.job.depDate;}renderJob();saveSoon();});
@@ -4937,7 +5262,7 @@ $('#sharedl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw som
   setTimeout(()=>{let h;try{h=buildShare();}catch(err){console.error(err);toast('Couldn’t make the page.');return;}saveFile(slug()+'-for-customer.html',h,'text/html');},30);});
 $('#mockdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}if(!win){toast('Add a window photo first, or use Save preview PNG.');return;}const t=mockCanvas(true);if(!t){toast(winProblem(win.q)||'Couldn’t place the panel in the window photo, so nothing was saved. Move the corners and try again.');return;}
   t.toBlob(b=>{if(!b){toast('Couldn’t make the image.');return;}saveFile(slug()+'-in-window.jpg',b,'image/jpeg');},'image/jpeg',.9);});
-$('#prevdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}const t=previewImage(2400,true);
+$('#prevdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}const t=l3Show()?l3Image():previewImage(2400,true);
   t.toBlob(b=>{if(!b){toast('Couldn’t make the image.');return;}saveFile(slug()+'-preview.png',b,'image/png');},'image/png');});
 $('#plit').addEventListener('change',e=>{D.proposal.lit=LIGHTS[e.target.value]?e.target.value:'day';if(ui.mode!=='preview'&&ui.mode!=='window')setMode('preview');hint();status();req();saveSoon();});
 /* backdrop, finish, came colour and the sun at the install site */
@@ -5065,7 +5390,7 @@ function snapHist(why,t=Date.now()){try{if(quiet||!D||!G)return false;histLoad()
     if(why==='auto'&&top&&t-Date.parse(top.at)<HAUTO)return false;
     const doc=snapDoc();
     if(top&&JSON.stringify(top.doc)===doc){if(why==='save'){top.why='save';top.at=new Date(t).toISOString();histC=[p,...histC.filter(q=>q!==p)];histWrite(pid);}return false;}
-    const e={at:new Date(t).toISOString(),why:why==='save'?'save':'auto',name:D.name,pieces:G.pieces.length,thumb:histThumb(),doc:JSON.parse(doc)};
+    const e={at:new Date(t).toISOString(),why:why==='save'?'save':'auto',name:D.name,pieces:pieceTot(),thumb:histThumb(),doc:JSON.parse(doc)};
     if(!p)p={pid,list:[]};p.list=[e,...p.list].slice(0,HMAX);histC=[p,...histC.filter(q=>q!==p)].slice(0,HPROJ);histWrite(pid);return true;}
   catch(err){return false;}}
 function histAuto(t=Date.now()){return snapHist('auto',t);}
@@ -5075,7 +5400,7 @@ function whenTxt(at,now=new Date()){const d=new Date(at);if(isNaN(d))return '';c
   return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():'')+' '+hm;}
 /* bring back version i of this project: one Undo takes it back. The project keeps its id. */
 function restoreHist(i){const e=histList()[i];if(!e)return false;const d=JSON.parse(JSON.stringify(e.doc));d.pid=D.pid;
-  pushUndo();$('#histm').hidden=true;load(d,false);const w=whenTxt(e.at);
+  pushUndo();$('#histm').hidden=true;const tk=D.job.take;load(d,false);takeCarry(tk,D.pid);const w=whenTxt(e.at);
   toast(`Restored the version from ${/^(Today|Yesterday)/.test(w)?w[0].toLowerCase()+w.slice(1):w}; Undo takes it back.`);return true;}
 let histSel=0;
 function openHist(){closeSaveMenu();histSel=0;renderHist();$('#histm').hidden=false;($('#histl button')||$('#histm [data-close]')).focus();}
@@ -5091,6 +5416,108 @@ $('#histgo').addEventListener('click',()=>restoreHist(histSel));
 $('#histm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#histm').hidden=true;$('#savemenu').focus();return;}
   const B=$$('#histl button'),i=B.indexOf(document.activeElement);
   if(i>=0&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const b=B[Math.max(0,Math.min(B.length-1,i+(e.key==='ArrowDown'?1:-1)))];b.focus();showHist(+b.dataset.i);}});
+/* ---------- glass stock and offcuts ----------
+   Kept in this browser under STKEY, for every project: for each glass (the same glass as in the order list: glassKey) the full sheets
+   on hand by sheet size ('24x12': width along the grain x height in inches, as sheetOf gives them) and its offcuts {id, w (along the
+   grain), h, note}. The Sheets view puts a glass's pieces on its offcuts first (nestS). Moving a job into Cutting takes what its layout
+   uses (takePlan, takeApply; never more than there is: the rest is short) and notes it on the job (D.job.take); moving it back before
+   Cutting puts exactly that back (takeBack). Undo of the move puts it back too (takeCarry): the stock itself is not undone. */
+const STKEY=KEY+'-stock',STMAX=4e5,OFFMIN=2;
+let stockC=null,stockV=0;
+const dimK=d=>+(+d[0]).toFixed(3)+'x'+ +(+d[1]).toFixed(3);
+function normOff(f){const num=v=>typeof v==='number'&&isFinite(v)&&v>=.5&&v<=240;return f&&num(f.w)&&num(f.h)?{id:typeof f.id==='string'&&/^[\w-]{3,48}$/.test(f.id)?f.id:newUid(),w:f.w,h:f.h,note:typeof f.note==='string'?f.note.trim().slice(0,60):''}:null;}
+const offSort=L=>L.sort((a,b)=>a.w*a.h-b.w*b.h||a.w-b.w||(a.id<b.id?-1:a.id>b.id?1:0));
+function stockNorm(s){const out=[],seen=new Set();
+  for(const e of s&&Array.isArray(s.g)?s.g:[]){if(!e||typeof e.key!=='string'||!e.key||e.key.length>200||seen.has(e.key)||out.length>=500)continue;
+    const sheets={};if(e.sheets&&typeof e.sheets==='object')for(const [k,v] of Object.entries(e.sheets))if(/^\d+(\.\d+)?x\d+(\.\d+)?$/.test(k)&&Number.isInteger(v)&&v>0&&v<1e4)sheets[k]=v;
+    const ids=new Set(),offs=offSort((Array.isArray(e.offs)?e.offs:[]).map(normOff).filter(f=>f&&!ids.has(f.id)&&ids.add(f.id)).slice(0,200));
+    if(!Object.keys(sheets).length&&!offs.length)continue;seen.add(e.key);
+    out.push({key:e.key,name:typeof e.name==='string'&&e.name.trim()?e.name.trim().slice(0,40):'Glass',color:/^#[0-9a-f]{6}$/i.test(e.color)?e.color.toLowerCase():'#999999',lab:typeof e.lab==='string'?e.lab.slice(0,40):'',sheets,offs});}
+  return out.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);}
+function stockLoad(){if(stockC)return stockC;let s=null;try{s=JSON.parse(localStorage.getItem(STKEY)||'null');}catch(e){}stockC=stockNorm(s);return stockC;}
+/* keep the stock, tidied (no empty counts or glasses); false, with nothing changed, when it is too big or the browser's storage is full */
+function stockSave(next){const n=stockNorm({g:next}),s=JSON.stringify({v:1,g:n});if(s.length>STMAX)return false;
+  try{if(n.length)localStorage.setItem(STKEY,s);else localStorage.removeItem(STKEY);}catch(e){return false;}stockC=n;stockV++;return true;}
+const stockOf=key=>stockLoad().find(e=>e.key===key)||null;
+const stockCopy=()=>JSON.parse(JSON.stringify(stockLoad()));
+/* the entry for glass g in a copy of the stock S, added if missing */
+function stockAt(S,g){const key=g.key||glassKey(g);let e=S.find(x=>x.key===key);if(!e)S.push(e={key,name:g.name,color:g.color,lab:g.lab??catLabel(g),sheets:{},offs:[]});return e;}
+/* what is in stock of a glass: sheets of size dk (and of other sizes), offcuts */
+function stockTxt(e,dk){if(!e)return '';const n=e.sheets[dk]||0,o=Object.entries(e.sheets).filter(([k])=>k!==dk).reduce((a,[,v])=>a+v,0),k=e.offs.length;
+  return [n?`${n} sheet${n>1?'s':''}`:'',o?`${o} other-size sheet${o>1?'s':''}`:'',k?`${k} offcut${k>1?'s':''}`:''].filter(Boolean).join(' + ');}
+/* the offcuts the open project's layout may use for glass g: once the job is in Cutting, those it took */
+function offsFor(g){const key=glassKey(g),t=D.job.take;if(t){const l=t.g.find(x=>x.key===key);return l?l.offs:[];}return stockOf(key)?.offs||[];}
+/* the unused part of a sheet as cut, as one rectangle no piece touches (a cutting gap or edge margin clear of them), when big enough to keep */
+function remOf(s){let mx=0,my=0;for(const it of s.items){mx=Math.max(mx,it.x+it.w);my=Math.max(my,it.y+it.h);}
+  const c=Math.max(D.settings.nestGap,D.settings.sheetMg),fl=v=>Math.floor(v*16+1e-6)/16,R=[{w:fl(s.w-mx-c),h:s.h},{w:s.w,h:fl(s.h-my-c)}].filter(q=>q.w>=OFFMIN&&q.h>=OFFMIN&&q.w*q.h>=16).sort((a,b)=>b.w*b.h-a.w*a.h);
+  return R[0]?{w:R[0].w,h:R[0].h,x:R[0].h===s.h&&R[0].w<s.w?s.w-R[0].w:0,y:R[0].h===s.h&&R[0].w<s.w?0:s.h-R[0].h}:null;}
+/* what the open job's layout takes, glass by glass: full sheets (no more than in stock; the rest short), the offcuts it is laid on, and
+   the part of each part-used sheet that could go back as an offcut. inStock: the stock has this glass at all. */
+function takePlan(){const N=nestS(),L=[],seen=new Set();
+  for(const g of D.glass){const n=N.get(g.id);if(!n)continue;const key=glassKey(g),dk=dimK(n.dims);if(seen.has(key+'|'+dk)){const l=L.find(x=>x.key===key&&x.dk===dk);const full=n.sheets.filter(s=>!s.big&&!s.off).length;l.need+=full;l.offs.push(...n.sheets.filter(s=>s.off).map(s=>({...s.off})));l.rem.push(...n.sheets.filter(s=>!s.big).map(remOf).filter(Boolean));l.sheets=Math.min(l.need,l.have);l.short=l.need-l.sheets;continue;}
+    seen.add(key+'|'+dk);const e=stockOf(key),full=n.sheets.filter(s=>!s.big&&!s.off).length,have=e?.sheets[dk]||0;
+    L.push({key,name:g.name,color:g.color,lab:catLabel(g),dk,dims:n.dims,need:full,have,sheets:Math.min(full,have),short:full-Math.min(full,have),offs:n.sheets.filter(s=>s.off).map(s=>({...s.off})),
+      rem:n.sheets.filter(s=>!s.big).map(remOf).filter(Boolean),big:n.sheets.filter(s=>s.big).length,inStock:!!e});}
+  return L;}
+/* take plan from the stock for the open job (rem: put the unused parts back as offcuts) and note it on the job; false if it couldn't be kept */
+function takeApply(plan,rem){const S=stockCopy(),t={at:today(),g:[]},nm=(D.name.trim()||'Untitled panel');
+  for(const l of plan){const add=rem?l.rem.map(q=>({id:newUid(),w:q.w,h:q.h,note:('From '+nm).slice(0,60)})):[];
+    if(!l.sheets&&!l.offs.length&&!add.length&&!l.short)continue;const e=stockAt(S,l);
+    if(l.sheets)e.sheets[l.dk]=(e.sheets[l.dk]||0)-l.sheets;const ids=new Set(l.offs.map(f=>f.id));e.offs=e.offs.filter(f=>!ids.has(f.id)).concat(add);
+    t.g.push({key:l.key,name:l.name,color:l.color,dk:l.dk,sheets:l.sheets,short:l.short,offs:l.offs.map(({id,w,h,note})=>({id,w,h,note})),add:add.map(f=>f.id)});}
+  if(!stockSave(S))return false;D.job.take=t;return t;}
+/* put back what the open job took: {back: true, gone: offcuts saved from it that have been used since}; null if it took nothing */
+function takeBack(){const t=D.job.take;if(!t)return null;const S=stockCopy();let gone=0;
+  for(const l of t.g){const e=stockAt(S,l);if(l.sheets)e.sheets[l.dk]=(e.sheets[l.dk]||0)+l.sheets;const add=new Set(l.add),n0=e.offs.length;
+    e.offs=e.offs.filter(f=>!add.has(f.id));gone+=add.size-(n0-e.offs.length);for(const f of l.offs)if(!e.offs.some(x=>x.id===f.id))e.offs.push({...f});}
+  if(!stockSave(S))return null;delete D.job.take;return {back:true,gone};}
+const takeMsg=R=>!R?'':R.took?' The glass is taken from stock.':R.back?` The glass it took is back in stock${R.back.gone?` (${R.back.gone} offcut${R.back.gone>1?'s':''} saved from it had been used since)`:''}.`:R.fail?' The stock couldn’t be kept: this browser’s storage is full.':'';
+/* after Undo or a restored version: the job keeps what it took (the stock isn't undone), unless it is now before Cutting, when it goes back */
+function takeCarry(tk,pid){if(D.pid!==pid)return;const had=JSON.stringify(D.job.take||null);if(tk)D.job.take=tk;else delete D.job.take;
+  if(tk&&STAGEK.indexOf(D.job.stage)<STAGEK.indexOf('making')){takeBack();toast('Undone. The glass taken for cutting is back in stock.');}
+  if(had!==JSON.stringify(D.job.take||null)){renderSide();req();saveSoon();}}
+/* move the job of project pid (open, or a card's) to stage k. Into Cutting from before it, when the stock has any of its glass, ask (by
+   default the Take dialog) what to take; back before Cutting, what it took goes back. done(R) once moved. */
+function stageTo(pid,k,done,ask=openTake){const open=pid===D.pid,e=open?null:jobGet(pid);if(!open&&!e)return;
+  const J0=open?D.job:normJob(e.doc.job),mk=STAGEK.indexOf('making'),i0=STAGEK.indexOf(J0.stage),i1=STAGEK.indexOf(k);
+  const go=(take,rem,plan)=>{if(open)pushUndo();const R={};
+    jobDo(pid,()=>{if(i1<mk&&D.job.take)R.back=takeBack();if(take&&!D.job.take){if(takeApply(plan,rem))R.took=true;else R.fail=true;}setStage(k);});
+    if(open&&(R.back||R.took)){renderSide();req();}if(!$('#stkm').hidden)renderStock();done&&done(R);};
+  if(i0<mk&&i1>=mk&&!J0.take){const plan=open?takePlan():withDoc(e.doc,takePlan);if(plan.some(l=>l.inStock)){ask(plan,go,open?D.name:e.name);return;}}
+  go(false);}
+let takeGo=null;
+function openTake(plan,go,name){takeGo={plan,go};const mm=metric(),row=l=>{const off=l.offs.map(f=>offDims(f)+(f.note?' ('+f.note+')':'')).join(', '),rem=l.rem.map(offDims).join(', ');
+    return `<tr><td><span class=sw style="background:${esc(l.color)}"></span>${esc(l.name)}<small>${dimsLabel(l.dims)} sheets${l.big?` · <span class=bad>${l.big} piece${l.big>1?'s':''} larger than a sheet</span>`:''}</small></td>
+      <td class=n>${l.sheets} of ${l.need}${l.short?`<small class=bad>${l.short} short: order ${l.short>1?'them':'it'}</small>`:''}</td><td>${esc(off||'–')}</td><td>${esc(rem||'–')}</td></tr>`;};
+  $('#takei').textContent=`${name||'This job'} goes into Cutting. Its sheet layout takes this from the glass stock in this browser; moving it back before Cutting puts it back.`;
+  $('#taket').innerHTML=`<thead><tr><th>Glass</th><th class=n>Full sheets taken</th><th>Offcuts used</th><th>Unused part, back as an offcut</th></tr></thead><tbody>${plan.map(row).join('')}</tbody>`;
+  $('#takem').hidden=false;$('#takego').focus();}
+$('#takego').addEventListener('click',()=>{const t=takeGo;takeGo=null;$('#takem').hidden=true;if(t)t.go(true,$('#takerem').checked,t.plan);});
+$('#takeskip').addEventListener('click',()=>{const t=takeGo;takeGo=null;$('#takem').hidden=true;if(t)t.go(false);});
+/* the Stock dialog: the open project's glass first (its sheet size), then any other glass in stock */
+let stkRows=[];
+function openStock(){renderStock();$('#stkm').hidden=false;$('#stkt input')?.focus();}
+function renderStock(){const seen=new Set();stkRows=[];const u=metric()?'cm':'in';
+  for(const g of D.glass){const key=glassKey(g);if(seen.has(key))continue;seen.add(key);stkRows.push({key,name:g.name,color:g.color,lab:catLabel(g),sku:g.sku?(g.sup?g.sup+' ':'')+g.sku:'',dk:dimK(sheetOf(g)),here:true});}
+  for(const e of stockLoad())if(!seen.has(e.key)){seen.add(e.key);stkRows.push({key:e.key,name:e.name,color:e.color,lab:e.lab,sku:'',dk:'',here:false});}
+  const dl=k=>{const [w,h]=k.split('x').map(Number);return dimsLabel([w,h]);};
+  $('#stkt').innerHTML=`<thead><tr><th>Glass</th><th>Full sheets</th><th>Offcuts (width × height, ${u})</th></tr></thead><tbody>`+stkRows.map((r,i)=>{const e=stockOf(r.key),ks=[...new Set([r.dk,...Object.keys(e?.sheets||{})].filter(Boolean))];
+    return `<tr data-i="${i}"><td><span class=sw style="background:${esc(r.color)}"></span>${esc(r.name)}<small>${esc([r.sku,r.lab].filter(Boolean).join(' · ')||(r.here?'in this project':'not in this project'))}</small></td>
+      <td>${ks.map(k=>`<label class=chk2 style="font-weight:500">${k===r.dk?'':'<span class=muted>other size</span> '}<input type=number min=0 max=9999 step=1 data-dk="${k}" value="${e?.sheets[k]||0}" aria-label="${esc(r.name)}: ${dl(k)} sheets on hand">${dl(k)}</label>`).join('')}</td>
+      <td>${(e?.offs||[]).map(f=>`<span class=offc>${esc(offDims(f))}${f.note?' · '+esc(f.note):''}<button type=button data-del="${esc(f.id)}" aria-label="Remove this offcut" title="Remove this offcut">×</button></span>`).join('')}
+        <span class=offadd><input type=number class=ow min=0 step=0.25 placeholder="Width" aria-label="${esc(r.name)}: offcut width (${u})">×<input type=number class=oh min=0 step=0.25 placeholder="Height" aria-label="${esc(r.name)}: offcut height (${u})"><input class=on maxlength=60 placeholder="Note (optional)" aria-label="Note"><button type=button class=fixb data-add>Add offcut</button></span></td></tr>`;}).join('')+'</tbody>';
+  const n=stockLoad().length;$('#stknote').textContent=n?`${n} glass${n>1?'es':''} in stock.`:'Nothing in stock yet: with no stock, layouts and jobs work as before.';}
+function stockChanged(){renderStock();nestSC=null;renderSide();if(ui.mode==='sheets')fit();hint();req();}
+$('#stkt').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr[data-i]'),r=tr&&stkRows[+tr.dataset.i];if(!r||!t.dataset.dk)return;const v=Math.round(+t.value);
+  if(!(isFinite(v)&&v>=0&&v<1e4)){t.value=stockOf(r.key)?.sheets[t.dataset.dk]||0;return;}const S=stockCopy();stockAt(S,r).sheets[t.dataset.dk]=v;if(!stockSave(S)){toast('The stock couldn’t be kept: this browser’s storage is full.');return;}stockChanged();});
+$('#stkt').addEventListener('click',e=>{const b=e.target.closest('button'),tr=b&&b.closest('tr[data-i]'),r=tr&&stkRows[+tr.dataset.i];if(!r)return;const S=stockCopy(),en=stockAt(S,r);
+  if(b.dataset.del){en.offs=en.offs.filter(f=>f.id!==b.dataset.del);}
+  else if(b.dataset.add!==undefined){const k=metric()?2.54:1,w=parseFloat(tr.querySelector('.ow').value)/k,h=parseFloat(tr.querySelector('.oh').value)/k;
+    if(!(w>=.5&&h>=.5&&w<=240&&h<=240)){toast('Enter the offcut’s width and height.');tr.querySelector('.ow').focus();return;}if(en.offs.length>=200){toast('That glass has 200 offcuts already.');return;}
+    en.offs.push({id:newUid(),w:Math.round(w*1e4)/1e4,h:Math.round(h*1e4)/1e4,note:tr.querySelector('.on').value.trim().slice(0,60)});}
+  else return;
+  if(!stockSave(S)){toast('The stock couldn’t be kept: this browser’s storage is full.');return;}stockChanged();if(b.dataset.add!==undefined)$$('#stkt tr[data-i]')[+tr.dataset.i]?.querySelector('.ow')?.focus();});
+$('#stkbtn').addEventListener('click',openStock);
 /* ---------- order list: what to buy for several projects ----------
    matsOf works out one project's materials on its own: the open design (D, G, its glass map, nesting and caches) is put aside and
    put back exactly, and the trial is quiet, so nothing is redrawn, autosaved, kept in history or added to Undo. Quantities come in
@@ -5099,8 +5526,8 @@ function matsOf(doc){const keep={D,G,gmap,nestC,secK,secV,ppK,ppP},u=D?D.units:'
   try{return hush(()=>{D=normalize(JSON.parse(JSON.stringify(doc)));D.units=u;G=null;rebuild(false);const cl=cutList(),st=D.settings;
     const glass=cl.rows.map(r=>{const g=r.g,dir=DIRTEX.has(g.tex);
       return {key:glassKey(g),name:g.name,color:g.color,sup:g.sup||'',sku:g.sku||'',lab:catLabel(g),dims:r.dims.slice(),dir,n:r.n,per:r.pp,it:r.it,bad:r.bad,sheets:r.sheets,
-        list:G.pieces.filter(p=>p.g===g.id).map(p=>{const Q=(insetOf(p)||p.P).map(q=>q.slice()),pp={ga:p.ga||0,lab:p.lab.slice(),num:p.num};return {p:pp,Q,k:nestKey(pp,Q,dir)};})};});
-    return {name:D.name.trim()||'Untitled panel',pieces:G.pieces.length,un:cl.un.n,gp:st.nestGap,mg:st.sheetMg,glass,glassCost:cl.glass,total:cl.total,
+        list:G.pieces.filter(p=>p.g===g.id).flatMap(p=>{const Q=(insetOf(p)||p.P).map(q=>q.slice()),pp={ga:p.ga||0,lab:p.lab.slice(),num:p.num},e={p:pp,Q,k:nestKey(pp,Q,dir)};return Array.from({length:lampCount()},()=>({...e}));})};});
+    return {name:D.name.trim()||'Untitled panel',pieces:pieceTot(),un:cl.un.n,gp:st.nestGap,mg:st.sheetMg,glass,glassCost:cl.glass,total:cl.total,
       mats:cl.mats.map(m=>({key:m.key,name:m.name,q:m.q,base:m.base,per:m.per,it:m.it,bad:m.bad,cost:m.cost}))};});}
   finally{({D,G,gmap,nestC,secK,secV,ppK,ppP}=keep);}}
 /* the same glass in different projects: same supplier and SKU; without a SKU the same maker code; without either the same name */
@@ -5117,7 +5544,7 @@ function orderList(parts){const GL=new Map(),ML=new Map(),un=[];
       if(!L)ML.set(k,L={key:m.key,name:m.name,base:m.base,q:0,cost:0,per:m.per,it:m.it,bad:m.bad,from:[],pers:new Set()});
       L.q+=m.q;L.cost+=m.cost;L.pers.add(r2(m.per));if(!L.from.includes(P.name))L.from.push(P.name);}}
   const glass=[...GL.values()].map(L=>{const R=nestList(L.list.map(e=>({...e})),L.dir,L.dims[0],L.dims[1],L.gp,L.mg),ok=R.sheets.filter(s=>!s.big),need=ok.reduce((s,sh)=>s+sh.cw*sh.ch,0);
-    return {key:L.key,name:L.name,color:L.color,sup:L.it?L.it.s:L.sup,sku:L.it?L.it.sku:L.sku,lab:L.lab,dims:L.dims,n:L.n,sheets:ok.length,bigN:R.sheets.length-ok.length,sep:L.sep,need,
+    return {key:L.key,name:L.name,color:L.color,sup:L.it?L.it.s:L.sup,sku:L.it?L.it.sku:L.sku,gsup:L.sup,gsku:L.sku,list:L.list,dir:L.dir,gp:L.gp,mg:L.mg,lab:L.lab,dims:L.dims,n:L.n,sheets:ok.length,bigN:R.sheets.length-ok.length,sep:L.sep,need,
       order:needText({sheets:ok}),per:L.per,it:L.it,bad:L.bad,mixed:L.pers.size>1,cost:need/144*L.per,from:L.from};});
   const mats=[...ML.values()].map(L=>({key:L.key,name:L.name,base:L.base,q:L.q,txt:qtyTxt(L.q,L.base),ord:matOrd(L.key,L.q),per:L.per,it:L.it,bad:L.bad,mixed:L.pers.size>1,cost:L.cost,
     sup:L.it?L.it.s:'',sku:L.it?L.it.sku:'',from:L.from}));
@@ -5157,7 +5584,7 @@ function buildOrderPDF(O){const d=pdfDoc('Order list continued'),{m,PW,cw,MUTE}=
 let ordSrc=[],ordFiles=[],ordC=new Map(),ordO=null,ordT=0;
 function ordMats(s){const doc=s.kind==='cur'?JSON.parse(snapDoc()):s.doc,k=JSON.stringify(doc);let r=ordC.get(k);if(!r){r=matsOf(doc);ordC.set(k,r);}return r;}
 function ordList(){const on=new Map(ordSrc.map(s=>[s.id,s.on]));
-  ordSrc=[{id:'cur',kind:'cur',name:D.name.trim()||'Untitled panel',pieces:G.pieces.length,what:'open now'},
+  ordSrc=[{id:'cur',kind:'cur',name:D.name.trim()||'Untitled panel',pieces:pieceTot(),what:'open now'},
     ...histLoad().filter(p=>p.pid!==D.pid).map(p=>{const e=p.list[0];return {id:'h:'+p.pid,kind:'hist',doc:e.doc,name:e.name||'Untitled panel',pieces:e.pieces,what:'version history, '+whenTxt(e.at).replace(/^(Today|Yesterday)/,x=>x.toLowerCase())};}),...ordFiles];
   ordSrc.forEach(s=>s.on=on.has(s.id)?on.get(s.id):s.kind!=='hist');}
 function openOrder(){closeSaveMenu();ordC=new Map();ordList();$('#ordm').hidden=false;renderOrdSrc();ordCalc();$('#ordsrc input')?.focus();}
@@ -5186,11 +5613,157 @@ $('#ford').addEventListener('change',e=>{const fs=[...e.target.files];e.target.v
 $('#ordcsv').addEventListener('click',()=>{if(ordO)saveFile('order-list.csv',orderCSV(ordO),'text/csv');});
 $('#ordpdf').addEventListener('click',()=>{if(ordO)saveFile('order-list.pdf',buildOrderPDF(ordO),'application/pdf');});
 $('#ordm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#ordm').hidden=true;}});
+/* ---------- orders by supplier ----------
+   The glass to buy, one purchase order per supplier, by the SKU in the user's price lists: for each glass the full sheets its layout
+   takes after the offcuts in stock (the Sheets view), less the full sheets of that size in stock. Glass with no SKU, or a SKU that
+   can't be pinned to one supplier, is listed apart to fix; no code is ever made up. Quantities are in the price list's unit (whole units
+   for sheets, two decimals for area). */
+/* the open project: once the job is in Cutting, what it took from stock decides what is still to buy */
+function supOpen(){const N=nestS(),t=D.job.take,M=new Map();
+  for(const g of D.glass){const n=N.get(g.id);if(!n)continue;const key=glassKey(g),dk=dimK(n.dims),k=key+'|'+dk;let x=M.get(k);
+    if(!x)M.set(k,x={key,name:g.name,color:g.color,lab:catLabel(g),sup:g.sup||'',sku:g.sku||'',dims:n.dims,dk,need:0,offs:0,big:0,from:[D.name.trim()||'Untitled panel']});
+    x.need+=n.sheets.filter(s=>!s.big&&!s.off).length;x.offs+=n.sheets.filter(s=>s.off).length;x.big+=n.sheets.filter(s=>s.big).length;}
+  for(const x of M.values()){const l=t&&t.g.find(y=>y.key===x.key&&y.dk===x.dk);x.have=t?(l?l.sheets:0):Math.min(x.need,stockOf(x.key)?.sheets[x.dk]||0);x.buy=t?(l?l.short:x.need):x.need-x.have;x.taken=!!t;}
+  return [...M.values()];}
+/* several projects (an orderList result): each glass's pieces from all of them on its offcuts in stock first, then full sheets */
+function supMulti(O){return O.glass.map(L=>{const e=stockOf(L.key),offs=e?.offs||[],R=offs.length&&L.list?nestOffs(L.list.map(x=>({...x})),L.dir,L.dims[0],L.dims[1],L.gp,L.mg,offs):null,dk=dimK(L.dims);
+  const need=R?R.sheets.filter(s=>!s.big&&!s.off).length:L.sheets,have=Math.min(need,e?.sheets[dk]||0);
+  return {key:L.key,name:L.name,color:L.color,lab:L.lab,sup:L.gsup||'',sku:L.gsku||'',dims:L.dims,dk,need,offs:R?R.sheets.filter(s=>s.off).length:0,big:L.bigN,have,buy:need-have,from:L.from};});}
+const SUPNONE='Supplier not named in the price list';
+function supOrders(lines){const sups=new Map(),none=[],covered=[];
+  for(const x of lines){if(!x.buy){if(x.need||x.offs)covered.push(x);continue;}const sq=x.dims[0]*x.dims[1],f=x.sku?plFind(x.sku,x.sup):null;
+    const why=!x.sku?(x.lab?`${x.lab} is the maker’s code: add your supplier’s SKU`:'No SKU — add one'):f.amb?`SKU ${x.sku} is listed by ${f.amb.join(' and ')}: choose the supplier`:!f.it&&!x.sup?`SKU ${x.sku} isn’t in your price lists: choose its supplier`:'';
+    if(why){none.push({...x,why});continue;}
+    const it=f.it||null,sup=(it?it.s:x.sup)||SUPNONE,per=it?unitQty(it.unit,'sqft',sq):null;let qty=x.buy,unit=`${dimsLabel(x.dims)} sheet`,price=null,total=null,chk='';
+    if(it){price=it.price;if(per){const q=x.buy*sq/144/per,whole=/sheet|each|\bea\b|piece|\bpcs?\b|\d\s*(?:"|in|cm)?\s*[x×*]\s*\d/i.test(it.unit||'');qty=whole?Math.ceil(q-1e-9):Math.round(q*100)/100;unit=it.unit||unit;total=r2(qty*price);}
+      else chk=`unit “${it.unit||'none'}” not understood: check the quantity`;}
+    else chk=`not in your price list for ${sup}: no price`;
+    const k=sup.toLowerCase();if(!sups.has(k))sups.set(k,{sup,lines:[]});sups.get(k).lines.push({...x,sup,sku:it?it.sku:x.sku,item:it?.item||'',qty,unit,price,total,chk});}
+  const out=[...sups.values()].sort((a,b)=>a.sup.localeCompare(b.sup));
+  for(const s of out){s.lines.sort((a,b)=>a.sku.localeCompare(b.sku)||a.name.localeCompare(b.name));s.total=r2(s.lines.reduce((a,l)=>a+(l.total||0),0));s.unpriced=s.lines.some(l=>l.total==null);}
+  return {sups:out,none,covered};}
+const supSheets=l=>`${l.buy} sheet${l.buy===1?'':'s'} of ${dimsLabel(l.dims)}`;
+const supFrom=l=>`${l.name} · ${l.need} sheet${l.need===1?'':'s'} in the layout${l.have?`, ${l.have} ${l.taken?'taken from':'in'} stock`:''}${l.offs?`, ${l.offs} offcut${l.offs>1?'s':''} used`:''}`;
+function nextPO(){const n=studio.po||1001;studio.po=n+1;saveStudio();return 'PO-'+n;}
+function poCSV(S,po){const c=v=>{v=String(v??'');return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},by=[studio.name.trim(),studio.contact.trim()].filter(Boolean).join(', '),
+    rows=[['PO number','Date','Ordered by','Supplier','SKU','Item','Glass','Sheet size','Sheets','Quantity','Unit','Unit price','Line total','Note']];
+  for(const l of S.lines)rows.push([po,today(),by,S.sup,l.sku,l.item,l.name,dimsLabel(l.dims),l.buy,l.qty,l.unit,l.price!=null?l.price.toFixed(2):'',l.total!=null?l.total.toFixed(2):'',l.chk]);
+  rows.push(['','','','','','','','','','','','Order total',S.total.toFixed(2),S.unpriced?'some lines have no price':'']);
+  return '﻿'+rows.map(r=>r.map(c).join(',')).join('\r\n')+'\r\n';}
+function poText(S,po){const by=[studio.name.trim(),studio.contact.trim()].filter(Boolean).join(', ');
+  return [`Purchase order ${po}`,`Date: ${pdfDay(new Date())}`,by?`From: ${by}`:'',`To: ${S.sup}`,'',
+    ...S.lines.map(l=>`${l.sku}  ${l.item||l.name}: ${l.qty} × ${l.unit}${l.price!=null?` at ${cents(l.price)}`+(l.total!=null?` = ${cents(l.total)}`:''):''}${l.chk?` (${l.chk})`:''}`),'',
+    `Order total: ${cents(S.total)}${S.unpriced?' (some lines have no price)':''}`].filter((s,i)=>s||i>3).join('\n');}
+function buildPOPDF(S,po){const d=pdfDoc(`Purchase order ${po}: continued`),{m,PW,cw,MUTE,ACC}=d,T=d.text,rx=PW-m,sn=studio.name.trim(),sc=studio.contact.trim(),RED='0.75 0.1 0.1';
+  T(m,d.y+.2,sn||'Stained glass studio',15,true);const cl2=sc?d.wrap(sc,9,cw*.6).slice(0,2):[];cl2.forEach((l,i)=>T(m,d.y+.42+i*.16,l,9,false,null,MUTE));
+  T(rx,d.y+.18,'PURCHASE ORDER',9.5,true,'r',ACC);T(rx,d.y+.38,pdfDay(new Date()),9,false,'r',MUTE);T(rx,d.y+.54,'No. '+po,9,false,'r',MUTE);
+  d.y+=Math.max(.72,.42+cl2.length*.16+.08);d.hline(d.y,m,rx);d.y+=.38;T(m,d.y,'To',9,false,null,MUTE);T(m+1.05,d.y,S.sup,10,true);d.y+=.45;
+  const C={it:m+1.25,q:m+4.2,u:m+4.3,pr:m+6.15};
+  [['SKU',m],['Item',C.it],['Unit',C.u]].forEach(([t,x])=>T(x,d.y,t,8,true,null,MUTE));[['Qty',C.q],['Unit price',C.pr],['Total',rx]].forEach(([t,x])=>T(x,d.y,t,8,true,'r',MUTE));d.y+=.08;d.hline(d.y,m,rx);d.y+=.22;
+  for(const l of S.lines){d.need(.45);T(m,d.y,d.fit(l.sku,9,1.2),9,true);T(C.it,d.y,d.fit(l.item||l.name,9,2.8),9);T(C.q,d.y,String(l.qty),9,false,'r');T(C.u,d.y,d.fit(l.unit,8.5,1.2),8.5);
+    T(C.pr,d.y,l.price!=null?cents(l.price):'–',9,false,'r');T(rx,d.y,l.total!=null?cents(l.total):'–',9,false,'r');d.y+=.16;
+    T(m+.1,d.y,d.fit(`${supFrom(l)} · ${supSheets(l)} to buy${l.from&&l.from.length?' · '+l.from.join(', '):''}`,7.5,cw-.2),7.5,false,null,MUTE);d.y+=.14;
+    if(l.chk){T(m+.1,d.y,d.fit(l.chk,7.5,cw-.2),7.5,false,null,RED);d.y+=.14;}d.y+=.1;}
+  d.hline(d.y-.1,m,rx);d.y+=.12;T(m,d.y,'Order total',11,true);T(rx,d.y,cents(S.total),11,true,'r');d.y+=.3;
+  if(S.unpriced){T(m,d.y,'Lines without a price are not in the total.',8,false,null,RED);d.y+=.2;}
+  d.need(.5);for(const l of d.wrap('Quantities: the full sheets each glass takes in the sheet layout, after the offcuts in stock and less the full sheets in stock, in the unit of your price list.',8,cw)){T(m,d.y,l,8,false,null,MUTE);d.y+=.15;}
+  if(studio.mark)d.footer='Designed with Leadline';return d.file();}
+let supO=null,supPO=new Map();
+const supPo=i=>{const s=supO.sups[i];if(!supPO.has(s.sup))supPO.set(s.sup,nextPO());return supPO.get(s.sup);};
+function openSup(lines,what){supO=supOrders(lines);supPO=new Map();$('#supi').textContent=`Glass to buy for ${what}, one order per supplier, by the SKU in your price lists. Each order gets the next PO number when you first export or copy it.`;renderSup();$('#supm').hidden=false;($('#supl button')||$('#supm [data-close]')).focus();}
+function renderSup(){const O=supO,u=x=>x!=null?money(x):'–';$('#suptxt').hidden=true;
+  let h=O.sups.map((s,i)=>`<section class=supb data-i="${i}"><h3>${esc(s.sup)}<small>${s.lines.length} line${s.lines.length>1?'s':''} · ${money(s.total)}${s.unpriced?' + lines without a price':''}${supPO.has(s.sup)?' · '+esc(supPO.get(s.sup)):''}</small></h3>
+    <div class=scroll><table><thead><tr><th>SKU</th><th>Item</th><th class=n>Quantity</th><th class=n>Unit price</th><th class=n>Total</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td>${esc(l.sku)}</td><td><span class=sw style="background:${esc(l.color)}"></span>${esc(l.item||l.name)}<small>${esc(supFrom(l))} · ${esc(supSheets(l))} to buy${l.from&&l.from.length>1?' · '+esc(l.from.join(' + ')):''}${l.chk?` · <span class=bad>${esc(l.chk)}</span>`:''}</small></td><td class=n>${l.qty} <small>${esc(l.unit)}</small></td><td class=n>${u(l.price)}</td><td class=n>${u(l.total)}</td></tr>`).join('')}
+    <tr class=tot><td colspan=4>Order total</td><td class=n>${money(s.total)}</td></tr></tbody></table></div>
+    <div class=rowb><button type=button class="btn pri" data-x=csv>CSV</button><button type=button class=btn data-x=pdf>PDF</button><button type=button class=btn data-x=copy>Copy as text</button><button type=button class=btn data-x=mail title="Opens a new email with the order in it, to send yourself">Email draft</button></div></section>`).join('');
+  if(O.none.length)h+=`<section class="supb none"><h3>No SKU — add one<small>${O.none.length} glass${O.none.length>1?'es':''}, not in any order</small></h3><div class=scroll><table><tbody>${O.none.map(l=>`<tr><td><span class=sw style="background:${esc(l.color)}"></span>${esc(l.name)}<small>${esc(supFrom(l))}</small></td><td class=n>${esc(supSheets(l))}</td><td><span class=bad>${esc(l.why)}</span></td></tr>`).join('')}</tbody></table></div><p class=muted>Select the glass in the Glass list and enter the supplier and SKU from your price list.</p></section>`;
+  if(!O.sups.length&&!O.none.length)h+='<p class=muted>Nothing to buy: '+(O.covered.length?'the stock covers every glass.':'fill pieces with glass first.')+'</p>';
+  $('#supl').innerHTML=h;
+  $('#supnote').textContent=(O.covered.length?`Covered by stock, not ordered: ${O.covered.map(l=>l.name).join(', ')}. `:'')+'Sheets: the full sheets each glass takes in the Sheets view after the offcuts in stock, less the full sheets of that size in stock. Prices are from your price lists, at cost. Nothing is sent: export, copy or make an email draft and send it yourself.';}
+$('#supl').addEventListener('click',e=>{const b=e.target.closest('button[data-x]'),sec=b&&b.closest('section[data-i]');if(!sec)return;const i=+sec.dataset.i,S=supO.sups[i],po=supPo(i),nm=po+'-'+(S.sup.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'supplier');renderSup();
+  if(b.dataset.x==='csv')saveFile(nm+'.csv',poCSV(S,po),'text/csv');else if(b.dataset.x==='pdf')saveFile(nm+'.pdf',buildPOPDF(S,po),'application/pdf');
+  else{const t=poText(S,po);if(b.dataset.x==='mail'){location.href='mailto:?subject='+encodeURIComponent(`Purchase order ${po}${studio.name.trim()?' from '+studio.name.trim():''}`)+'&body='+encodeURIComponent(t);}
+    else{const show=()=>{const a=$('#suptxt');a.value=t;a.hidden=false;a.focus();a.select();toast('Copy the order from the box below.');};
+      try{navigator.clipboard.writeText(t).then(()=>toast(`${po} for ${S.sup} copied: paste it into an email.`),show);}catch(err){show();}}}});
+$('#supbtn').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}openSup(supOpen(),D.name.trim()||'this project');});
+$('#ordsup').addEventListener('click',()=>{if(!ordO)return;openSup(supMulti(ordO),ordO.projects.length>1?`${ordO.projects.length} projects (${ordO.projects.map(p=>p.name).join(', ')})`:ordO.projects[0].name);});
+/* ---------- job board ----------
+   Every job of the studio, kept in this browser under JKEY apart from the projects: for each project (pid) on the board its name,
+   client, stage, price (the total with tax), deposit, promised day, when it last changed, a small picture, whether it is archived, and
+   the design itself (snapDoc, without photos), so a card always opens the panel as last kept, however many jobs there are and whatever
+   version history has let go. The open project's card is brought up to date on every autosave and Save. Under JBUDGET characters in
+   all: when that, or the browser's storage, is full the change is not kept and a warning says so (version history gives way first). */
+const JKEY=KEY+'-jobs',JBUDGET=2e6;
+let jobsC=null,jobFull=false;
+function jobsLoad(){if(jobsC)return jobsC;let j=null;try{j=JSON.parse(localStorage.getItem(JKEY)||'null');}catch(e){}
+  const s=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',num=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<=1e8?v:0,seen=new Set();jobsC=[];
+  for(const e of j&&Array.isArray(j.jobs)?j.jobs:[]){if(!e||typeof e.pid!=='string'||!/^[\w-]{3,48}$/.test(e.pid)||seen.has(e.pid)||!e.doc||typeof e.doc!=='object'||!Array.isArray(e.doc.strokes))continue;seen.add(e.pid);
+    jobsC.push({pid:e.pid,name:s(e.name,80)||'Untitled panel',client:s(e.client,80),stage:STAGES[e.stage]?e.stage:'quote',price:num(e.price),dep:num(e.dep),due:isDay(e.due)?e.due:'',
+      at:typeof e.at==='string'&&!isNaN(Date.parse(e.at))?e.at:new Date(0).toISOString(),thumb:typeof e.thumb==='string'&&e.thumb.startsWith('data:image/')?e.thumb:'',arch:e.arch===true,
+      pieces:Number.isInteger(e.pieces)&&e.pieces>=0?e.pieces:0,doc:{...e.doc,pid:e.pid}});}
+  return jobsC;}
+const jobGet=pid=>jobsLoad().find(e=>e.pid===pid);
+function jobsWrite(){const s=JSON.stringify({v:1,jobs:jobsC});if(s.length>JBUDGET)return false;
+  for(let k=0;k<20;k++){try{localStorage.setItem(JKEY,s);return true;}catch(e){if(!histShrink())return false;}}return false;}
+const jobWarn=()=>toast('The job board is full, so the newest change to this job isn’t kept there. Save finished jobs as project files, then archive and remove them.');
+/* put a card on the board, or replace the one for its project; not kept (false) if the board is full */
+function jobPut(e){jobsLoad();const old=jobsC.slice(),i=jobsC.findIndex(x=>x.pid===e.pid);if(i>=0)jobsC[i]=e;else jobsC.push(e);
+  if(jobsWrite()){jobFull=false;return true;}jobsC=old;if(!jobFull)jobWarn();jobFull=true;return false;}
+/* the open project's card as it is now */
+function jobEntry(){const M=jobMoney(),J=D.job;return {pid:D.pid,name:D.name.trim()||'Untitled panel',client:D.proposal.client.trim(),stage:J.stage,price:M.total,dep:M.dep,due:J.due,
+  at:new Date().toISOString(),thumb:histThumb(),arch:false,pieces:pieceTot(),doc:JSON.parse(snapDoc())};}
+/* bring the open project's card up to date, when it is on the board and its design or job has changed; never throws */
+function jobSync(){try{if(quiet||!D||!G)return false;const e=jobGet(D.pid);if(!e||JSON.stringify(e.doc)===snapDoc())return false;return jobPut({...jobEntry(),arch:e.arch});}catch(err){return false;}}
+/* f run on another project's design, quietly (as matsOf does): the open design, its caches and nesting are put back exactly */
+function withDoc(doc,f){const keep={D,G,gmap,nestC,secK,secV,ppK,ppP};
+  try{return hush(()=>{D=normalize(JSON.parse(JSON.stringify(doc)));G=null;rebuild(false);return f();});}
+  finally{({D,G,gmap,nestC,secK,secV,ppK,ppP}=keep);}}
+/* do f to the job of project pid: the open one as it is (and saved at once), any other on its card's design; the card is brought up to date */
+function jobDo(pid,f){if(pid===D.pid){const r=f();syncInputs();clearTimeout(saveT);saveDoc();histAuto();jobSync();return r;}
+  const e=jobGet(pid);if(!e)return;let r;const n=withDoc(e.doc,()=>{r=f();return jobEntry();});jobPut({...n,arch:e.arch});return r;}
+const jobStage=e=>e.pid===D.pid?D.job.stage:e.stage;
+function jobMove(pid,dir,ask){const e=jobGet(pid);if(!e)return false;const i=STAGEK.indexOf(jobStage(e))+dir;if(i<0||i>=STAGEK.length)return false;const k=STAGEK[i];
+  stageTo(pid,k,R=>{renderJobs();toast(`${e.name}: ${STAGES[k].toLowerCase()}${k==='deposit'&&jobGet(pid)?.dep?', '+cents(jobGet(pid).dep):''}.${takeMsg(R)}`);},ask);return true;}
+/* the invoice, as the job section makes it, for the project of a card */
+function jobInv(pid){const e=jobGet(pid);if(!e)return null;if(!e.pieces){toast('That project has no pieces to invoice.');return null;}let b,fn,had;
+  jobDo(pid,()=>{had=D.job.inv;b=pdfBytes(buildInvoicePDF());fn=slug()+'-invoice-'+D.job.inv.replace(/[^\w-]+/g,'')+'.pdf';});
+  renderJobs();saveFile(fn,b,'application/pdf');if(!had)toast(`Invoice ${jobGet(pid).doc.job.inv} made. The job is marked invoiced.`);return b;}
+function jobArch(pid){const e=jobGet(pid);if(!e)return;if(jobPut({...e,arch:!e.arch}))toast(e.arch?`${e.name} is back on the board.`:`${e.name} archived: tick Show archived to see it.`);renderJobs();}
+function jobDrop(pid){const e=jobGet(pid);if(!e||!confirm(`Take ${e.name} off the job board? Its design kept on the board goes too: save it as a project file first if you need it.`))return;
+  jobsC=jobsC.filter(x=>x!==e);jobsWrite();renderJobs();toast(`${e.name} is off the job board.`);}
+/* open a card's panel: the open project is saved first (and kept in version history if it isn't on the board); Undo goes back to it */
+function jobOpen(pid){const e=jobGet(pid);if(!e)return false;$('#jobm').hidden=true;if(pid===D.pid)return true;
+  clearTimeout(saveT);saveDoc();const was=!!jobGet(D.pid);if(was)jobSync();else snapHist('save');
+  pushUndo();load(JSON.parse(JSON.stringify(e.doc)),false);saveDoc();
+  toast(`Opened ${e.name}: ${lampCount()>1?pcsTxt():G.pieces.length+' piece'+(G.pieces.length===1?'':'s')}, ${STAGES[D.job.stage].toLowerCase()}.${was?'':' The last project is kept in version history.'} Undo goes back to it.`);return true;}
+function jobAdd(){if(jobGet(D.pid)){toast('This project is on the board already.');return false;}const ok=jobPut({...jobEntry(),arch:false});if(ok)toast(`${D.name.trim()||'This project'} is on the job board.`);renderJobs();return ok;}
+const dayTxt=s=>{const t=dayOf(s);return t.getDate()+' '+MON[t.getMonth()]+(t.getFullYear()!==new Date().getFullYear()?' '+t.getFullYear():'');};
+function openJobs(){closeSaveMenu();clearTimeout(saveT);saveDoc();jobSync();renderJobs();$('#jobm').hidden=false;($('#jcols [data-a=open]')||$('#jobadd')).focus();}
+function renderJobs(){const L=jobsLoad(),sa=$('#jobarch').checked,td=today(),dn=STAGEK.indexOf('done'),cur=D.pid,na=L.filter(e=>e.arch).length;
+  $('#jobadd').disabled=!!jobGet(cur);
+  const card=e=>{const st=jobStage(e),i=STAGEK.indexOf(st),over=!!e.due&&e.due<td&&i<dn,me=e.pid===cur;
+    return `<article class="jcard${over?' over':''}${e.arch?' arch':''}" data-pid="${esc(e.pid)}"${me?' aria-current=true':''}>${e.thumb?`<img alt="" src="${esc(e.thumb)}">`:'<i></i>'}<b>${esc(e.name)}</b><small>${esc(e.client||'No client yet')} · ${e.pieces} piece${e.pieces===1?'':'s'}</small>
+      <small>${cents(e.price)}${e.dep?' · deposit '+cents(e.dep):''}</small>${e.due?`<small class=due>${over?'Overdue: due ':'Due '}${dayTxt(e.due)}</small>`:''}
+      <div class=jact><button type=button data-a=open title="${me?'This is the project open now':'Open this panel'}">${me?'Open now':'Open'}</button><button type=button data-a=prev${i?'':' disabled'} title="${i?'Back to '+STAGES[STAGEK[i-1]]:''}" aria-label="Move back a stage">‹</button><button type=button data-a=next${i<STAGEK.length-1?'':' disabled'} title="${i<STAGEK.length-1?'On to '+STAGES[STAGEK[i+1]]:''}" aria-label="Move on a stage">›</button>${i>=dn?'<button type=button data-a=inv title="The invoice PDF, as the job section makes it">Invoice</button>':''}<button type=button data-a=arch>${e.arch?'Unarchive':'Archive'}</button>${e.arch?'<button type=button data-a=del title="Take it off the board">Remove</button>':''}</div></article>`;};
+  $('#jcols').innerHTML=STAGEK.map(k=>{const C=L.filter(e=>jobStage(e)===k&&(sa||!e.arch)).sort((a,b)=>(a.due||'~').localeCompare(b.due||'~')||a.name.localeCompare(b.name)||a.pid.localeCompare(b.pid));
+    return `<section class=jcol data-k="${k}" aria-label="${STAGES[k]}"><h3>${STAGES[k]}<small>${C.length||''}</small></h3>${C.map(card).join('')}</section>`;}).join('');
+  $('#jobnote').textContent=(L.length?`${L.length} job${L.length===1?'':'s'} on the board${na&&!sa?`, ${na} archived (hidden)`:''}. `:'No jobs yet: add this project, or project files. A job also goes on the board when its stage moves past the quote. ')+
+    (jobFull?'The board is full: save finished jobs as project files, then archive and remove them. ':'')+'Kept in this browser, with each panel as last saved.';}
+$('#jcols').addEventListener('click',e=>{const b=e.target.closest('button[data-a]'),c=b&&b.closest('[data-pid]');if(!c)return;const pid=c.dataset.pid,a=b.dataset.a;
+  if(a==='open')jobOpen(pid);else if(a==='prev'||a==='next')jobMove(pid,a==='next'?1:-1);else if(a==='inv')jobInv(pid);else if(a==='arch')jobArch(pid);else if(a==='del')jobDrop(pid);});
+$('#jobadd').addEventListener('click',jobAdd);
+$('#jobarch').addEventListener('change',renderJobs);
+$('#jobfile').addEventListener('click',()=>$('#fjob').click());
+$('#fjob').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  Promise.all(fs.map(fl=>fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes)||+d.panel?.w>=MAXP||+d.panel?.h>=MAXP)throw 0;return d;}).catch(()=>null)))
+  .then(R=>{const bad=[],had=[];let n=0;R.forEach((d,i)=>{if(!d){bad.push(fs[i].name);return;}let en=null;try{en=withDoc(d,()=>G.pieces.length||D.strokes.length?jobEntry():null);}catch(err){}
+      if(!en){bad.push(fs[i].name);return;}if(jobGet(en.pid)){had.push(en.name);return;}if(jobPut(en))n++;});
+    renderJobs();toast([n?`${n} job${n>1?'s':''} added to the board.`:'',had.length?`${had.join(', ')} ${had.length>1?'are':'is'} on the board already.`:'',bad.length?`${bad.join(', ')} ${bad.length>1?'aren’t Leadline projects':'isn’t a Leadline project'}.`:''].filter(Boolean).join(' '));});});
 function closeSaveMenu(focus){$('#savepop').hidden=true;$('#savemenu').setAttribute('aria-expanded','false');if(focus)$('#savemenu').focus();}
 function openSaveMenu(){const pop=$('#savepop'),b=$('#savemenu');if(!pop.hidden){closeSaveMenu();return;}pop.hidden=false;b.setAttribute('aria-expanded','true');
   const r=b.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.right-pop.offsetWidth,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8)+'px';pop.querySelector('button').focus();}
 $('#savemenu').addEventListener('click',openSaveMenu);
-$('#savepop').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;closeSaveMenu();if(b.dataset.a==='hist')openHist();else if(b.dataset.a==='ord')openOrder();else saveProject();});
+$('#savepop').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;closeSaveMenu();if(b.dataset.a==='hist')openHist();else if(b.dataset.a==='ord')openOrder();else if(b.dataset.a==='jobs')openJobs();else saveProject();});
 $('#savepop').addEventListener('keydown',e=>{const B=$$('#savepop button'),i=B.indexOf(document.activeElement);
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSaveMenu(true);}
   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();B[(i+(e.key==='ArrowDown'?1:B.length-1))%B.length].focus();}
@@ -5248,7 +5821,7 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);
   if(first)setTimeout(()=>{if($('#tour').hidden&&!$$('.modal').some(m=>!m.hidden))openTour($('#help'));},500);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({renumber,numPieces,syncNums,useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox,CATFAM,CATKIND,catTex,snapHist,histAuto,histList,restoreHist,whenTxt,saveDoc,saveProject,HKEY,HMAX,HPROJ,HAUTO,get histC(){return histLoad();},TEX,DIRTEX,TILES,TILEOF,TILEDIR,tileFam,photoTile,glassPat,get tiles(){return tiles;},get tileGen(){return tileGen;},renderPreview,prevSig,req,SCENES,FINISH,CAMEC,CITIES,FACES,normSun,sunPos,sunLight,kelvin,lightNow,litNow,sceneRect,previewImage,knifeEnds,knifeCut,onLine,rectStroke,ellStroke,polyStroke,shapeOf,offsetStroke,selfX,ringsOf,addRings,addLines,bridgeHoles,guideNear,guideX,setTool,editNote,noteDone,NOTE_IN,CWMAX,cwList,cwNow,cwMerge,withCw,cwOpts,cwFinal,saveCw,useCw,dropCw,renameCw,normGlass,normFill,buildShare,quoteLines,quoteTerms,quoteNo,emailIn,SHARE_JS,TPL,TKEY,TOUR,tourEls,tourDue,openTour,closeTour,tourGo,get tourI(){return tourI;},matsOf,orderList,orderCSV,buildOrderPDF,glassKey,nestList,openOrder,get ordO(){return ordO;}}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({renumber,numPieces,syncNums,useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox,CATFAM,CATKIND,catTex,snapHist,histAuto,histList,restoreHist,whenTxt,saveDoc,saveProject,HKEY,HMAX,HPROJ,HAUTO,get histC(){return histLoad();},TEX,DIRTEX,TILES,TILEOF,TILEDIR,tileFam,photoTile,glassPat,get tiles(){return tiles;},get tileGen(){return tileGen;},renderPreview,prevSig,req,SCENES,FINISH,CAMEC,CITIES,FACES,normSun,sunPos,sunLight,kelvin,lightNow,litNow,sceneRect,previewImage,knifeEnds,knifeCut,onLine,rectStroke,ellStroke,polyStroke,shapeOf,offsetStroke,selfX,ringsOf,addRings,addLines,bridgeHoles,guideNear,guideX,setTool,editNote,noteDone,NOTE_IN,CWMAX,cwList,cwNow,cwMerge,withCw,cwOpts,cwFinal,saveCw,useCw,dropCw,renameCw,normGlass,normFill,buildShare,quoteLines,quoteTerms,quoteNo,emailIn,SHARE_JS,TPL,TKEY,TOUR,tourEls,tourDue,openTour,closeTour,tourGo,get tourI(){return tourI;},matsOf,orderList,orderCSV,buildOrderPDF,glassKey,nestList,openOrder,get ordO(){return ordO;},STAGES,STAGEK,JKEY,JBUDGET,jobsLoad,jobGet,jobsWrite,jobPut,jobEntry,jobSync,withDoc,jobDo,jobMove,jobInv,jobArch,jobOpen,jobAdd,openJobs,renderJobs,get jobsC(){return jobsLoad();},get jobFull(){return jobFull;},STKEY,stockLoad,stockSave,stockOf,stockAt,stockCopy,stockTxt,dimK,nestS,nestOffs,nestRes,takePlan,takeApply,takeBack,takeCarry,stageTo,remOf,normTake,offsFor,openStock,renderStock,get stockV(){return stockV;},sheetLayout,supOpen,supMulti,supOrders,poCSV,poText,buildPOPDF,nextPO,openSup,get supO(){return supO;},supPo,LAMPS,LAMP0,lampGeom,normLamp,lampOutline,lampCount,lampPanel,lampSides,lampNotes,lampTxt,pieceTot,pcsTxt,panelTxt,mkLamp,patLantern,patShade,patCone,lampMesh,l3View,l3Show,m4,draw3d,l3Image,get nestC(){return nestC;},set nestC(v){nestC=v;},get l3(){return l3;}}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(!window.claude&&'serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});

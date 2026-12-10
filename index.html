@@ -116,15 +116,19 @@ button{font:inherit;color:inherit}
 .badge.w{background:var(--warn)}
 .badge:empty{display:none}
 .glist{display:grid;gap:2px}
-.grow{display:grid;grid-template-columns:30px minmax(0,1fr) 88px 28px;gap:4px;align-items:center;padding:4px 6px;border-radius:9px;border:1.5px solid transparent;cursor:pointer}
+.grow{display:grid;grid-template-columns:38px minmax(0,1fr) 84px 28px;gap:6px;align-items:center;padding:4px 6px;border-radius:9px;border:1.5px solid transparent;cursor:pointer}
 .grow:hover{background:var(--soft)}
 .grow[aria-current=true]{border-color:var(--acc);background:var(--soft)}
-.grow.none{grid-template-columns:30px minmax(0,1fr);min-height:44px}
+.grow.none{grid-template-columns:38px minmax(0,1fr);min-height:44px}
 .grow input[type=color]{width:30px;height:30px;padding:0;border:0;border-radius:7px;background:none;cursor:pointer}
+.gsw{position:relative;display:block;width:38px;height:38px;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.gsw::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset 0 1px 0 1px rgba(255,255,255,.35);pointer-events:none}
+.gsw canvas{width:100%;height:100%;display:block}.gsw:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.grow .gsw input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .grow input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .grow input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.18);border-radius:7px}
 .grow input[type=color]::-moz-color-swatch{border:1px solid rgba(0,0,0,.18);border-radius:7px}
-.chip{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);justify-self:center}
+.chip{width:38px;height:38px;border-radius:7px;border:1px solid var(--line);justify-self:center}
 .hz{background:repeating-linear-gradient(135deg,#eef0ee 0 4px,#cfd3cf 4px 5.5px)}
 .gn{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 7px;width:100%}
 .gn:hover,.gn:focus{border-color:var(--line);background:var(--bg)}
@@ -173,7 +177,7 @@ tr.un td{color:var(--mute)}
 .histl img,.histl i{grid-row:span 2;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px}
 .histl small{font-weight:500;color:var(--mute);font-size:12px}
 .ordsrc{display:grid;gap:6px;max-height:200px;overflow:auto}
-.dlg.wide.jobs{width:min(1340px,100%)}
+.dlg.wide.jobs{width:min(1340px,100%)}.dlg.wide.cat{width:min(1120px,100%)}
 #stkt td{vertical-align:top}
 .supl{display:grid;gap:12px}
 .supb{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -257,23 +261,30 @@ tr.hd td{font-weight:700;color:var(--mute);font-size:13px;padding-top:12px}
 .figs .figq{grid-column:1/-1;display:flex;align-items:baseline;gap:10px}
 .dlg.wide{width:min(840px,100%);max-height:calc(100svh - 32px);overflow:auto}
 .libs{display:grid;gap:10px}.libs h3{margin:6px 0 0;font-size:17px}.libs h3:first-child{margin:0}
-.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .lib button{display:grid;gap:4px;justify-items:center;align-content:start;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 8px 10px;cursor:pointer;font-weight:700;font-size:14px;text-align:center}
 .lib button:hover{border-color:var(--acc)}
-.lib canvas{width:130px;height:130px}
+.lib canvas{width:150px;height:150px;max-width:100%}
 .lib small{font-weight:500;color:var(--mute);font-size:12px}
 .catf{display:flex;gap:8px;flex-wrap:wrap}
 .catf input,.catf select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:42px;padding:0 10px;min-width:0}
 .catf input{flex:1 1 220px}
-.catl{display:grid;gap:2px;align-content:start;height:min(52svh,480px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
-.catl button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;border:0;background:none;border-radius:9px;padding:6px 8px;cursor:pointer;font:inherit;font-size:15px;color:var(--ink)}
-.catl button:hover,.catl button:focus-visible{background:var(--soft)}
-.catl .chip{grid-row:span 2}
-.catl small{color:var(--mute);font-size:13px}
-.catl .cp{grid-row:span 2;font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
-.catl .muted{padding:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:34px;padding:0 12px;cursor:pointer}
+.chips button:hover{border-color:var(--acc)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips small{font-weight:500;opacity:.65;margin-left:4px}
+.catl{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;align-content:start;height:min(56svh,620px);overflow:auto;padding:4px;margin:0 -4px}
+.catl button{display:grid;gap:1px;align-content:start;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:6px 6px 8px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink);min-width:0}
+.catl button:hover,.catl button:focus-visible{background:var(--soft);border-color:var(--line)}
+.catl .csw{position:relative;display:block;aspect-ratio:1;border-radius:9px;overflow:hidden;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.catl .csw::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 1px 0 1px rgba(255,255,255,.4)}
+.catl canvas{width:100%;height:100%;display:block}
+.catl b{line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.catl small{color:var(--mute);font-size:12.5px;line-height:1.35}
+.catl .catin{position:absolute;left:6px;top:6px;z-index:1;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px}
+.catl .muted{padding:10px;grid-column:1/-1}
 .catl .catu{color:var(--warn)}
-.catl .catmore{display:block;text-align:center;font-weight:700;color:var(--acc)}
+.catl .catmore{grid-column:1/-1;text-align:center;font-weight:700;color:var(--acc);min-height:44px;align-content:center}
 .choices{display:grid;gap:8px}
 .choices button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;cursor:pointer;font-weight:700}
 .choices button:hover{background:var(--soft);border-color:var(--acc)}
@@ -345,7 +356,7 @@ button,.chk,select,summary{touch-action:manipulation}
 .zoom button{min-width:44px;height:44px}
 .drawbtns button{padding:0 14px}
 .gx{width:44px;height:44px}
-.grow{grid-template-columns:30px minmax(0,1fr) 76px 44px}
+.grow{grid-template-columns:38px minmax(0,1fr) 74px 44px}
 .fld input,.fld select{min-height:44px}
 }
 @media (pointer:coarse) and (orientation:portrait) and (min-width:761px) and (max-width:1100px){
@@ -405,7 +416,7 @@ button,.chk,select,summary{touch-action:manipulation}
       </div>
       <label class="chk" title="Show each piece’s number on the pattern"><input type="checkbox" id="nums" checked>Numbers</label>
       <label class="chk" title="Mark pieces that are too narrow, too small, too sharp or too tightly curved to cut"><input type="checkbox" id="chks" checked>Cut warnings</label>
-      <button type="button" class="chk" id="dayb" hidden aria-pressed="false" title="Run the day at the install site from sunrise to sunset in about 10 seconds; press again to pause">Day of light</button>
+      <button type="button" class="chk" id="dayb" hidden aria-pressed="false" title="Run the day at the install site from first light to dark in about 10 seconds; press again to pause">Day of light</button>
       <label class="chk" id="l3dL" hidden title="The lamp put together and lit from inside: drag to turn it, scroll to zoom"><input type="checkbox" id="l3d" checked>3D lamp</label>
     </div>
     <div class="ov tr"><div class="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="fit" title="Fit panel (0)">Fit</button><button id="zi" aria-label="Zoom in">+</button></div></div>
@@ -511,6 +522,8 @@ button,.chk,select,summary{touch-action:manipulation}
         <label class="fld" for="pfin" title="The colour of the solder seams or lead came in the Preview and Window views">Finish<select id="pfin"></select></label>
         <label class="fld" for="pcame" title="The colour of the border came around the panel and between sections">Came colour<select id="pcame"></select></label>
       </div>
+      <label class="chk2" title="The panel’s colours falling on the floor, where the sun would throw them"><input type="checkbox" id="pcast">Show the light it casts</label>
+      <div class="rowb" id="ownrow" hidden><button id="ownadd" class="btn">Choose a photo</button><button id="owndel" class="btn">Remove photo</button></div>
       <label class="chk2" title="Light the preview as the sun would at the customer's window: place, which way the window faces, date and hour"><input type="checkbox" id="psun">Sun at the install site</label>
       <div id="sunbox" hidden><div class="grid2">
         <label class="fld" for="psc">Place<select id="psc"></select></label>
@@ -520,7 +533,7 @@ button,.chk,select,summary{touch-action:manipulation}
         <label class="fld" for="pdate">Date<input id="pdate" type="date"></label>
         <label class="fld" for="phr" title="Standard time, without daylight saving">Hour<input id="phr" type="time" step="900"></label>
       </div><p id="suntxt" class="muted"></p>
-      <div class="rowb"><button id="dayvid" class="btn" title="The Preview from sunrise to sunset as a 10-second video (WebM), 1280 pixels on its long side">Save day video</button></div></div>
+      <div class="rowb"><button id="dayvid" class="btn" title="The Preview from first light to dark as a 10-second video (WebM), 1280 pixels on its long side">Save day video</button></div></div>
       <div class="rowb"><button id="prevdl" class="btn" title="The panel as in the Preview view, in its backdrop, as a PNG image">Save preview PNG</button></div>
       <p class="muted">Photograph the customer’s window from inside and add the photo. In the Window view, drag the four corners onto the window opening: Leadline fits the design into it and lights it from behind.</p>
       <div class="rowb"><button id="winadd" class="btn">Add window photo</button><button id="winreset" class="btn" hidden>Reset corners</button><button id="windel" class="btn" hidden>Remove photo</button></div>
@@ -661,10 +674,11 @@ button,.chk,select,summary{touch-action:manipulation}
   </div>
 </div>
 <div id="catm" class="modal" hidden>
-  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="cath">
+  <div class="dlg wide cat" role="dialog" aria-modal="true" aria-labelledby="cath">
     <div class="selh"><h2 id="cath">Glass catalogue</h2><button type="button" class="lnk" data-close>Close</button></div>
-    <p class="muted">Sheet glass by the maker’s code: Wissmach, Kokomo, Youghiogheny, Oceanside and Bullseye stained glass, and their 90 and 96 COE fusible ranges. A code marked “check code with your supplier” isn’t on the maker’s current list. Colours on screen are only a guide. The catalogue has no prices: set yours on a glass once and it comes in at your price next time.</p>
-    <div class="catf"><input id="catq" type="search" placeholder="Colour, code or name, e.g. blue wispy or 4CLL" aria-label="Search the catalogue" autocomplete="off"><select id="catmk" aria-label="Maker and line"></select><select id="catty" aria-label="Stained glass or fusible"></select></div>
+    <div class="catf"><input id="catq" type="search" placeholder="Colour, code or name, e.g. blue wispy or 4CLL" aria-label="Search the catalogue" autocomplete="off"><select id="catmk" aria-label="Line" hidden></select><select id="catty" aria-label="Stained glass or fusible"></select><select id="catso" aria-label="Order"><option value="hue">By colour</option><option value="code">By maker and code</option></select></div>
+    <div class="chips" id="catmc" role="group" aria-label="Maker"></div>
+    <div class="chips" id="cattc" role="group" aria-label="Type of glass"></div>
     <p class="muted" id="catn" aria-live="polite"></p>
     <div id="catl" class="catl"></div>
   </div>
@@ -862,7 +876,7 @@ button,.chk,select,summary{touch-action:manipulation}
 <input type="file" id="fimg" accept="image/*" hidden>
 <input type="file" id="fmy" accept="image/*" hidden>
 <input type="file" id="fsvg" accept=".svg,.dxf,.pdf,image/svg+xml,application/pdf,application/dxf,image/vnd.dxf" hidden>
-<input type="file" id="fwin" accept="image/*" hidden>
+<input type="file" id="fwin" accept="image/*" hidden><input type="file" id="fown" accept="image/*" hidden>
 <input type="file" id="ford" accept=".json,application/json" multiple hidden>
 <input type="file" id="fjob" accept=".json,application/json" multiple hidden>
 <input type="file" id="fcsv" accept=".csv,.txt,text/csv" hidden>
@@ -893,7 +907,7 @@ const OFFT='Share of the glass charged that does not end up in a cut piece.',ALL
 const allowTxt=w=>`+${w}% waste allowance`,offTxt=v=>`Offcuts: ${Math.round(v*100)}% of glass charged`;
 const CUTLAY={place:'Where they sit in the panel',glass:'Grouped by glass',sheets:'Laid out on the glass sheets'};
 const SHEETS={'12x12':[12,12],'12x24':[24,12],'24x24':[24,24],'24x48':[48,24]};
-const TEX={cathedral:'Smooth cathedral',streaky:'Streaky',wispy:'Wispy',ripple:'Ripple',seedy:'Seedy',opal:'Opalescent'},DIRTEX=new Set(['streaky','wispy','ripple']);
+const TEX={cathedral:'Smooth cathedral',hammered:'Hammered',granite:'Granite',seedy:'Seedy',ripple:'Ripple or waterglass',reeded:'Reeded',baroque:'Baroque',streaky:'Streaky',wispy:'Wispy',opal:'Opalescent',iridescent:'Iridescent'},DIRTEX=new Set(['streaky','wispy','ripple','reeded','baroque']);
 /* Glass catalogue: real sheet glass by maker's code. No prices here: see "glass catalogue" below for how the user's own are kept.
    Sources (read 2025-26): Ed Hoy's Glass Catalog 2026 vol. 47 (Wissmach; Youghiogheny Oceana YOC, Virtuoso HS, Reproduction RG, Stipple SP and
    Granite G; Oceanside Baroque and clear iridescent), bradstreetglass.com product pages (a few more Wissmach, Youghiogheny and Oceanside Baroque
@@ -2016,7 +2030,7 @@ function texTile(kind){if(texTiles[kind]!==undefined)return texTiles[kind];if(!T
 const TILES={cathedral:2,streaky:3,wispy:2,ripple:2,seedy:2,hammered:2,granite:2,gluechip:2,baroque:2,mottled:2,opal:2,iridescent:2},TILEIN=6,TILEPX=512,TILEDIR=new Set(['streaky','wispy','ripple','baroque']);
 /* the tile family for each texture kind and each catalogue family; glass named for a texture the app has no kind for gets that tile
    when its kind is the catch-all one (catTex gives such glass ripple or cathedral), mottled opal the mottled one */
-const TILEOF={cathedral:'cathedral',streaky:'streaky',wispy:'wispy',ripple:'ripple',seedy:'seedy',opal:'opal',granite:'granite',hammered:'hammered','glue chip':'gluechip',baroque:'baroque',waterglass:'ripple',iridescent:'iridescent',mottled:'mottled'};
+const TILEOF={reeded:'ripple',cathedral:'cathedral',streaky:'streaky',wispy:'wispy',ripple:'ripple',seedy:'seedy',opal:'opal',granite:'granite',hammered:'hammered','glue chip':'gluechip',baroque:'baroque',waterglass:'ripple',iridescent:'iridescent',mottled:'mottled'};
 const TILEHINT=[[/glue ?chip/i,'gluechip'],[/hammer/i,'hammered'],[/granite/i,'granite'],[/baroque/i,'baroque'],[/irid/i,'iridescent']];
 const tiles={};let tileGen=0,catBy=null;
 function tileFam(g){if(!g||!TEX[g.tex])return null;let f=null;
@@ -2061,7 +2075,7 @@ function myRoom(m){let n=0,tot=m.src.length;for(const x of myG.values())if(x.id!
   return n>=MYN?`This browser holds ${MYN} glass photos at most: delete one to add another.`:tot>MYALL?`Your glass photos are full (${Math.round(MYALL/1e6)} MB): delete one to add another.`:'';}
 function myPut(m){m=normMy(m);if(!m)return {err:'That isn’t a glass photo Leadline can use.'};const e=myRoom(m);if(e)return {err:e};myG.set(m.id,m);delete myTiles[m.id];myTx('readwrite',s=>s.put(m)).catch(myWarn);return {m};}
 function myDel(id){if(!myG.delete(id))return false;delete myTiles[id];myTx('readwrite',s=>s.delete(id)).catch(()=>{});myFresh();return true;}
-function myFresh(){tileGen++;prevC=null;wc[0]=wc[1]=null;req();}
+function myFresh(){tileGen++;prevC=null;wc[0]=wc[1]=null;if(D)swList();req();}
 /* this browser's glass, read once at start; anything not valid is left out */
 function myLoad(){try{myInc=localStorage.getItem(KEY+'-myinc')==='1';}catch(e){}
   return myTx('readonly',s=>s.getAll()).then(L=>{for(const x of L||[]){const m=normMy(x);if(m&&!myRoom(m))myG.set(m.id,m);}if(myG.size){myFresh();renderGlass();}return myG.size;}).catch(()=>0);}
@@ -2261,14 +2275,15 @@ function normBevp(P){const o={};if(P&&typeof P==='object')for(const [k,v] of Obj
 /* A bevel or jewel as clear (or coloured) faceted glass, in design units on g: the bevelled border in facets, each lit by how it faces
    the light (from the top left), a bright edge where it catches it, and the flat table in the middle letting the light through bent; a
    faceted jewel's table cut in a star, a flat jewel a dome. how: day, warm or night light, plan (the Glass view) or line (Pattern, Cut). */
-function drawBev(g,b,how,lw){const x=BEVK.get(b.k);if(!x)return;const E=bevPoly(b),n=E.length,m=Math.min(x.w,x.h),jw=x.t==='j',flat=x.f==='flat',night=how==='night',
+function drawBev(g,b,how,lw,over){const x=BEVK.get(b.k);if(!x)return;const E=bevPoly(b),n=E.length,m=Math.min(x.w,x.h),jw=x.t==='j',flat=x.f==='flat',night=how==='night',
     bw=jw?m*(flat?.45:.3):Math.min(.375,m*.22),I=offC(E,-bw),tint=jw?(JCOL[b.c]||JCOL.clear)[1]:'#eef4f6',path=Q=>{const p=new Path2D();Q.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath();return p;},
     PE=path(E),PI=path(I),nrm=i=>{const a=E[i],c=E[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;let u=(c[1]-a[1])/L,v=-(c[0]-a[0])/L;const mx=(a[0]+c[0])/2-b.x,my=(a[1]+c[1])/2-b.y;if(u*mx+v*my<0){u=-u;v=-v;}return [u,v];};
   lw=lw||m*.01;g.save();g.lineJoin='round';
   if(how==='line'){g.fillStyle=jw?tint:'#e8f0f3';g.globalAlpha=.55;g.fill(PE);g.globalAlpha=1;g.strokeStyle='rgba(40,60,110,.55)';g.lineWidth=lw;g.stroke(PI);g.beginPath();
     const st=n>8?Math.max(1,Math.round(n/8)):1;for(let i=0;i<n;i+=st){g.moveTo(E[i][0],E[i][1]);g.lineTo(I[i][0],I[i][1]);}g.stroke();g.lineWidth=lw*1.6;g.strokeStyle='#1d2a5a';g.stroke(PE);g.restore();return;}
-  /* the glass: its tint, a little of the light behind showing through */
-  g.fillStyle=tint;g.globalAlpha=night?.95:.88;g.fill(PE);g.globalAlpha=1;if(night){g.fillStyle='rgba(10,10,14,.62)';g.fill(PE);}else if(how==='warm'){g.fillStyle='rgba(251,226,190,.28)';g.fill(PE);}
+  /* the glass: its tint, a little of the light behind showing through (over: the glass renderer has drawn that, so only a light touch) */
+  if(over)g.globalAlpha=.4;else{g.fillStyle=tint;g.globalAlpha=night?.95:.88;g.fill(PE);g.globalAlpha=1;}
+  if(!over){if(night){g.fillStyle='rgba(10,10,14,.62)';g.fill(PE);}else if(how==='warm'){g.fillStyle='rgba(251,226,190,.28)';g.fill(PE);}}
   const lit=night?.35:1;
   /* the facets of the bevelled border */
   for(let i=0;i<n;i++){const j=(i+1)%n,[u,v]=nrm(i),l=-(u*.6+v*.8),q=new Path2D();q.moveTo(E[i][0],E[i][1]);q.lineTo(E[j][0],E[j][1]);q.lineTo(I[j][0],I[j][1]);q.lineTo(I[i][0],I[i][1]);q.closePath();
@@ -2349,7 +2364,7 @@ function normalize(d){
   o.job=normJob(d.job);o.cond=normCond(d.cond);o.bevels=normBevels(d.bevels);o.bevp=normBevp(d.bevp);
   o.proposal={style:pr.style==='lump'?'lump':'items',client:typeof pr.client==='string'?pr.client.slice(0,80):'',price:rng(pr.price,0,1e7,0),weeks:rng(pr.weeks,0,104,4),deposit:rng(pr.deposit,0,100,50),valid:rng(pr.valid,1,365,30),notes:typeof pr.notes==='string'?pr.notes.slice(0,1200):'',lit:LIGHTS[pr.lit]?pr.lit:pr.light!==undefined&&+pr.light<.2?'night':'day',
     /* v6: the Preview's backdrop, line finish, border came colour and sun; older files get the plain backdrop, black patina where patina is costed (bare solder where not), and the sun off */
-    scene:SCENES[pr.scene]?pr.scene:'plain',finish:FINISH[pr.finish]?pr.finish:o.settings.patina?'black':'solder',came:CAMEC[pr.came]?pr.came:'match',sun:normSun(pr.sun),vid:pr.vid===true,qimg:pr.qimg!==false,pimg:pr.pimg!==false,cwq:pr.cwq===true};
+    scene:SCENES[pr.scene]?pr.scene:'plain',finish:FINISH[pr.finish]?pr.finish:o.settings.patina?'black':'solder',came:CAMEC[pr.came]?pr.came:'match',sun:normSun(pr.sun),vid:pr.vid===true,cast:pr.cast!==false,qimg:pr.qimg!==false,pimg:pr.pimg!==false,cwq:pr.cwq===true};
   return o;
 }
 const snapDoc=()=>JSON.stringify({app:'leadline',v:8,pid:D.pid,name:D.name,units:D.units,panel:D.panel,strokes:D.strokes,fills:D.fills,nums:D.nums,glass:D.glass,settings:D.settings,proposal:D.proposal,job:D.job,notes:D.notes,guides:D.guides,cways:cwList(),cwOn:D.cwOn,cond:D.cond,...(D.bevels.length?{bevels:D.bevels}:{}),...(Object.keys(D.bevp).length?{bevp:D.bevp}:{})});
@@ -2785,12 +2800,12 @@ function finishDraw(){const d=ui.draw;ui.draw=null;if(!d)return;
 function cancelDraw(){if(!ui.draw)return;ui.draw=null;const h=hist.pop();if(h)load(JSON.parse(h),true);hint();req();}
 function setTool(t){if(ui.draw&&t!==ui.tool)finishDraw();ui.tool=t;ui.lockSh=false;$$('.tool[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#shpb').setAttribute('aria-pressed',!!SHP[t]);$('#shpL').textContent=SHPL[t]||'Shapes';
   if(t!=='measure')ui.meas=null;ui.hoverSeg=null;ui.hoverNode=null;ui.snap=null;cv.style.cursor=t==='select'?'default':t==='text'?'text':'crosshair';hint();req();}
-function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=m;stage.classList.toggle('rul',['glass','pattern','cut'].includes(m));winEmpty();$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if((m==='window'||m==='preview')&&was!==m)$('#winsec').open=true;hint();status();if(was!==m&&(own(was)||own(m)))fit();req();}
+function setMode(m){const was=ui.mode,own=v=>v==='sheets'||v==='window';ui.mode=m;stage.classList.toggle('rul',['glass','pattern','cut'].includes(m));winEmpty();$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if((m==='window'||m==='preview')&&was!==m)$('#winsec').open=true;hint();status();if(was!==m&&(own(was)||own(m)||!ui.moved&&(m==='preview'||was==='preview')))fit();req();}
 function setGlass(id){ui.glass=id||null;$$('.grow').forEach(r=>r.setAttribute('aria-current',(r.dataset.id||null)===ui.glass));if(ui.tool!=='fill')setTool('fill');else hint();}
 function hint(){const t=ui.tool,d=ui.draw;let h='';
   if(ui.mode==='window')h=win&&winProblem(win.q)?winProblem(win.q):win?`Drag the four corners onto the corners of the window opening (for an arch or circle, the corners of the box around it). Drag inside the outline to move it. Lit ${LIGHTW[D.proposal.lit]}: change the light in Preview, mockup and proposal.`:'The panel lit as in the Preview view. Add a photo of the customer’s window in Preview, mockup and proposal to see it in place.';
   else if(l3Show())h=`The ${lampTxt()}, put together and lit by a warm bulb inside: every ${lampUnit()} is the one you drew. Drag to turn it, scroll or + and − to zoom, 0 or Fit to set it straight. Untick 3D lamp to see one ${lampUnit()} flat.`;
-  else if(ui.mode==='preview'){const LN=lightNow(),sc=SCENES[D.proposal.scene]||SCENES.plain;h=`The panel lit ${LN.sun?'by the sun at the install site':LIGHTW[LN.L]}${sc.bg?`, against ${sc.n.toLowerCase()}`:''}: each glass with its texture, grain as set, ${D.settings.method==='foil'?'foil seams':'lead came'} at the finished width (${fmt(leadW())}) in ${(FINISH[D.proposal.finish]||FINISH.black).n.toLowerCase()}.${LN.sun?' '+LN.sun.txt:''} Change the light, backdrop and finish in Preview, mockup and proposal. Switch to Glass or Pattern to edit.`;}
+  else if(ui.mode==='preview'){const LN=lightNow(),sc=SCENES[sceneNow()];h=`The panel lit ${LN.sun?'by the sun at the install site':LIGHTW[LN.L]}${sc.bg?`, against ${sceneNow()==='own'?'your photo':sc.n.toLowerCase()}`:''}: each glass with its texture, grain as set, ${D.settings.method==='foil'?'foil seams':'lead came'} at the finished width (${fmt(leadW())}) in ${(FINISH[D.proposal.finish]||FINISH.black).n.toLowerCase()}.${LN.sun?' '+LN.sun.txt:''} Change the light, backdrop and finish in Preview, mockup and proposal. Switch to Glass or Pattern to edit.`;}
   else if(ui.mode==='sheets')h=(ui.nums&&G&&G.pieces.length?(lockHint()+' ').trimStart():'')+`Pieces nested by shape on each glass’s sheets, ${fmt(D.settings.nestGap)} apart and ${D.settings.sheetMg?fmt(D.settings.sheetMg)+' from the edge':'right to the edge'}, streaky glass kept to its grain. The dashed box is the glass each colour needs. Red numbers give a cutting order: break along the red dashed lines first, then cut each piece from its strip. Switch to Glass or Pattern to edit.`;
   else if(ui.cond&&t==='select'&&(ui.mode==='glass'||ui.mode==='cut'||ui.mode==='pattern'))h=$('#conpaint').value?`Condition mode: click a piece to tag it ${$('#conpaint').value==='clear'?'as not recorded':COND[$('#conpaint').value].n.toLowerCase()}; click it again to clear it. Dashed outlines are the pieces getting new glass.`:'Condition mode: pieces coloured by condition, dashed outlines getting new glass. Click a piece to set its condition, new glass and a note in the piece card.';
   else if(ui.phMove&&photo)h='Drag to move the photo. Use the Size slider in the Photo section to scale it.';
@@ -2807,8 +2822,10 @@ function hint(){const t=ui.tool,d=ui.draw;let h='';
   $('#hint').textContent=h;$('#drawbtns').classList.toggle('on',!!d);}
 
 /* ---------- view ---------- */
+/* in the Preview, room under the panel for the light it throws */
+const castFit=b=>ui.mode==='preview'&&D.proposal.cast&&!isLamp(D.panel)?[b[0],b[1],b[2],b[3]+(b[3]-b[1])*.3]:b;
 function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!G){needFit=true;return;}needFit=false;ui.moved=false;
-  const ph=ui.mode==='window'&&win,tl=$('.tl'),bar=$('.bar'),b=ph?[0,0,win.w,win.h]:ui.mode==='sheets'?sheetLayout().bounds:designBounds(),pt=tl.offsetTop+tl.offsetHeight+(ph?12:26),pb=h-bar.offsetTop+(ph?8:14),px=ph?12:w<600?30:56,[lo,hi]=zoomLim(),s=clamp(Math.min((w-2*px)/(b[2]-b[0]),(h-pt-pb)/(b[3]-b[1])),lo,hi);
+  const ph=ui.mode==='window'&&win,tl=$('.tl'),bar=$('.bar'),b=ph?[0,0,win.w,win.h]:ui.mode==='sheets'?sheetLayout().bounds:castFit(designBounds()),pt=tl.offsetTop+tl.offsetHeight+(ph?12:26),pb=h-bar.offsetTop+(ph?8:14),px=ph?12:w<600?30:56,[lo,hi]=zoomLim(),s=clamp(Math.min((w-2*px)/(b[2]-b[0]),(h-pt-pb)/(b[3]-b[1])),lo,hi);
   view.s=s;view.ox=px+((w-2*px)-(b[2]-b[0])*s)/2-b[0]*s;view.oy=pt+((h-pt-pb)-(b[3]-b[1])*s)/2-b[1]*s;req();}
 const zoomLim=()=>ui.mode==='window'&&win?[.02,16]:ui.mode==='sheets'?[.5,600]:[3,600];
 function zoomAt(x,y,f){if(l3Show()){l3.zoom=clamp(l3.zoom*f,.4,2.5);req();return;}ui.moved=true;const w=W(x,y),[lo,hi]=zoomLim();view.s=clamp(view.s*f,lo,hi);view.ox=x-w[0]*view.s;view.oy=y-w[1]*view.s;req();}
@@ -2829,7 +2846,8 @@ function draw(){
   c.setTransform(dpr*s,0,0,dpr*s,dpr*view.ox,dpr*view.oy);c.lineCap='round';c.lineJoin='round';
   const pp=panelPath();c.save();c.shadowColor='rgba(0,0,0,.22)';c.shadowBlur=16;c.shadowOffsetY=3;c.fillStyle=mode==='cut'?'#2b2b30':mode==='glass'?C.table:'#ffffff';c.fill(pp.path);c.restore();
   const sel=selPiece(),hov=ui.hoverPiece>=0?G.pieces[ui.hoverPiece]:null;
-  if(mode==='glass'){for(const p of G.pieces){c.fillStyle=p.g?gcol(p.g):hatch();c.fill(p.path,'evenodd');const t=p.g&&glassPat(gmap.get(p.g),p.num);
+  const gv=mode==='glass'&&glassLayer(s*dpr);if(gv){const b=gv.b;c.imageSmoothingQuality='high';c.drawImage(gv.cv,b[0],b[1],b[2]-b[0],b[3]-b[1]);for(const p of G.pieces)if(!p.g){c.fillStyle=hatch();c.fill(p.path,'evenodd');}}
+  if(mode==='glass'){if(!gv)for(const p of G.pieces){c.fillStyle=p.g?gcol(p.g):hatch();c.fill(p.path,'evenodd');const t=p.g&&glassPat(gmap.get(p.g),p.num);
       if(t){c.save();c.globalCompositeOperation=t.my?'source-over':'overlay';c.globalAlpha=t.my?.95:.9;c.fillStyle=patOn(t,p);c.fill(p.path,'evenodd');c.restore();}}
     c.save();c.globalCompositeOperation='soft-light';const gr=c.createLinearGradient(0,0,P.w*.6,P.h);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=gr;for(const p of G.pieces)c.fill(p.path,'evenodd');c.restore();
     for(const p of G.pieces)if(p.bev)drawBev(c,p.bev,'plan',px);}
@@ -3027,7 +3045,7 @@ function drawGuides(c,w,h){const Gd=D.guides;if(Gd.x.length||Gd.y.length){c.save
 function guideAt(x,y){const Gd=D.guides,r=ui.touch?10:5;for(const ax of ['x','y'])for(let i=Gd[ax].length-1;i>=0;i--){const Z=S([Gd[ax][i],Gd[ax][i]])[ax==='x'?0:1];if(Math.abs((ax==='x'?x:y)-Z)<r)return {ax,i};}return null;}
 
 /* ---------- status ---------- */
-function status(){if(l3Show()){$('#stat').textContent=`${pieceTot()} pieces · ${lampCount()} ${lampUnit()}s in 3D · ${Math.round(l3.zoom*100)}%`;return;}if(ui.mode==='preview'){const sc=SCENES[D.proposal.scene];$('#stat').textContent=`${pieceTot()} pieces · ${D.proposal.sun?.on?'Sun at the install site':LIGHTS[D.proposal.lit]}${sc?.bg?' · '+sc.n:''} · ${Math.round(view.s/96*100)}%`;return;}
+function status(){if(l3Show()){$('#stat').textContent=`${pieceTot()} pieces · ${lampCount()} ${lampUnit()}s in 3D · ${Math.round(l3.zoom*100)}%`;return;}if(ui.mode==='preview'){const sc=SCENES[sceneNow()];$('#stat').textContent=`${pieceTot()} pieces · ${D.proposal.sun?.on?'Sun at the install site':LIGHTS[D.proposal.lit]}${sc?.bg?' · '+sc.n:''} · ${Math.round(view.s/96*100)}%`;return;}
   if(ui.mode==='window'){$('#stat').textContent=win?Math.round(view.s*100)+'%':Math.round(view.s/96*100)+'%';return;}
   const parts=[];const hp=ui.hoverPiece>=0?G.pieces[ui.hoverPiece]:null;
   if(ui.draw&&ui.snap&&ui.draw.stage!==2){const a=lastDrawPt(),b=ui.snap.p,L=dist(a,b);parts.push(`Length ${fmt(L)} · ${Math.round(((Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI)+360)%360)}°`);}
@@ -3429,8 +3447,10 @@ function renderGlass(){const u=metric(),k=u?2.54:1,dl=dimsLabel(SHEETS[D.setting
       (sk==='custom'?`<span class=gsz><input type=number class=gh min=1 step=0.5 value="${+(g.sh*k).toFixed(2)}" aria-label="Sheet height (${u?'cm':'in'})"> × <input type=number class=gw min=1 step=0.5 value="${+(g.sw*k).toFixed(2)}" aria-label="Sheet width (${u?'cm':'in'}), along the grain" title="Width: the grain runs this way"></span>`:'')+'</div>'+
       `<div class=gsrow><select class=gsup id="gsup-${e}" aria-label="Supplier for ${esc(g.name)}">${supOpts(g.sup)}</select><input class=gk id="gk-${e}" list=pldl autocomplete=off placeholder="SKU (optional)" value="${esc(g.sku||'')}" aria-label="Supplier SKU for ${esc(g.name)}"></div><span class="skuv gkv${bad?' bad':''}">${esc(t)}</span></div>`;};
   const pin=g=>{const pp=glassPrice(g);return `value="${+(pp.per*AREA_K()).toFixed(2)}"${pp.it?` disabled title="From the price list: ${esc(pp.it.s?pp.it.s+', ':'')}SKU ${esc(pp.it.sku)}"`:''}`;};
-  $('#glist').innerHTML=`<div class="grow none" data-id=""${ui.glass===null?' aria-current="true"':''}><span class="chip hz"></span><span class=gn>No glass (clears pieces)</span></div>`+D.glass.map(g=>`<div class=grow data-id="${esc(g.id)}"${ui.glass===g.id?' aria-current="true"':''}><input type=color id="gc-${esc(g.id)}" value="${g.color}" aria-label="Colour of ${esc(g.name)}"><input class=gn id="gn-${esc(g.id)}" value="${esc(g.name)}" aria-label="Glass name" maxlength=40><label class=gp for="gp-${esc(g.id)}">$<input type=number id="gp-${esc(g.id)}" min=0 step=0.5 ${pin(g)} aria-label="Price per ${u?'square metre':'square foot'}"></label><button type=button class=gx aria-label="Remove ${esc(g.name)}">×</button>${more(g)}</div>`).join('');
-  $('#gunit').textContent=u?'Prices per m² of sheet.':'Prices per sq ft of sheet.';renderMine();}
+  $('#glist').innerHTML=`<div class="grow none" data-id=""${ui.glass===null?' aria-current="true"':''}><span class="chip hz"></span><span class=gn>No glass (clears pieces)</span></div>`+D.glass.map(g=>`<div class=grow data-id="${esc(g.id)}"${ui.glass===g.id?' aria-current="true"':''}><span class=gsw><canvas width=1 height=1></canvas><input type=color id="gc-${esc(g.id)}" value="${g.color}" aria-label="Colour of ${esc(g.name)}" title="Change the colour"></span><input class=gn id="gn-${esc(g.id)}" value="${esc(g.name)}" aria-label="Glass name" maxlength=40><label class=gp for="gp-${esc(g.id)}">$<input type=number id="gp-${esc(g.id)}" min=0 step=0.5 ${pin(g)} aria-label="Price per ${u?'square metre':'square foot'}"></label><button type=button class=gx aria-label="Remove ${esc(g.name)}">×</button>${more(g)}</div>`).join('');
+  $('#gunit').textContent=u?'Prices per m² of sheet.':'Prices per sq ft of sheet.';renderMine();swList();}
+/* the list's swatches, drawn again when a colour or texture changes or a glass photo arrives */
+function swList(){swDraw($$('#glist .grow[data-id]').map(r=>[r.querySelector('canvas'),gmap.get(r.dataset.id)||D.glass.find(g=>g.id===r.dataset.id),2.2]).filter(([c,g])=>c&&g&&c.dataset.k!==swKey(g,2.2)));}
 function syncInputs(){const st=D.settings,u=metric();$('#name').value=D.name;
   $$('#method button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.method));$$('#units button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===D.units));
   $('#gapL').textContent=st.method==='foil'?'Gap for foil':'Came heart width';
@@ -3734,7 +3754,7 @@ async function saveFile(name,data,mime){
     try{await d.save({filename:name,data});toast('Saved '+name);}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file'+(e&&e.message?': '+e.message:'.'));}return;}
   const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Saved '+name);}
 /* the project file: the design, its photos, and my glass photos it uses when inc ("Include my glass photos") */
-function projFile(inc=myInc){const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();const my=myUsed();if(inc&&my.length)d.myglass=my.map(m=>({...m}));return d;}
+function projFile(inc=myInc){const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();if(bkP)d.backdrop=ownData();const my=myUsed();if(inc&&my.length)d.myglass=my.map(m=>({...m}));return d;}
 function saveProject(){snapHist('save');jobSync();const d=projFile(),n=myUsed().length,nm=slug()+'.json',ph=k=>k+' glass photo'+(k>1?'s':'');
   saveFile(nm,JSON.stringify(d,null,1),'application/json').then(()=>{if(!n||!$('#toast').textContent.startsWith('Saved'))return;toast(d.myglass?`Saved ${nm} with ${ph(n)}.`:`Saved ${nm}. Its ${ph(n)} stay${n>1?'':'s'} in this browser: tick Include my glass photos under Save ▾ to put ${n>1?'them':'it'} in the file.`);});}
 function asc(s){return String(s).replace(/×/g,'x').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/°/g,' deg').replace(/²/g,'2').replace(/[^\x20-\x7e]/g,'?');}
@@ -4028,7 +4048,7 @@ function warpLit(L,q,maxPx){if(!convexQ(q))return null;const P=D.panel,src=[[0,0
   const kx=sx*F,ky=sy*F;return {cv:cvs,x:x0,y:y0,w:bw,h:bh,bl,bx:x0-pad*kx,by:y0-pad*ky,bw:bl.width*kx,bh:bl.height*ky};}
 function warpFor(full){const P=D.panel,q=win.q,b=designBounds();let qs=0;for(let i=0;i<4;i++){const a=q[i],c=q[(i+1)%4];qs=Math.max(qs,Math.hypot(c[0]-a[0],c[1]-a[1]));}
   let k=Math.pow(2,Math.ceil(Math.log2(Math.max(qs/Math.max(P.w,P.h),2))*2)/2);k=Math.min(k,Math.sqrt(4e6/((b[2]-b[0])*(b[3]-b[1]))));
-  const lt=litNow(),L=!full&&prevC&&prevC.G===G&&prevC.sig===prevSig(lt,'plain')?prevC:renderPreview(k,lt,'plain'),slot=full?1:0,key=L.id+'|'+q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(';');
+  const lt=litNow(),L=!full&&prevC&&prevC.G===G&&prevC.sig===prevSig(lt,'win')?prevC:renderPreview(k,lt,'win'),slot=full?1:0,key=L.id+'|'+q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(';');
   if(wc[slot]&&wc[slot].key===key)return wc[slot].r;const r=warpLit(L,q,full?2400:560);wc[slot]={key,r};return r;}
 /* The room around the window takes on the chosen light too: lamplight at night (dimmer and warmer, as the room would look with
    the lights on), a warm cast in evening sun. The panel itself is drawn after, as that light would show it. */
@@ -4061,13 +4081,42 @@ function lightCol(hex,tex,L){const n=parseInt(String(hex).slice(1),16)||0,c=[n>>
    at all. Each is painted here at 960 x 640 the first time it is chosen; "plain" is the old backdrop with nothing seen through. Picking
    one sets the light that goes with it (the light can still be changed). tone: how the scene's light colours the glass.
    The finish colours the solder or lead lines; the came colour the border came and the came between sections. */
-const SCENES={plain:{n:'Plain'},sky:{n:'Blue sky',lit:'day',bg:'#a9cdef'},garden:{n:'Garden',lit:'day',bg:'#5d8a3e'},snow:{n:'Snowy street',lit:'day',bg:'#e3e8ee',tone:[.95,.97,1]},
-  sunset:{n:'Sunset',lit:'warm',bg:'#c8664e',tone:[1,.9,.8]},overcast:{n:'Overcast',lit:'day',bg:'#b4b9bf',tone:[.84,.86,.9]},night:{n:'Night, lamps on indoors',lit:'night',bg:'#121827'}};
-const FINISH={solder:{n:'Bare solder',c:'#a2a6ac',hi:'#f6f8fa'},black:{n:'Black patina',c:'#1c1c20',hi:'#6a6e75'},copper:{n:'Copper patina',c:'#7a4426',hi:'#e09a68'}};
-const CAMEC={match:{n:'Same as the finish'},zinc:{n:'Bright zinc',c:'#aab0b6',hi:'#f6f8fa'},lead:{n:'Natural lead',c:'#62656b',hi:'#bfc3c9'},brass:{n:'Brass',c:'#a7832f',hi:'#f3da92'},black:{n:'Black',c:'#1c1c20',hi:'#6a6e75'},copper:{n:'Copper',c:'#7a4426',hi:'#e09a68'}};
-const THRU={cathedral:.8,seedy:.75,ripple:.5,streaky:.4,wispy:.4,opal:.1};/* how much of the backdrop each kind of glass lets through */
+const SCENES={plain:{n:'Plain'},sky:{n:'Blue sky',lit:'day',bg:'#75806d'},garden:{n:'Garden',lit:'day',bg:'#868a5e'},snow:{n:'Snowy street',lit:'day',bg:'#848aa0',tone:[.95,.97,1]},
+  sunset:{n:'Sunset',lit:'warm',bg:'#c49762',tone:[1,.93,.84]},overcast:{n:'Overcast',lit:'day',bg:'#939ba4',tone:[.84,.86,.9]},night:{n:'Night, lamps on indoors',lit:'night',bg:'#2c2a2c'},own:{n:'Your photo',bg:'#8a8f92'}};
+const FINISH={solder:{n:'Bare solder',c:'#a2a6ac',hi:'#f6f8fa',sp:.9},black:{n:'Black patina',c:'#1a1a1e',hi:'#7b8088',sp:.36},copper:{n:'Copper patina',c:'#7a4426',hi:'#e09a68',sp:.6}};
+const CAMEC={match:{n:'Same as the finish'},zinc:{n:'Bright zinc',c:'#aab0b6',hi:'#f6f8fa',sp:.9},lead:{n:'Natural lead',c:'#62656b',hi:'#bfc3c9',sp:.5},brass:{n:'Brass',c:'#a7832f',hi:'#f3da92',sp:.85},black:{n:'Black',c:'#1c1c20',hi:'#8b9098',sp:.55},copper:{n:'Copper',c:'#7a4426',hi:'#e09a68',sp:.6}};
+const THRU={cathedral:.8,iridescent:.7,hammered:.6,granite:.5,reeded:.5,baroque:.5,seedy:.75,ripple:.5,streaky:.4,wispy:.4,opal:.1};/* how much of the backdrop each kind of glass lets through */
 const scC={},scT={};
-function sceneArt(k){if(scC[k])return scC[k];const W=960,H=640,t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d');
+/* The photos: backdrops/<scene>.webp, 1536 x 1024, softened a little, public domain (CREDITS.md). Fetched the first time one is chosen; until it
+   arrives, and for good when it can't be had (opened as a file, or offline with no copy kept), a drawn scene, blurred, stands in. */
+const BACKW=1536,BACKH=1024,scP={};
+function sceneArt(k){if(k==='own')return bkP?bkP.cv:softLight();const p=scP[k];if(p?.cv)return p.cv;if(!p)sceneGet(k);
+  if(scC[k])return scC[k];const a=sceneDrawn(k),t=document.createElement('canvas');t.width=960;t.height=640;const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(softCopy(a,960,640,80),0,0,960,640);return scC[k]=t;}
+/* tells the backdrop's texture apart from the stand-in's */
+const sceneKey=k=>k==='own'?'own'+(bkP?bkP.n:''):k+(scP[k]?.cv?'+':'');
+function sceneGet(k){const p=scP[k]={cv:null};if(typeof Image!=='function'||typeof location==='undefined'||location.protocol==='file:')return;
+  const im=new Image();im.onload=()=>{try{p.cv=backCanvas(im);}catch(e){return;}delete scT[k];tileGen++;prevC=null;req();};im.src='backdrops/'+k+'.webp';}
+/* a picture cropped to the backdrop's shape, as a canvas; soft: blurred a little, as the far side of a window is to a camera */
+function backCanvas(im,soft){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,A=BACKW/BACKH,cw=Math.min(w,h*A),ch=cw/A,t=document.createElement('canvas');t.width=BACKW;t.height=BACKH;const g=t.getContext('2d');g.imageSmoothingQuality='high';
+  if(soft&&'filter' in g){g.fillStyle='#888';g.filter='blur(3px)';g.drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,-6,-4,BACKW+12,BACKH+8);g.filter='none';}else g.drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,BACKW,BACKH);g.getImageData(0,0,1,1);/* throws if the page may not read it */return t;}
+/* ---------- your own backdrop photo: kept and saved with the project like the window photo ---------- */
+const BKEY=KEY+'-backdrop';let bkP=null,ownN=0;
+const ownData=()=>bkP&&{src:bkP.src};
+function saveOwn(){try{if(bkP)localStorage.setItem(BKEY,JSON.stringify(ownData()));else localStorage.removeItem(BKEY);}catch(e){toast('This backdrop photo is too large to keep in the browser. Save a project file to keep it.');}}
+function setOwn(d){if(!d||typeof d.src!=='string'||!/^data:image\/(jpeg|png|webp|gif);/.test(d.src)){bkP=null;delete scT.own;prevC=null;saveOwn();syncLook();req();return Promise.resolve(false);}
+  return new Promise(res=>{const im=new Image();im.onload=()=>{try{bkP={src:d.src,cv:backCanvas(im,true),n:++ownN};}catch(e){res(false);return;}delete scT.own;prevC=null;saveOwn();syncLook();req();res(true);};im.onerror=()=>res(false);im.src=d.src;});}
+/* the backdrop in use: the one chosen, or plain when it is your photo and there is none */
+const sceneNow=()=>{const k=D.proposal.scene;return SCENES[k]&&(k!=='own'||bkP)?k:'plain';};
+/* What the customer's window photo shows inside the opening, straightened to the panel's shape: seen through the glass in the Window view,
+   over soft daylight so a dark opening still lights the panel. Kept as it is while the corners are dragged. */
+let winB=null;
+function winBack(){if(!win||winProblem(win.q))return null;const key=win.src.length+win.src.slice(-40)+win.q.map(p=>p.map(v=>Math.round(v)).join()).join(';');if(winB&&(winB.key===key||ui.winDrag))return winB;
+  const N=256,s=Math.min(1,900/Math.max(win.w,win.h)),w=Math.max(1,Math.round(win.w*s)),h=Math.max(1,Math.round(win.h*s)),a=document.createElement('canvas');a.width=w;a.height=h;const ag=a.getContext('2d',{willReadFrequently:true});ag.drawImage(win.img,0,0,w,h);
+  const sd=ag.getImageData(0,0,w,h).data,H=homog([[0,0],[N,0],[N,N],[0,N]],win.q),sg=homSide(H,[N/2,N/2]),im=new ImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=homMap(H,x+.5,y+.5,sg)||[0,0],i=(clamp(Math.floor(p[1]*s),0,h-1)*w+clamp(Math.floor(p[0]*s),0,w-1))*4,o=(y*N+x)*4;for(let c=0;c<3;c++)im.data[o+c]=sd[i+c];im.data[o+3]=255;}
+  const q=document.createElement('canvas');q.width=q.height=N;q.getContext('2d').putImageData(im,0,0);const t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d');g.drawImage(softLight(),0,0,N,N);g.globalAlpha=.62;g.drawImage(q,0,0);
+  return winB={key,cv:t,n:(winB?.n||0)+1};}
+function sceneDrawn(k){const W=960,H=640,t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d');
   let sd=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),11)%2147483647||1;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   const lin=(y0,y1,st)=>{const gr=g.createLinearGradient(0,y0,0,y1);st.forEach(([o,c])=>gr.addColorStop(o,c));return gr;},fill=(f,y0=0,y1=H)=>{g.fillStyle=f;g.fillRect(0,y0,W,y1-y0);};
   const blob=(x,y,R,c)=>{const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,c);gr.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.fillStyle=gr;g.fillRect(x-R,y-R,2*R,2*R);};
@@ -4094,12 +4143,16 @@ function sceneArt(k){if(scC[k])return scC[k];const W=960,H=640,t=document.create
     blob(W*.8,H*.16,40,'rgba(230,235,255,.35)');houses(H*.8,['#141722','#191c28','#10131c'],'#0b0d14','#1a1c26',.5);fill('#0c0f18',H*.8);
     for(let i=0;i<4;i++){const x=W*(.12+i*.26);g.strokeStyle='#05060a';g.lineWidth=5;g.beginPath();g.moveTo(x,H*.86);g.lineTo(x,H*.53);g.stroke();blob(x,H*.52,80,'rgba(255,196,110,.42)');blob(x,H*.52,9,'rgba(255,244,214,1)');}
     blob(0,H,H*.95,'rgba(255,176,96,.34)');blob(W,H,H*.8,'rgba(255,186,110,.26)');/* the room's lamps */}
-  return scC[k]=t;}
-/* the backdrop as seen through glass: small (so drawn large, it is blurred) and lifted toward white */
+  return t;}
+/* the backdrop as seen through glass, for the drawing without WebGL: small (so drawn large, it is blurred) and lifted toward white */
 function sceneThru(k){if(scT[k])return scT[k];const t=document.createElement('canvas');t.width=96;t.height=64;const g=t.getContext('2d');g.drawImage(sceneArt(k),0,0,96,64);
   if(k!=='night'){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,96,64);}return scT[k]=t;}
-/* where the backdrop sits around a design with bounds b, in inches: three times the panel's height, the panel a little above the middle */
-function sceneRect(b){const bw=b[2]-b[0],bh=b[3]-b[1],w=Math.max(bw*2.4,bh*3.6),h=w/1.5;return [(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h*.55,w,h];}
+/* where the backdrop sits around a design with bounds b, in inches: about twice the panel's height, the panel's middle SCENEY of the way
+   down it (higher up for the sky). sceneK enlarges it, in the Preview view, when the view shows more than that. */
+const SCENEY={sky:.33,garden:.5,overcast:.5};let sceneK=1;
+function sceneRect(b,scn=sceneNow(),k=sceneK){const bw=b[2]-b[0],bh=b[3]-b[1],w=Math.max(bw*1.5,bh*3)*k,h=w/1.5;return [(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h*(SCENEY[scn]||.55),w,h];}
+/* sceneK for a view w × h, in steps, so panning and zooming don't draw the glass again at every move */
+function sceneFit(b,scn,w,h){const [x,y,rw,rh]=sceneRect(b,scn,1),f=SCENEY[scn]||.55,cx=x+rw/2,cy=y+rh*f,[x0,y0]=W(0,0),[x1,y1]=W(w,h),k=Math.max(1,(cx-x0)/(rw/2),(x1-cx)/(rw/2),(cy-y0)/(rh*f),(y1-cy)/(rh*(1-f)));return Math.min(8,Math.pow(1.15,Math.ceil(Math.log(k)/Math.log(1.15)-1e-9)));}
 /* Sun at the install site: where the sun is for a place, a date and an hour (standard time, no daylight saving), and so how much
    of it reaches a window facing one way: its height and bearing set the light and the hot spot, its colour temperature the tint.
    Cities: name|latitude|longitude|standard time offset. Anywhere else: latitude and longitude, with the time offset from the longitude. */
@@ -4125,6 +4178,8 @@ function sunSite(s){const c=s.city&&CITIES.find(x=>x.n===s.city),lon=c?c.lon:s.l
 function sunDay(s){const {lat,lon,tz,doy}=sunSite(s),alt=h=>sunPos(lat,lon,tz,doy,h).alt,cross=(a,b)=>{const up=alt(a)<alt(b);for(let i=0;i<40;i++){const m=(a+b)/2;if((alt(m)>0)===up)b=m;else a=m;}return (a+b)/2;};
   let rise=null,set=null;for(let h=0;h<24;h+=.25){const a=alt(h),b=alt(h+.25);if(a<=0&&b>0&&rise===null)rise=cross(h,h+.25);if(a>0&&b<=0)set=cross(h,h+.25);}
   if(rise===null&&set===null)return alt(12)>0?{rise:0,set:24}:null;return {rise:rise??0,set:set??24};}
+/* the day as it is played: from first light, a to dark, z (the sun 8° down, or two hours either side) */
+function dayEnds(s){const d=sunDay(s);if(!d)return null;const {lat,lon,tz,doy}=sunSite(s),go=(h,st)=>{let e=h;while(Math.abs(e-h)<2&&e+st>=0&&e+st<=24&&sunPos(lat,lon,tz,doy,e).alt>-8)e+=st;return e;};return {...d,a:d.rise>0?go(d.rise,-.05):0,z:d.set<24?go(d.set,.05):24};}
 function sunLight(s){const {lat,lon,tz,doy}=sunSite(s),{alt,az}=sunPos(lat,lon,tz,doy,s.hour),R=Math.PI/180,rel=((az-FACEAZ[s.face]+540)%360)-180,
     on=alt>0&&Math.abs(rel)<90,inc=on?Math.cos(alt*R)*Math.cos(rel*R):0;
   const L=alt<-4?'night':alt<8?'warm':'day',K=Math.round((alt<-4?6500:on?2000+4500*(1-Math.exp(-alt/11)):alt<8?4000:7500)/100)*100,
@@ -4137,19 +4192,244 @@ function sunLight(s){const {lat,lon,tz,doy}=sunSite(s),{alt,az}=sunPos(lat,lon,t
 /* the light the Preview shows: the light chosen, or the sun's, tinted by the backdrop */
 /* the sun settings the views show: the hour the day of light has reached while it runs or is paused */
 const sunNow=()=>ui.dayH!=null?{...D.proposal.sun,hour:ui.dayH}:D.proposal.sun;
-function lightNow(scn=D.proposal.scene){const pr=D.proposal,sc=SCENES[scn]||SCENES.plain,su=pr.sun?.on?sunLight(sunNow()):null;
-  return {L:su?su.L:pr.lit,t:(su?su.t:[1,1,1]).map((v,i)=>v*(sc.tone?sc.tone[i]:1)),hs:su?su.hs:null,sun:su};}
+/* The light in the Preview: L its kind, t its colour and strength, hs where the sun shows, sky the same colour for the backdrop round the
+   panel, nt how far night has come (0 to 1) and cast the light thrown into the room. After sunset the sky goes blue (dusk), then dark. */
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);},mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),DUSK=[.36,.43,.7],NITE=[.1,.13,.25];
+function lightNow(scn=sceneNow()){const pr=D.proposal,sc=SCENES[scn]||SCENES.plain,su=pr.sun?.on?sunLight(sunNow()):null,tone=v=>sc.tone?v.map((x,i)=>x*sc.tone[i]):v,L=su?su.L:pr.lit;
+  if(!su){const dark=L==='night'&&sc.bg&&scn!=='night',t=dark?mix3(NITE,DUSK,.25):[1,1,1];return {L,t:tone(t),hs:null,sun:null,nt:L==='night'?1:0,dusk:0,sky:t,cast:castOf(L,null)};}
+  const A=su.alt,nt=smooth(-2,-8,A),dusk=smooth(5,-3,A),/* direct sun gives way to sky light as it nears the horizon or the edge of the window */
+    dir=su.on?smooth(-.2,4,A)*smooth(0,.15,su.inc):0,sky=mix3(kelvin(4000).map(v=>v*.6),kelvin(7500).map(v=>v*clamp(.6+.3*Math.sin(Math.max(A,0)*Math.PI/180),.55,.85)),smooth(2,12,A)),day=dir?mix3(sky,su.t,dir):sky;let t=mix3(day,DUSK,dusk*.8);if(scn!=='night')t=mix3(t,NITE,nt);
+  return {L,t:tone(t),hs:su.hs,sun:su,nt,dusk,dir,sky:mix3(t.map(v=>Math.min(1,v*1.12)),[1,1,1],scn==='night'?1:0),cast:castOf(L,su)};}
+/* Light thrown into the room: a strength, len how far it reaches from the foot of the panel (in panel heights: further as the sun gets
+   lower), dx how far it leans to the side, away from the sun (in lengths), sf how soft. Null with no light coming in. */
+function castOf(L,su){if(!D.proposal.cast||isLamp(D.panel)||!su&&L==='night')return null;const R=Math.PI/180,g=(alt,rel,a,sf)=>({a,sf,len:clamp(.6/Math.tan(Math.max(alt,3)*R),.5,1.6),dx:-clamp(Math.tan(clamp(rel,-70,70)*R),-1.3,1.3)});
+  if(!su)return L==='warm'?g(17,-30,.95,0):g(36,-24,.9,0);
+  if(su.on){const up=smooth(-.5,5,su.alt);return {...g(su.alt,su.rel,(.45+.55*su.inc)*up,.25*(1-up)),col:su.t};}
+  const a=.3*smooth(-4,8,su.alt);return a>.01?{a,sf:1,len:.6,dx:0}:null;}
 const litNow=()=>lightNow().L;
-/* metal lines: the colour of the finish as the light shows it (dark against light behind it, its own colour lit by the room) and a
-   highlight along one side, so a solder bead or a came's face looks rounded */
-function shadeHex(hex,f){const n=parseInt(hex.slice(1),16);return 'rgb('+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*f)).join(',')+')';}
+/* ---------- glass renderer (WebGL) ----------
+   Each piece as light coming through glass: the backdrop, bent by the glass's surface, times the colour of the glass; milky glass
+   scatters the light instead and hides the backdrop. Works in linear light. One shared canvas draws a frame, which renderPreview copies
+   to its own 2D canvas and finishes with the metal lines. No WebGL (or a lost context): renderPreview draws the older way.
+   A surface map is made once per kind of glass: a seamless SFN px square, SFIN inches across, grain along x. Red and green hold the
+   slope of the surface (bends the light), blue the thickness (deeper or paler colour), alpha the light gathered by the bumps, or for
+   streaky, wispy and opal glass where the second colour or the milk runs. */
+const SFN=512,SFIN=6;
+/* for each kind: rf how far (in) the steepest slope shifts the backdrop, lod how soft it is seen, dn how much the colour deepens, ca light
+   gathered by bumps, m0 milk everywhere, m1 milk where the swirl runs, ir iridescent film, df light scattered by a pebbled surface */
+const SURF={cathedral:{rf:.6,lod:.6,dn:.2,ca:.12,m0:0,m1:0,ir:0,df:.05},hammered:{rf:1.6,lod:1,dn:.16,ca:.62,m0:0,m1:0,ir:0,df:.12},granite:{rf:1.1,lod:2,dn:.2,ca:.5,m0:0,m1:0,ir:0,df:.45},
+  seedy:{rf:.8,lod:.6,dn:.16,ca:.5,m0:0,m1:0,ir:0,df:.05},ripple:{rf:2,lod:.8,dn:.3,ca:.6,m0:0,m1:0,ir:0,df:.06},reeded:{rf:1.5,lod:.8,dn:.14,ca:.6,m0:0,m1:0,ir:0,df:.05},
+  baroque:{rf:2.2,lod:.6,dn:.28,ca:.62,m0:0,m1:0,ir:0,df:.04},gluechip:{rf:1.5,lod:1.4,dn:.14,ca:.7,m0:0,m1:0,ir:0,df:.25},streaky:{rf:.55,lod:1.2,dn:.3,ca:.1,m0:.05,m1:.3,ir:0,df:.1},
+  wispy:{rf:.5,lod:1.2,dn:.28,ca:.1,m0:.08,m1:.8,ir:0,df:.12},opal:{rf:.3,lod:4,dn:.3,ca:.05,m0:.9,m1:.1,ir:0,df:.6},mottled:{rf:.3,lod:4,dn:.32,ca:.05,m0:.84,m1:.14,ir:0,df:.6},
+  iridescent:{rf:.7,lod:.8,dn:.2,ca:.2,m0:0,m1:0,ir:1,df:.08}};
+const surfOf=g=>!g?'cathedral':g.tex==='reeded'||g.tex==='ripple'&&/\breed(ed|y)?\b|\bflut/i.test(g.name||'')?'reeded':tileFam(g)||'cathedral';
+const surfC={};
+function surfMap(kind){if(surfC[kind])return surfC[kind];const N=SFN,P=N*N,h=new Float32Array(P),tone=new Float32Array(P),aux=new Float32Array(P);
+  let sd=[...kind].reduce((a,c)=>a*31+c.charCodeAt(0),17)%2147483647||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const pm=new Uint8Array(512),gx=new Float32Array(256),gy=new Float32Array(256);{const t=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(rnd()*(i+1));[t[i],t[j]]=[t[j],t[i]];}for(let i=0;i<512;i++)pm[i]=t[i&255];for(let i=0;i<256;i++){const a=rnd()*TAU;gx[i]=Math.cos(a);gy[i]=Math.sin(a);}}
+  /* gradient noise, about -0.7 to 0.7, repeating every px by py cells */
+  const pn=(x,y,px,py,s=0)=>{const xf=Math.floor(x),yf=Math.floor(y),fx=x-xf,fy=y-yf,X=((xf%px)+px)%px,Y=((yf%py)+py)%py,X1=(X+1)%px,Y1=(Y+1)%py,H=(i,j)=>pm[pm[(i+s)&255]+(j&255)],
+    u=fx*fx*fx*(fx*(fx*6-15)+10),v=fy*fy*fy*(fy*(fy*6-15)+10),a=H(X,Y),b=H(X1,Y),c=H(X,Y1),d=H(X1,Y1),
+    A=gx[a]*fx+gy[a]*fy,B=gx[b]*(fx-1)+gy[b]*fy,C0=gx[c]*fx+gy[c]*(fy-1),E=gx[d]*(fx-1)+gy[d]*(fy-1);return A+(B-A)*u+(C0-A)*v+(A-B-C0+E)*u*v;};
+  const fb=(u,v,f,o,s=0,fy=f)=>{let r=0,a=1,t=0;for(let i=0;i<o;i++){r+=a*pn(u*f,v*fy,f,fy,s+i*37);t+=a;a*=.5;f*=2;fy*=2;}return r/t;};
+  /* distance to the nearest and second nearest of one point a cell, n cells across (in cells), and the nearest one's cell */
+  const cells=n=>{const q=new Float32Array(n*n*2);for(let i=0;i<q.length;i++)q[i]=rnd();return (u,v,jit)=>{const x=u*n,y=v*n,xi=Math.floor(x),yi=Math.floor(y);let d1=9,d2=9,id=0,dx=0,dy=0;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=((xi+i)%n+n)%n,cy=((yi+j)%n+n)%n,k=cy*n+cx,ex=xi+i+.5+(q[k*2]-.5)*jit-x,ey=yi+j+.5+(q[k*2+1]-.5)*jit-y,d=ex*ex+ey*ey;if(d<d1){d2=d1;d1=d;id=k;dx=ex;dy=ey;}else if(d<d2)d2=d;}
+    return [Math.sqrt(d1),Math.sqrt(d2),id,dx,dy];};};
+  const each=f=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)f(x/N,y/N,y*N+x);},sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+  let own=false;/* alpha holds a swirl, not gathered light */
+  const wave=(u,v)=>fb(u,v,3,3)*.8+.15*fb(u,v,2,2,90,9);
+  if(kind==='hammered'){const c=cells(24);each((u,v,i)=>{const [d]=c(u+.006*pn(u*12,v*12,12,12),v,.8);h[i]=d*d*.085+fb(u,v,4,2)*.01;tone[i]=fb(u,v,3,2,9);});}
+  else if(kind==='granite'){const c=cells(46),e=cells(27);each((u,v,i)=>{const a=c(u,v,1),b=e(u,v,1);h[i]=.016*Math.min(a[0],.8)+.02*b[0]*b[0]+.02*fb(u,v,30,2);tone[i]=fb(u,v,3,3,9);});}
+  else if(kind==='ripple'){each((u,v,i)=>{const w=fb(u,v,2,3,50);h[i]=.1*pn(u*4+w*1.2,v*11+w*5,4,11,3)+.035*pn(u*7,v*22+w*8,7,22,11)+.02*w;tone[i]=w;});}
+  else if(kind==='reeded'){each((u,v,i)=>{const t=(v*16%1)*2-1;h[i]=.062*Math.sqrt(1-t*t*.93)+.012*fb(u,v,3,2);tone[i]=fb(u,v,2,2,9);});}
+  else if(kind==='baroque'){each((u,v,i)=>{const a=fb(u,v,2,2,20),b=fb(u,v,2,2,60),x=u*3+a*2.6,y=v*4+b*3.2;h[i]=.15*(1-Math.abs(pn(x,y,3,4,5))*2.1)+.05*pn(x*2+b,y*2+a,6,8,8);tone[i]=a;});}
+  else if(kind==='gluechip'){const c=cells(9);each((u,v,i)=>{const [d,e,id,dx,dy]=c(u+.03*pn(u*6,v*6,6,6,4),v+.03*pn(u*6,v*6,6,6,44),1),a=Math.atan2(dy,dx),s=id*.7,r=Math.abs(((a*3.2+s+d*2.2*Math.sin(a*5+s))/Math.PI%1+1)%1-.5);h[i]=.03*r+.02*Math.abs(Math.sin(d*26+a*7))*sm(0,.25,d)+.03*sm(0,.09,e-d);tone[i]=fb(u,v,3,2,9);});}
+  else{const g=kind==='seedy'?.05:kind==='iridescent'?.07:.05;each((u,v,i)=>{h[i]=g*wave(u,v);tone[i]=fb(u,v,2,3,9);});}
+  if(kind==='streaky'){own=true;each((u,v,i)=>{const w=fb(u,v,2,3,30),s=pn(u*2+w*.8,v*7+w*4.5,2,7,70)+.45*pn(u*3+w,v*19+w*9,3,19,71)+.22*pn(u*5,v*41+w*14,5,41,72);aux[i]=sm(-.32,.5,s);tone[i]=w+.4*s;});}
+  else if(kind==='wispy'){own=true;each((u,v,i)=>{const w=fb(u,v,2,3,30),x=fb(u,v,3,3,80),q=pn(u*2+w*1.1,v*6+w*5.5+x,2,6,70)+.5*pn(u*4+x,v*15+w*13,4,15,71)+.3*pn(u*7+w,v*37+w*30,7,37,72)+.18*pn(u*14,v*60+w*50,14,60,73);
+    aux[i]=Math.pow(sm(-.12,.82,q+.35*x),1.25);tone[i]=w+.2*q;});}
+  else if(kind==='opal'){own=true;each((u,v,i)=>{const a=fb(u,v,2,3,20),b=fb(u,v,2,3,60),s=fb(u+a*.35,v+b*.35,3,4,90);aux[i]=sm(-.4,.45,s+.3*a);tone[i]=s;});}
+  else if(kind==='mottled'){own=true;const c=cells(13);each((u,v,i)=>{const a=fb(u,v,5,2,20)*.07,[d,e]=c(u+a,v+a,1);aux[i]=.75*sm(.75,.1,d)+.25*sm(0,.5,e-d);tone[i]=fb(u,v,3,3,9);});}
+  /* seeds: bubbles, drawn out a little along the grain; each gathers light in its middle and has a dark rim */
+  const seeds=[];if(kind==='seedy')for(let i=0;i<250;i++){const r=1.4+Math.pow(rnd(),3)*7.5;seeds.push([rnd()*N,rnd()*N,r*(1.05+rnd()*.5),r]);}
+  const o=new Uint8Array(P*4),px=SFIN/N,sl=new Float32Array(P*2),cv2=new Float32Array(P);let s2=0,c2=0,t0=0,t2=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,l=y*N+(x+N-1)%N,r=y*N+(x+1)%N,u=((y+N-1)%N)*N+x,d=((y+1)%N)*N+x,sx=(h[r]-h[l])/(2*px),sy=(h[d]-h[u])/(2*px);sl[i*2]=sx;sl[i*2+1]=sy;cv2[i]=4*h[i]-h[l]-h[r]-h[u]-h[d];s2+=sx*sx+sy*sy;c2+=cv2[i]*cv2[i];t0+=tone[i];t2+=tone[i]*tone[i];}
+  const ks=.28/Math.max(Math.sqrt(s2/P),1e-6),kc=.2/Math.max(Math.sqrt(c2/P),1e-9),tm=t0/P,kt=.19/Math.max(Math.sqrt(Math.max(t2/P-tm*tm,0)),1e-6),by=v=>clamp(Math.round(v*255),0,255);
+  for(let i=0;i<P;i++){o[i*4]=by(.5+clamp(sl[i*2]*ks,-1,1)*.5);o[i*4+1]=by(.5+clamp(sl[i*2+1]*ks,-1,1)*.5);o[i*4+2]=by(.5+(tone[i]-tm)*kt);o[i*4+3]=own?by(aux[i]):by(.5+clamp(cv2[i]*kc,-1,1)*(kind==='seedy'?.12:.5));}
+  for(const [bx,byy,rx,ry] of seeds)for(let y=Math.floor(byy-ry-1);y<=byy+ry+1;y++)for(let x=Math.floor(bx-rx-1);x<=bx+rx+1;x++){const u=(x-bx)/rx,v=(y-byy)/ry,d=Math.hypot(u,v);if(d>1.12)continue;
+    const i=(((y%N)+N)%N*N+((x%N)+N)%N)*4,e=1-sm(.96,1.12,d),k=Math.pow(Math.min(d,1),2),m=(a,b)=>by((a/255)*(1-e)+b*e);o[i]=m(o[i],.5-.5*u*k);o[i+1]=m(o[i+1],.5-.5*v*k);o[i+3]=m(o[i+3],d<.62?.62+.34*(1-d/.62)*(v<.1?1.1:.8):.5-.5*sm(.62,.92,d));}
+  return surfC[kind]=o;}
+/* the second colour of streaky glass: the other colour its name gives ("Blue, White"), else a paler, slightly warmer or cooler one */
+const CWORD={white:'#f4f3ec',clear:'#eef3f2',amber:'#d98a1e',yellow:'#f0cf3c',gold:'#d9a520',orange:'#e8742a',red:'#b81f2c',ruby:'#a3122a',pink:'#eba4b4',cranberry:'#a82352',rose:'#dd8fa0',purple:'#6d3f99',violet:'#7a55b0',lavender:'#b7a2d4',plum:'#6b2f5a',blue:'#2c62c4',cobalt:'#1f3fae',aqua:'#7fcad0',turquoise:'#2ba9ad',teal:'#1b7f82',green:'#3c9048',emerald:'#14804e',lime:'#a5cc3e',olive:'#808436',brown:'#7a5030',bronze:'#8f6a3c',champagne:'#ead9b8',peach:'#f2bf98',grey:'#9aa0a5',gray:'#9aa0a5',black:'#202226'};
+const hexL=h=>{const n=parseInt(String(h).slice(1),16)||0;return [n>>16&255,n>>8&255,n&255].map(v=>Math.pow(v/255,2.2));};
+function glass2(g,kind){const c=hexL(g.color);if(kind==='wispy')return c.map(v=>.3*Math.sqrt(v)+.6);if(kind==='opal'||kind==='mottled')return c.map(v=>.82*Math.pow(v,.62)+.13);
+  if(kind!=='streaky')return c;let best=null,bd=.09;for(const w of String(g.name||'').toLowerCase().match(/[a-z]+/g)||[]){if(!CWORD[w])continue;const q=hexL(CWORD[w]),d=q.reduce((s,v,i)=>s+(Math.sqrt(v)-Math.sqrt(c[i]))**2,0);if(d>bd){bd=d;best=q;}}
+  return best||(c[0]*.3+c[1]*.6+c[2]*.1>.34?c.map(v=>Math.pow(v,2.1)):c.map((v,i)=>Math.pow(v,.55)*[.96,1,1.02][i]));}
+/* the light behind a panel with no backdrop chosen: an evenly bright sky with soft, out-of-focus shapes low down, so the glass has something to bend */
+let softC=null;
+function softLight(){if(softC)return softC;const t=document.createElement('canvas');t.width=t.height=512;const g=t.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);[[0,'#fdfeff'],[.4,'#f3f6f8'],[.7,'#dbe2e3'],[1,'#bcc6c5']].forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,512,512);
+  let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<70;i++){const x=r()*512,y=150+r()*362,R=16+r()*52,d=r()<.55,q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,d?`rgba(96,116,118,${.16+.3*(y/512)})`:'rgba(255,255,255,.4)');q.addColorStop(1,d?'rgba(96,116,118,0)':'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x-R,y-R,2*R,2*R);}
+  return softC=t;}
+const GLVS='attribute vec2 aP;uniform vec4 uV;varying vec2 w;void main(){w=aP;gl_Position=vec4((aP.x-uV.x)*uV.z-1.,1.-(aP.y-uV.y)*uV.w,0.,1.);}';
+const GLFS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 w;uniform sampler2D uS,uB,uM;uniform vec4 uP,uK,uQ,uR,uH,uE,uF;uniform vec2 uO;uniform vec3 uC,uD,uT;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+void main(){
+  vec2 q=w-uP.xy,r=vec2(q.x*uP.z+q.y*uP.w,q.y*uP.z-q.x*uP.w),uv=r/6.+uO;
+  vec4 a=texture2D(uS,uv);float mac=texture2D(uS,uv*.21+uO.yx,1.).z-.5;
+  vec2 n=(a.xy-.502)*2.;n=vec2(n.x*uP.z-n.y*uP.w,n.x*uP.w+n.y*uP.z);
+  float milk=clamp(uQ.x+uQ.y*a.w,0.,1.),s=uQ.y>0.?a.w:0.,ca=uK.w*(dot(n,vec2(-.42,-.9))*1.25+(uQ.y>0.?0.:a.w-.5)*1.1-.35*dot(n,n));ca=max(ca,-.5);
+  vec3 c=mix(uC,uD,s);
+  if(uF.z>0.){n=uF.xy;milk=0.;ca=uF.w;c=uC;}
+  if(uE.w>0.)c=lin(texture2D(uM,r/uE.w+uO).rgb);
+  /* the colour deepens where the glass is thick */
+  vec3 T=pow(max(c,vec3(.004)),vec3(1.1+uK.z*((a.z-.5)*1.5+mac*1.8)));
+  vec2 b0=(w-uR.xy)/uR.zw;
+  vec3 far=lin(texture2D(uB,b0,6.).rgb),back=mix(lin(texture2D(uB,(w+n*uK.x-uR.xy)/uR.zw,uK.y).rgb),far,uQ.w);
+  /* the eye takes the light outside as white: a deep colour reads as its own colour, pale glass shows the scene as it is */
+  float pale=smoothstep(.12,.62,min(T.r,min(T.g,T.b))),yb=dot(back,vec3(.2126,.7152,.0722)),yf=dot(far,vec3(.2126,.7152,.0722)),night=uE.y;
+  back=mix(back,vec3(.4+.95*yb),(1.-pale)*.72*(1.-night));vec3 soft=mix(far,vec3(.5+.7*yf),.7*(1.-night));
+  vec2 hd=w-uH.xy;float hot=exp(-dot(hd,hd)*uH.z);vec3 L=uT*uE.x*(1.+uH.w*hot);
+  vec3 o=back*T*(1.+ca);
+  vec3 m=T*(1.+.2*s)*soft*(.78+.4*a.z+.35*mac);o=mix(o,m*.86,milk)*L;
+  /* at night the room lights the face of the glass: milky glass shows its colour, clear glass goes dark and catches the lamps */
+  if(night>0.){vec3 room=vec3(1.,.82,.6);float fall=.65+.5*hot;vec2 e1=n*2.2-vec2(-.55,-.5),e2=n*2.2-vec2(.6,-.35);float gl=(exp(-dot(e1,e1)*7.)+.6*exp(-dot(e2,e2)*9.))*clamp(uK.x*.55-.26,.02,1.);
+    o=mix(o,o*mix(.5,.12,milk)+room*fall*(c*mix(.035,.46,milk)+.012+gl*.11*(1.-.6*milk)),night);}
+  if(uQ.z>0.){vec3 f=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+a.z*.35+mac*1.1+n.x*.16+n.y*.12+dot(w,vec2(.05,.08))));o=o*mix(vec3(1.),.62+.76*f,.34*uQ.z)+f*uQ.z*mix(.035,.1,night);}
+  /* a soft shoulder: the brightest light eases off instead of clipping, and as on film amber goes to gold */
+  vec3 sh=mix(o,.66+.34*(1.-exp(-(o-.66)/.5)),step(.66,o));float mx=max(o.r,max(o.g,o.b)),ms=max(sh.r,max(sh.g,sh.b));o=mix(o*(ms/max(mx,.001)),sh,.65);
+  float di=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+  gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2))+di/255.,1.);
+}`;
+/* the drawing context, made the first time it is needed: undefined not tried yet, null not to be had. slow: no graphics card to draw with,
+   so the glass is drawn smaller and enlarged (glScale), and the whole picture at half size while a day of light runs */
+let glx,glMesh=null;
+function glCtx(){if(glx!==undefined)return glx;glx=null;try{const o={alpha:true,antialias:false,stencil:true,depth:false,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'};
+    let cv=document.createElement('canvas'),slow=false,gl=cv.getContext('webgl',{...o,failIfMajorPerformanceCaveat:true});if(!gl){slow=true;cv=document.createElement('canvas');gl=cv.getContext('webgl',o);}
+    if(!gl||typeof gl.createShader!=='function'||!(gl.getParameter(gl.STENCIL_BITS)>0))return null;
+    const di=gl.getExtension('WEBGL_debug_renderer_info');if(di&&/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)))slow=true;
+    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;},p=gl.createProgram();
+    gl.attachShader(p,sh(gl.VERTEX_SHADER,GLVS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,GLFS));gl.bindAttribLocation(p,0,'aP');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+    const u={};for(const k of ['uV','uS','uB','uM','uP','uK','uQ','uR','uH','uE','uF','uO','uC','uD','uT'])u[k]=gl.getUniformLocation(p,k);
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glx=null;glMesh=null;prevC=null;wc[0]=wc[1]=null;setTimeout(()=>{glx=undefined;prevC=null;req();},1500);});
+    glx={cv,gl,p,u,slow,buf:gl.createBuffer(),surf:{},back:new Map(),my:{},max:Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS))};
+  }catch(e){glx=null;}return glx;}
+function glTex(X,src,{n,mip=true,wrap}={}){const gl=X.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  if(n)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);const wr=wrap||gl.REPEAT;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr);
+  if(mip)gl.generateMipmap(gl.TEXTURE_2D);return t;}
+/* a backdrop picture as a texture: drawn to a 1024 px square, so it has smaller copies for soft views of it; the last few are kept */
+function glBack(X,key,src){const M=X.back;if(M.has(key)){const t=M.get(key);M.delete(key);M.set(key,t);return t;}const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,1024,1024);
+  const t=glTex(X,c,{wrap:X.gl.CLAMP_TO_EDGE});M.set(key,t);if(M.size>6){const k=M.keys().next().value;X.gl.deleteTexture(M.get(k));M.delete(k);}return t;}
+const glSurf=(X,k)=>X.surf[k]||(X.surf[k]=glTex(X,surfMap(k),{n:SFN}));
+/* my glass photo as a texture, made again when its picture is read again */
+function glMy(X,id){if(!myTile(id))return null;const c=myTiles[id].cv;if(!c)return null;const m=X.my[id];if(m&&m.cv===c)return m.t;if(m)X.gl.deleteTexture(m.t);return (X.my[id]={cv:c,t:glTex(X,c)}).t;}
+/* the pieces as triangles for the stencil: a fan round each ring; with the even-odd rule holes and inside corners come out right */
+const glFans=(L,v,at)=>{for(const p of L){const o=v.length/2;for(const R of [p.P,...p.holes])for(let i=1;i<R.length-1;i++)v.push(...R[0],...R[i],...R[i+1]);const n=v.length/2-o,[x0,y0,x1,y1]=p.bb;v.push(x0,y0,x1,y0,x0,y1,x0,y1,x1,y0,x1,y1);at.push([o,n]);}};
+function glPieces(X){if(glMesh&&glMesh.G===G&&glMesh.X===X)return glMesh;const v=[],at=[],fac=[];glFans(G.pieces,v,at);
+  /* a bevel's facets and table, each a flat surface that bends the light its own way */
+  G.pieces.forEach((p,i)=>{if(!p.bev)return;for(const f of bevFacets(p.bev)){const o=v.length/2;for(let j=1;j<f.P.length-1;j++)v.push(...f.P[0],...f.P[j],...f.P[j+1]);fac.push([i,o,v.length/2-o,f.n,f.l]);}});
+  const gl=X.gl;gl.bindBuffer(gl.ARRAY_BUFFER,X.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);return glMesh={G,X,at,fac};}
+/* the light for the shader: colour and strength, the backdrop and where it sits, the hot spot */
+function glLight(X,L,LN,scn,inside,b){const night=L==='night',P=D.panel,hs=LN.hs,nt=LN.nt??(night?1:0),mx=(a,b)=>a+(b-a)*nt,sc=SCENES[scn]||SCENES.plain,wb=scn==='win'&&winBack(),warm=L==='warm'&&!LN.sun,tint=LN.t.map((v,i)=>v*(warm?[1.08,.86,.58][i]:1));
+  const R=Math.hypot(P.w,P.h)*(hs?.28+.16*hs.a:.42),rect=sc.bg?sceneRect(b,scn):wb?[0,0,P.w,P.h]:[(b[0]+b[2])/2-.9*(b[2]-b[0]),(b[1]+b[3])/2-.9*(b[3]-b[1]),1.8*(b[2]-b[0]),1.8*(b[3]-b[1])];
+  return {night:nt,tint,ex:mx(sc.bg?1.24:1.04,1),rect,back:sc.bg?glBack(X,'scene-'+sceneKey(scn),sceneArt(scn)):wb?glBack(X,'win-'+wb.n,wb.cv):glBack(X,'soft',softLight()),
+    hot:inside?[0,0,0,0]:[P.w*(hs?hs.x:L==='warm'?.5:.36),P.h*(hs?hs.y:L==='warm'?.62:.26),1/(R*R),mx(LN.sun?(hs?1.1*hs.a*LN.dir:0)+.25*(1-LN.dir)*smooth(0,12,LN.sun.alt):.62,.8)],dim:sc.bg?1:mx(1,.04)};}
+/* one glass set up in the shader; v tells like pieces apart, ga its grain */
+function glGlass(X,g,v,lab,ga,Li){const gl=X.gl,u=X.u,kind=surfOf(g),S=SURF[kind]||SURF.cathedral,dir=TILEDIR.has(kind)||kind==='reeded',a=((ga||0)+(dir?(v&1)*180:v*137.5))*Math.PI/180,my=g&&g.my&&glMy(X,g.my);
+  const c=g?hexL(g.color):[.94,.97,.97],d=g?glass2(g,kind):c,vr=1+.07*((v*.618034%1)-.5);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,glSurf(X,kind));if(my){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,my);}
+  gl.uniform4f(u.uP,lab[0],lab[1],Math.cos(a),Math.sin(a));gl.uniform2f(u.uO,v*.7548777%1,v*.5698403%1);gl.uniform4f(u.uK,S.rf,S.lod,S.dn,S.ca*(1-.5*Li.night));gl.uniform4f(u.uQ,S.m0,S.m1,S.ir,S.df);
+  gl.uniform3f(u.uC,...c.map(x=>Math.pow(x,vr)));gl.uniform3f(u.uD,...d);gl.uniform4f(u.uE,Li.ex*Li.dim,Li.night,0,my?myG.get(g.my).inch:0);gl.uniform4f(u.uF,0,0,0,0);}
+function glStart(X,w,h,view,Li){const gl=X.gl,u=X.u,cv=X.cv;if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h);}
+  gl.viewport(0,cv.height-h,w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clearStencil(0);gl.stencilMask(255);gl.clear(gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.disable(gl.BLEND);gl.useProgram(X.p);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform1i(u.uS,0);gl.uniform1i(u.uB,1);gl.uniform1i(u.uM,2);
+  gl.uniform4f(u.uV,...view);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,Li.back);gl.uniform4f(u.uR,...Li.rect);gl.uniform3f(u.uT,...Li.tint);gl.uniform4f(u.uH,...Li.hot);}
+/* the glass of the whole panel at k px an inch, drawn at the top left of the shared canvas; null when WebGL can't */
+const glScale=()=>{const X=glCtx();return X&&X.slow?.6:1;};
+function glassGL(k,b,w,h,L,LN,scn,inside){const X=glCtx();if(!X||Math.max(w,h)>X.max)return null;try{
+  const gl=X.gl,u=X.u,M=glPieces(X),Li=glLight(X,L,LN,scn,inside,b);gl.bindBuffer(gl.ARRAY_BUFFER,X.buf);glStart(X,w,h,[b[0],b[1],2*k/w,2*k/h],Li);
+  if(X.cv.width<w||gl.drawingBufferWidth<w||gl.drawingBufferHeight<h)return null;
+  gl.enable(gl.STENCIL_TEST);
+  const each=(p,i)=>{const [o,n]=M.at[i];
+    gl.colorMask(false,false,false,false);gl.stencilFunc(gl.ALWAYS,0,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INVERT);gl.stencilMask(1);gl.drawArrays(gl.TRIANGLES,o,n);
+    gl.colorMask(true,true,true,true);gl.stencilFunc(gl.EQUAL,1,1);gl.stencilOp(gl.ZERO,gl.ZERO,gl.ZERO);glGlass(X,p.g&&gmap.get(p.g),p.num,p.lab,p.ga,Li);gl.drawArrays(gl.TRIANGLES,o+n,6);};G.pieces.forEach(each);
+  gl.disable(gl.STENCIL_TEST);
+  for(const [i,o,n,N,l] of M.fac){const bv=G.pieces[i].bev,x=BEVK.get(bv.k);glGlass(X,{color:x.t==='j'?bevTint(bv):'#f3f8f8',tex:'cathedral',name:''},i,G.pieces[i].lab,0,Li);gl.uniform4f(u.uK,1,.4,.05,0);gl.uniform4f(u.uF,N[0],N[1],1,l);gl.drawArrays(gl.TRIANGLES,o,n);}
+  return gl.isContextLost()?null:X.cv;}catch(e){console.warn('Glass renderer',e);return null;}}
+/* ---------- swatches and thumbnails ----------
+   A square of one glass, SWIN inches across, or a small picture of a whole design, by the same renderer in even daylight. Swatches are
+   drawn many at a time on the shared canvas and kept (SWKEEP of them), so the catalogue draws each glass once. */
+const SWPX=152,SWKEEP=420,swC=new Map();
+const swKey=(g,n)=>[g.uid&&CATU.has(g.uid)&&CATU.get(g.uid).color===g.color?g.uid:'',g.color,surfOf(g),g.my&&myTiles[g.my]?.cv?g.my:'',surfOf(g)==='streaky'?g.name:'',n].join('|');
+/* what a swatch is held up to: pale sky over a soft, darker ground, so clear glass has an edge to bend and no shape shows in it */
+let swB=null;function swLight(){if(swB)return swB;const t=document.createElement('canvas');t.width=t.height=256;const g=t.getContext('2d'),q=g.createLinearGradient(0,0,0,256);[[0,'#ffffff'],[.5,'#f6f9fa'],[.66,'#d3dbda'],[.8,'#a9b5b0'],[1,'#98a49c']].forEach(([o,c])=>q.addColorStop(o,c));g.fillStyle=q;g.fillRect(0,0,256,256);return swB=t;}
+const glDay=(X,w,h)=>({night:0,tint:[1.04,1.04,1.04],ex:1.1,rect:[-.2*w,-.2*h,1.4*w,1.4*h],back:glBack(X,'sw',swLight()),hot:[w*.34,h*.24,1/(w*w*.5),.5],dim:1});
+/* L: [{g, n inches across}], each drawn into swC unless it is there */
+function swMake(L){L=L.filter((x,i)=>!swC.has(x.k)&&L.findIndex(y=>y.k===x.k)===i);if(!L.length)return;const X=glCtx();
+  const put=(x,f)=>{const t=document.createElement('canvas');t.width=t.height=SWPX;const g=t.getContext('2d');f(g);swC.set(x.k,t);if(swC.size>SWKEEP)swC.delete(swC.keys().next().value);};
+  if(!X){for(const x of L)put(x,g=>{g.fillStyle=lightCol(x.g.color,x.g.tex,'day');g.fillRect(0,0,SWPX,SWPX);const t=glassPat(x.g,1);if(t){t.pat.setTransform(new DOMMatrix().scaleSelf(t.k*SWPX/x.n));g.globalCompositeOperation=t.my?'source-over':'overlay';g.globalAlpha=t.my?1:.7;g.fillStyle=t.pat;g.fillRect(0,0,SWPX,SWPX);}});return;}
+  const gl=X.gl;X.sw??=(()=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,0,1,1,0,1,1].map(v=>v*20)),gl.STATIC_DRAW);return b;})();
+  const C=6;for(let a=0;a<L.length;a+=C*C){const P=L.slice(a,a+C*C),W=C*SWPX,H=Math.ceil(P.length/C)*SWPX;gl.bindBuffer(gl.ARRAY_BUFFER,X.sw);glStart(X,W,H,[0,0,1,1],glDay(X,3,3));gl.disable(gl.STENCIL_TEST);gl.enable(gl.SCISSOR_TEST);
+    P.forEach((x,i)=>{const cx=i%C*SWPX,cy=Math.floor(i/C)*SWPX,Li=glDay(X,x.n,x.n),y=X.cv.height-cy-SWPX;gl.viewport(cx,y,SWPX,SWPX);gl.scissor(cx,y,SWPX,SWPX);gl.uniform4f(X.u.uV,0,0,2/x.n,2/x.n);gl.uniform4f(X.u.uR,...Li.rect);gl.uniform4f(X.u.uH,...Li.hot);
+      glGlass(X,x.g,1+[...x.k].reduce((s,c)=>(s*31+c.charCodeAt(0))%97,7),[x.n/2,x.n/2],0,Li);gl.drawArrays(gl.TRIANGLES,0,6);});gl.disable(gl.SCISSOR_TEST);
+    P.forEach((x,i)=>put(x,g=>g.drawImage(X.cv,i%C*SWPX,Math.floor(i/C)*SWPX,SWPX,SWPX,0,0,SWPX,SWPX)));}}
+/* draws the swatches of L: [[canvas, glass, inches across]] */
+function swDraw(L){if(!L.length)return;const Q=L.map(([c,g,n])=>({c,g,n,k:swKey(g,n)}));try{swMake(Q);}catch(e){console.warn('Swatches',e);}
+  for(const x of Q){const s=swC.get(x.k);if(!s)continue;swC.delete(x.k);swC.set(x.k,s);if(x.c.width!==SWPX)x.c.width=x.c.height=SWPX;const g=x.c.getContext('2d');g.drawImage(s,0,0);x.c.dataset.k=x.k;}}
+/* the glass of a design that isn't open, w × h px at k px an inch, its corner at ox, oy; null without WebGL */
+function glDesign(doc,L,k,w,h,ox,oy){const X=glCtx();if(!X||Math.max(w,h)>X.max)return null;try{const gl=X.gl,v=[],at=[],gm=new Map(doc.glass.map(g=>[g.id,g])),P=doc.panel,Li=glDay(X,P.w,P.h);glFans(L,v,at);X.tb??=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,X.tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STREAM_DRAW);
+  glStart(X,w,h,[-ox/k,-oy/k,2*k/w,2*k/h],Li);gl.enable(gl.STENCIL_TEST);
+  L.forEach((p,i)=>{const [o,n]=at[i],f=doc.fills.find(f=>insideP([f.x,f.y],p));gl.colorMask(false,false,false,false);gl.stencilFunc(gl.ALWAYS,0,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INVERT);gl.stencilMask(1);gl.drawArrays(gl.TRIANGLES,o,n);
+    gl.colorMask(true,true,true,true);gl.stencilFunc(gl.EQUAL,1,1);gl.stencilOp(gl.ZERO,gl.ZERO,gl.ZERO);glGlass(X,f&&gm.get(f.g),i+1,p.lab,f?.a||0,Li);gl.drawArrays(gl.TRIANGLES,o+n,6);});
+  gl.disable(gl.STENCIL_TEST);return gl.isContextLost()?null:X.cv;}catch(e){console.warn('Thumbnail',e);return null;}}
+/* the Glass view's glass in even daylight, kept until a piece, its glass or the scale changes; half size while something is dragged */
+let gvC=null;
+function glassLayer(s){const b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1],k=Math.min(Math.pow(2,Math.ceil(Math.log2(Math.max(s,1))*2)/2),Math.sqrt(5e6/(bw*bh)))*(ui.dragging||glx?.slow?.5:1),sig=litSig()+'|'+tileGen+'|'+k;if(gvC&&gvC.G===G&&gvC.sig===sig)return gvC;
+  const w=Math.max(1,Math.ceil(bw*k)),h=Math.max(1,Math.ceil(bh*k)),lit=G.pieces.length&&glassGL(k,b,w,h,'day',{L:'day',t:[1,1,1],hs:null},'plain',true);if(!lit)return null;
+  const t=gvC?.cv||document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(lit,0,0,w,h,0,0,w,h);return gvC={G,sig,b,cv:t};}
+/* A bevel's or jewel's facets for the glass renderer: each a flat polygon P with n, how far (in) it shifts what is seen through it, and l,
+   how much brighter or darker it is for the way it faces. */
+function bevFacets(b){const x=BEVK.get(b.k);if(!x)return [];const E=bevPoly(b),n=E.length,m=Math.min(x.w,x.h),jw=x.t==='j',flat=x.f==='flat',bw=jw?m*(flat?.45:.3):Math.min(.375,m*.22),I=offC(E,-bw),O=offC(E,gapW()/2),out=[];
+  const add=(P,u,v,s,l)=>out.push({P,n:[u*s,v*s],l});add(O,0,0,0,0);
+  for(let i=0;i<n;i++){const j=(i+1)%n,a=E[i],c=E[j],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;let u=(c[1]-a[1])/L,v=-(c[0]-a[0])/L;if(u*((a[0]+c[0])/2-b.x)+v*((a[1]+c[1])/2-b.y)<0){u=-u;v=-v;}const l=-(u*.6+v*.8);
+    if(flat&&jw){add([a,c,[b.x,b.y]],u,v,-m*.5,.3*l);continue;}add([a,c,I[j],I[i]],u,v,-Math.max(m*1.1,1.6),.55*l);if(jw)add([I[i],I[j],[b.x,b.y]],u,v,m*.7,-.32*l);}
+  return out;}
+/* ---------- metal lines ----------
+   Lead, foil seams and came at their finished width with a rounded face: drawn as nested lines from the dark edge in to the bright crown,
+   each shaded as a half-round bar lit from in front and a little above. On a layer of its own, kept while the glass behind changes
+   (a day of light, another backdrop), and speckled faintly, as patina and solder are. */
+const METAL=[[1,.3],[.93,.44],[.84,.58],[.72,.72],[.58,.84],[.44,.93],[.3,.99],[.16,1]];
+let metC=null,metN=null;
+const mixHex=(a,b,t,f)=>{const p=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];},A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>clamp(Math.round((v+(B[i]-v)*t)*f),0,255)).join(',')+')';};
+function metalLayer(k,b,w,h,L){const st=D.settings,fin=FINISH[D.proposal.finish]||FINISH.black,cm=st.edge!=='none'&&D.proposal.came!=='match'&&CAMEC[D.proposal.came]||fin,night=L==='night',lf=night?.95:L==='warm'?.86:.84;
+  const key=[k,w,h,L,fin.n,cm.n,st.method,leadW(),rimW(),st.rebarAt].join();if(metC&&metC.G===G&&metC.key===key)return metC.cv;
+  const t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d'),pp=panelPath();g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);g.lineCap='round';g.lineJoin='round';g.clip(pp.path);
+  const own=st.method==='lead'&&G.tp.size,W0=leadW(),rim=2*rimW();
+  /* every line of one metal at the same step of the curve together, so the faces run into each other where lines meet */
+  const bars=(M,S)=>{const wm=Math.max(...S.map(s=>s[0]))*k,steps=wm<2.5?[METAL[2],METAL[6]]:wm<6?METAL.filter((_,i)=>i%2===0||i===7):METAL;
+    for(const [r,f] of steps){const c=Math.pow(Math.max(0,(f-.72)/.28),2.6)*(night?.8:1)*(M.sp||.3);g.strokeStyle=mixHex(M.c,M.hi,c,(.3+.7*f)*lf);for(const [lw,draw,cap] of S){const o=-lw*.07*(1-r);g.save();g.translate(o*.6,o);g.lineCap=cap||'round';g.lineWidth=lw*r;draw();g.restore();}}};
+  g.strokeStyle='rgba(0,0,0,.07)';for(const f of [2.1,1.85,1.6,1.4,1.2]){g.lineWidth=W0*f;g.stroke(G.ep);g.lineWidth=rim+W0*(f-1);g.stroke(pp.path);}
+  const S=[[W0,()=>g.stroke(own?G.ep0:G.ep)]];if(own)for(const [tg,pa] of G.tp)S.push([+tg.split('|')[0],()=>g.stroke(pa)]);bars(fin,S);
+  /* solder joints on lead came: a low bright pool where three or more lines meet, over the lines only */
+  if(st.method==='lead'&&W0*k>3){const dg=new Map();G.E.forEach(([a,c],i)=>{if(G.dead[i])return;dg.set(a,(dg.get(a)||0)+1);dg.set(c,(dg.get(c)||0)+1);});
+    for(const [v,n] of dg){if(n<3)continue;const [x,y]=G.V[v],R=W0*.95,q=g.createRadialGradient(x-R*.12,y-R*.16,0,x,y,R),cr=mixHex(fin.c,fin.hi,.8*(fin.sp||.45),lf),cl=mixHex(fin.c,fin.hi,.3*(fin.sp||.45),lf).replace('rgb(','rgba(');q.addColorStop(0,cr);q.addColorStop(.45,cl.replace(')',',.9)'));q.addColorStop(1,cl.replace(')',',0)'));g.save();g.globalCompositeOperation='source-atop';g.fillStyle=q;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.restore();}}
+  const C=[[rim,()=>g.stroke(pp.path)]];if(G.divs.length)C.push([rim,()=>{g.beginPath();for(const d of G.divs){g.moveTo(d.a[0],d.a[1]);g.lineTo(d.b[0],d.b[1]);}g.stroke();},'butt']);bars(cm,C);
+  if(!metN){const N=128,c=document.createElement('canvas');c.width=c.height=N;const q=c.getContext('2d'),im=q.createImageData(N,N);let sd=99;const r=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<N*N;i++){const v=r()<.5?0:255;im.data.set([v,v,v,Math.round(r()*r()*54)],i*4);}q.putImageData(im,0,0);metN=c;}
+  g.save();g.globalCompositeOperation='source-atop';const pt=g.createPattern(metN,'repeat');pt.setTransform(new DOMMatrix([1/46,0,0,1/46,0,0]));g.fillStyle=pt;g.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.restore();
+  metC={G,key,cv:t};return t;}
+/* a soft copy of picture s (w × h of it), for light spilling past the metal: made small in steps, so drawn large it is smooth */
+function softCopy(s,w,h,to=40){let c=s,cw=w,ch=h;while(Math.max(cw,ch)>to){const nw=Math.max(1,Math.ceil(cw/2)),nh=Math.max(1,Math.ceil(ch/2)),t=document.createElement('canvas');t.width=nw;t.height=nh;const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,cw,ch,0,0,nw,nh);c=t;cw=nw;ch=nh;}
+  while(Math.max(cw,ch)<Math.min(320,Math.max(w,h))){const nw=cw*2,nh=ch*2,t=document.createElement('canvas');t.width=nw;t.height=nh;const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,nw,nh);c=t;cw=nw;ch=nh;}return c;}
 let prevC=null;
-const prevSig=(L,scn=D.proposal.scene)=>litSig()+'|'+L+'|'+tileGen+'|'+scn+'|'+JSON.stringify([D.proposal.finish,D.proposal.came,sunNow()])+'|'+[D.settings.foilW,D.settings.foilGap,D.settings.came,D.settings.edge,D.settings.edgeW,D.settings.rebarAt].join();
-/* inside: for the 3D lamp, a picture of the glass lit evenly from behind (no sun, no hot spot): the 3D view lights it from its bulb */
-function renderPreview(k,L,scn=D.proposal.scene,inside=false){L=LIGHTS[L]?L:'day';if(!SCENES[scn])scn='plain';const sig=prevSig(L,scn)+(inside?'|in':'');if(prevC&&prevC.G===G&&prevC.sig===sig&&prevC.k===k)return prevC;
-  const LN=inside?{L,t:[1,1,1],hs:null}:lightNow(scn),sc=SCENES[scn];
-  const b=designBounds(),P=D.panel,night=L==='night',w=Math.max(1,Math.ceil((b[2]-b[0])*k)),h=Math.max(1,Math.ceil((b[3]-b[1])*k)),t=document.createElement('canvas');t.width=w;t.height=h;
-  const g=t.getContext('2d'),pp=panelPath();g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);g.lineCap='round';g.lineJoin='round';
+const prevSig=(L,scn=sceneNow())=>litSig()+'|'+L+'|'+tileGen+'|'+scn+(SCENES[scn]?.bg?sceneK:'')+(scn==='own'?ownN:scn==='win'?winBack()?.n||0:'')+'|'+JSON.stringify([D.proposal.finish,D.proposal.came,sunNow()])+'|'+[D.settings.foilW,D.settings.foilGap,D.settings.came,D.settings.edge,D.settings.edgeW,D.settings.rebarAt].join();
+/* the glass without WebGL: colour, texture tile, backdrop and light laid over one another */
+function glass2D(g,L,LN,sc,scn,b,inside){const P=D.panel,night=L==='night';
   for(const p of G.pieces){const gl=p.g&&gmap.get(p.g);g.fillStyle=gl?lightCol(gl.color,gl.tex,L):night?'#2a2622':L==='warm'?'#fbf1e2':'#f4f7f8';g.fill(p.path,'evenodd');const tx=gl&&glassPat(gl,p.num);
     /* my glass is a photo in its own colours: laid on as it is, then dimmed or tinted as the light shows clear glass of its kind */
     if(tx&&tx.my){g.save();g.fillStyle=patOn(tx,p);g.globalAlpha=.94;g.fill(p.path,'evenodd');g.globalAlpha=1;g.globalCompositeOperation='multiply';g.fillStyle=lightCol('#ffffff',gl.tex,L);g.fill(p.path,'evenodd');g.restore();}
@@ -4164,38 +4444,74 @@ function renderPreview(k,L,scn=D.proposal.scene,inside=false){L=LIGHTS[L]?L:'day
   /* the light: a soft hot spot behind the glass (where the sun is, with the sun on), or the room's light glancing off it at night */
   const hs=LN.hs,cx=P.w*(hs?hs.x:L==='warm'?.5:.36),cy=P.h*(hs?hs.y:L==='warm'?.62:.26),R=Math.hypot(P.w,P.h)*(hs?.6+.3*hs.a:.85),gr=g.createRadialGradient(cx,cy,0,cx,cy,R);
   if(night){gr.addColorStop(0,'rgba(255,226,190,.16)');gr.addColorStop(.6,'rgba(255,226,190,0)');}else{gr.addColorStop(0,`rgba(255,255,255,${hs?hs.a:.7})`);gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.3)');}
-  if(!inside){g.save();g.globalCompositeOperation=night?'screen':'soft-light';g.fillStyle=gr;for(const p of G.pieces)g.fill(p.path,'evenodd');g.restore();}
-  for(const p of G.pieces)if(p.bev)drawBev(g,p.bev,night?'night':L==='warm'||inside?'warm':'day',.012);
-  /* lead lines at their finished width in the chosen finish, kept inside the panel; the border (and section came) at its own width and colour */
-  const fin=FINISH[D.proposal.finish]||FINISH.black,cm=D.settings.edge!=='none'&&D.proposal.came!=='match'&&CAMEC[D.proposal.came]||fin,lf=night?.95:L==='warm'?.78:.72,
-    metal=(M,w,draw)=>{g.strokeStyle=shadeHex(M.c,lf);g.lineWidth=w;draw();g.save();g.translate(-w*.13,-w*.13);g.strokeStyle=M.hi;g.globalAlpha=night?.32:.24;g.lineWidth=w*.3;draw();g.restore();};
-  g.save();g.clip(pp.path);const own=D.settings.method==='lead'&&G.tp.size;metal(fin,leadW(),()=>g.stroke(own?G.ep0:G.ep));if(own)for(const [t,pa] of G.tp)metal(fin,+t.split('|')[0],()=>g.stroke(pa));metal(cm,2*rimW(),()=>g.stroke(pp.path));
-  if(G.divs.length)metal(cm,2*rimW(),()=>{g.beginPath();for(const d of G.divs){g.moveTo(d.a[0],d.a[1]);g.lineTo(d.b[0],d.b[1]);}g.stroke();});
-  {const BR=barsOf();if(BR.length){g.save();g.strokeStyle=night?'rgba(0,0,0,.4)':'rgba(20,20,24,.3)';g.lineWidth=Math.max(leadW()*.6,.1);g.beginPath();for(const b of BR)b.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();}}
-  g.restore();
+  if(!inside){g.save();g.globalCompositeOperation=night?'screen':'soft-light';g.fillStyle=gr;for(const p of G.pieces)g.fill(p.path,'evenodd');g.restore();}}
+/* inside: for the 3D lamp, a picture of the glass lit evenly from behind (no sun, no hot spot): the 3D view lights it from its bulb */
+function renderPreview(k,L,scn=sceneNow(),inside=false){L=LIGHTS[L]?L:'day';if(!SCENES[scn]&&scn!=='win'||scn==='own'&&!bkP)scn='plain';const sig=prevSig(L,scn)+(inside?'|in':'');if(prevC&&prevC.G===G&&prevC.sig===sig&&prevC.k===k)return prevC;
+  const LN=inside?{L,t:[1,1,1],hs:null}:lightNow(scn),sc=SCENES[scn]||SCENES.plain;
+  const b=designBounds(),night=L==='night',w=Math.max(1,Math.ceil((b[2]-b[0])*k)),h=Math.max(1,Math.ceil((b[3]-b[1])*k)),t=document.createElement('canvas');t.width=w;t.height=h;
+  const g=t.getContext('2d'),pp=panelPath(),q=glScale(),qw=Math.max(1,Math.round(w*q)),qh=Math.max(1,Math.round(h*q)),lit=glassGL(k*qw/w,b,qw,qh,L,LN,scn,inside);let soft=null;
+  if(lit){g.imageSmoothingQuality='high';g.drawImage(lit,0,0,qw,qh,0,0,w,h);if(!inside)soft=softCopy(t,w,h);}
+  g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);g.lineCap='round';g.lineJoin='round';
+  if(!lit)glass2D(g,L,LN,sc,scn,b,inside);
+  for(const p of G.pieces)if(p.bev)drawBev(g,p.bev,night?'night':L==='warm'||inside?'warm':'day',.012,!!lit);
+  /* the metal, with the glass a little darker beside it, then the light of bright glass spilling over it */
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(metalLayer(k,b,w,h,L),0,0);g.restore();
+  if(soft){g.save();g.clip(pp.path);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='screen';g.globalAlpha=night?.1:.1;g.imageSmoothingQuality='high';g.drawImage(soft,0,0,w,h);g.restore();}
+  {const BR=barsOf();if(BR.length){g.save();g.clip(pp.path);g.strokeStyle=night?'rgba(0,0,0,.4)':'rgba(20,20,24,.3)';g.lineWidth=Math.max(leadW()*.6,.1);g.beginPath();for(const b of BR)b.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();}}
   return prevC={G,sig,k,b,cv:t,w,h,L,scn,data:null,id:++litN};}
+/* ---------- light thrown into the room ----------
+   The sun through the panel lands on the floor in front of it: the panel's colours upside down, stretched as the sun gets lower, leaning
+   away from it, wider, softer and fainter the further they fall. Drawn small (CASTPX on the panel's long side) and enlarged, so it
+   costs next to nothing a frame. Pale walls take the colours as a stain (multiply); a darker backdrop has them added (screen). */
+const CASTPX=170;let castC=null;
+function castArt(R,K){const key=[R.id,K.len.toFixed(3),K.dx.toFixed(3),K.sf.toFixed(2)].join();if(castC&&castC.key===key)return castC;const q=CASTPX/Math.max(R.w,R.h),w=Math.max(2,Math.round(R.w*q)),h=Math.max(2,Math.round(R.h*q)),m=Math.round(CASTPX*.2),W2=w+2*m,H2=h+2*m;
+  /* the panel small with a clear margin, then softer and softest: s the pixels of each, far the softest as a picture */
+  /* while a day plays the colours are read from the panel every few pictures only: reading them back is the slow part */
+  const keep=castC&&(castC.id===R.id||dayRun&&castC.G===G&&castC.W2===W2&&castC.H2===H2&&R.id-castC.at<(glx?.slow?12:3));let s=keep?castC.s:null,far=castC?.far,at=keep?castC.at:R.id;if(!s){const mk=()=>{const t=document.createElement('canvas');t.width=W2;t.height=H2;const g=t.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';return g;},a=mk(),sm=softCopy(R.cv,R.w,R.h,CASTPX*1.6);a.drawImage(sm,0,0,sm.width,sm.height,m,m,w,h);
+    const L=[a,...[46,20].map(n=>{const g=mk();g.drawImage(softCopy(a.canvas,W2,H2,n),0,0,W2,H2);return g;})];s=L.map(g=>g.getImageData(0,0,W2,H2).data);far=L[2].canvas;}
+  const X=Math.ceil(Math.abs(K.dx)*K.len*h+m+w*.3),cw=w+2*X,ch=Math.ceil(K.len*h),t=document.createElement('canvas');t.width=cw;t.height=ch;const g=t.getContext('2d'),im=g.createImageData(cw,ch),o=im.data,px=[0,0,0,0];
+  for(let y=0;y<ch;y++){const f=(y+.5)/ch,d=f*K.len,B=clamp(K.sf*2+d*1.3-.05,0,1.999),j=B|0,bt=B-j,A=s[j],Z=s[j+1],fade=smooth(0,.05,f)*Math.pow(1-f,1.2)*Math.exp(-.45*d),sw=1+.3*d,cx=X+w/2+K.dx*f*K.len*h,v=clamp(m+h*(1-f)-.5,0,H2-1.01),y0=v|0,fy=v-y0;
+    for(let x=Math.max(0,Math.ceil(cx-W2*sw/2));x<Math.min(cw,cx+W2*sw/2-1);x++){const u=(x-cx)/sw+W2/2;if(u<0||u>=W2-1.01)continue;const x0=u|0,fx=u-x0,i=(y0*W2+x0)*4,iw=i+W2*4;let a=0;px[0]=px[1]=px[2]=0;
+      for(const [D4,k] of [[A,1-bt],[Z,bt]])for(const [p,q2] of [[i,(1-fx)*(1-fy)],[i+4,fx*(1-fy)],[iw,(1-fx)*fy],[iw+4,fx*fy]]){const z=D4[p+3]*q2*k;a+=z;px[0]+=D4[p]*z;px[1]+=D4[p+1]*z;px[2]+=D4[p+2]*z;}
+      if(a<1)continue;const n=(y*cw+x)*4,yl=(px[0]*.3+px[1]*.59+px[2]*.11)/a;for(let c=0;c<3;c++)o[n+c]=(yl+(px[c]/a-yl)*1.3)*1.18;o[n+3]=a*fade;}}
+  g.putImageData(im,0,0);return castC={key,id:R.id,at,G,W2,H2,s,far,cv:t,q,X,m};}
+/* the light on c for panel picture R drawn with its top left at (x, y), s px for each of its pixels. pale: a light wall behind */
+function drawCast(c,R,x,y,s,K,pale,W,H){if(!K||K.a<.01)return;const A=castArt(R,K),k=s/A.q,w=R.w*s,h=R.h*s,yb=y+h;c.save();c.imageSmoothingQuality='high';
+  if(!pale){const g=c.createLinearGradient(0,y+h*.6,0,yb+h*.25);g.addColorStop(0,'rgba(18,15,14,0)');g.addColorStop(1,`rgba(18,15,14,${.74*Math.min(1,K.a*1.2)})`);c.fillStyle=g;c.fillRect(0,0,W,H);}
+  c.globalCompositeOperation=pale?'multiply':'screen';
+  /* the shafts between the glass and the floor */
+  const S=A.far,n=glx?.slow&&dayRun?2:9,mk=A.m*k,dx=K.dx*K.len*h*.55,dy=K.len*h*.5;for(let i=1;i<=n;i++){const f=i/n;c.globalAlpha=K.a*(pale?.07:.085)*(1-f*.75)*9/n;c.drawImage(S,x-mk+dx*f,y-mk+dy*f,w+2*mk,h+2*mk);}
+  c.globalAlpha=Math.min(1,K.a*(pale?.8:.95));c.drawImage(A.cv,x-A.X*k,yb+h*.012,A.cv.width*k,A.cv.height*k);c.restore();}
+/* the wall behind a plain panel: pale by day, warm with a low sun, blue at dusk, dark at night */
+const hex3=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];},rgb3=v=>'rgb('+v.map(x=>Math.round(x)).join(',')+')';
+function wallCol(LN,white){const d=white?[255,255,255]:hex3(LIGHTBG.day),n=hex3(LIGHTBG.night);if(!LN.sun)return LN.L==='night'?LIGHTBG.night:white?'#ffffff':LIGHTBG[LN.L];
+  return rgb3(mix3(mix3(mix3(d,hex3(LIGHTBG.warm),smooth(16,4,LN.sun.alt)),[112,124,158],LN.dusk),n,LN.nt));}
+/* the backdrop round the panel in the light of the hour: its colour, the glow of a low sun, then the blue of dusk and the dark */
+function sceneLight(c,LN,W,H,sx,sy,R){const s=LN.sky;if(s.some(v=>v<.99)){c.save();c.globalCompositeOperation='multiply';c.fillStyle=rgb3(s.map(v=>v*255));c.fillRect(0,0,W,H);c.restore();}
+  const su=LN.sun;if(su&&LN.hs&&su.alt<25){const a=.55*smooth(25,3,su.alt)*smooth(0,2.5,su.alt);if(a>.01){const g=c.createRadialGradient(sx,sy,0,sx,sy,R),q=su.t.map(v=>Math.round(v*255)).join(',');g.addColorStop(0,`rgba(${q},${a})`);g.addColorStop(.4,`rgba(${q},${a*.4})`);g.addColorStop(1,`rgba(${q},0)`);c.save();c.globalCompositeOperation='screen';c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();}}}
 /* the preview on its own, with a margin: on white for daylight and warm light, on the dark room for night, in its backdrop when one is chosen */
-function previewImage(maxPx,mark,L){L=LIGHTS[L]?L:litNow();const scn=SCENES[D.proposal.scene]?D.proposal.scene:'plain',sc=SCENES[scn],b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1],
+/* cast: with room below for the light it throws (Save preview PNG, the day video) */
+function previewImage(maxPx,mark,L,cast){sceneK=cast?1.35:1;const LN=lightNow();L=LIGHTS[L]?L:LN.L;const scn=sceneNow(),sc=SCENES[scn],K=cast&&D.proposal.cast&&!isLamp(D.panel)?LN.cast||{a:0}:null,b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1],
     R=renderPreview(Math.min(maxPx/Math.max(bw,bh),Math.sqrt(6e6/(bw*bh))),L,scn),pad=Math.round(Math.max(R.w,R.h)*(sc.bg?.16:.05)),t=document.createElement('canvas');
-  t.width=R.w+2*pad;t.height=R.h+2*pad+(mark&&stampText()?pad:0);const g=t.getContext('2d');g.fillStyle=sc.bg||(L==='night'?LIGHTBG.night:'#ffffff');g.fillRect(0,0,t.width,t.height);
-  if(sc.bg){const [rx,ry,rw,rh]=sceneRect(b),kx=R.w/bw;g.imageSmoothingQuality='high';g.drawImage(sceneArt(scn),pad+(rx-b[0])*kx,pad+(ry-b[1])*kx,rw*kx,rh*kx);g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=pad*.25;g.shadowOffsetY=pad*.05;g.drawImage(R.cv,pad,pad);g.restore();}
-  else g.drawImage(R.cv,pad,pad);if(mark)stamp(g,t.width,t.height,!sc.bg&&L!=='night');return t;}
-function drawPreview(c,dpr,w,h){const scn=SCENES[D.proposal.scene]?D.proposal.scene:'plain',sc=SCENES[scn],L=litNow(),s=view.s,b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1];c.fillStyle=sc.bg||LIGHTBG[L];c.fillRect(0,0,w,h);
-  if(sc.bg){const [rx,ry,rw,rh]=sceneRect(b),[sx,sy]=S([rx,ry]);c.save();c.imageSmoothingQuality='high';c.drawImage(sceneArt(scn),sx,sy,rw*s,rh*s);c.restore();}
-  const k=Math.min(Math.pow(2,Math.ceil(Math.log2(Math.max(s*dpr,1))*2)/2),Math.sqrt(6e6/(bw*bh))),R=renderPreview(k,L,scn),[x,y]=S([b[0],b[1]]);
+  t.width=R.w+2*pad;t.height=R.h+2*pad+(K?Math.round(R.h*.4):mark&&stampText()?pad:0);const g=t.getContext('2d');g.fillStyle=sc.bg||(L===LN.L?wallCol(LN,true):L==='night'?LIGHTBG.night:'#ffffff');g.fillRect(0,0,t.width,t.height);
+  if(sc.bg){const [rx,ry,rw,rh]=sceneRect(b),kx=R.w/bw;g.imageSmoothingQuality='high';g.drawImage(sceneArt(scn),pad+(rx-b[0])*kx,pad+(ry-b[1])*kx,rw*kx,rh*kx);if(L===LN.L)sceneLight(g,LN,t.width,t.height,pad+R.w*(LN.hs?.x??.5),pad+R.h*(LN.hs?.y??.5),Math.max(R.w,R.h)*1.1);if(K)drawCast(g,R,pad,pad,1,K,false,t.width,t.height);g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=pad*.25;g.shadowOffsetY=pad*.05;g.drawImage(R.cv,pad,pad);g.restore();}
+  else{if(K)drawCast(g,R,pad,pad,1,K,true,t.width,t.height);g.drawImage(R.cv,pad,pad);}if(mark)stamp(g,t.width,t.height,!sc.bg&&L!=='night'&&!(LN.dusk>.5&&K));return t;}
+function drawPreview(c,dpr,w,h){const scn=sceneNow(),sc=SCENES[scn],LN=lightNow(),L=LN.L,s=view.s,b=designBounds(),bw=b[2]-b[0],bh=b[3]-b[1];c.fillStyle=sc.bg||wallCol(LN);c.fillRect(0,0,w,h);
+  if(sc.bg){sceneK=sceneFit(b,scn,w,h);const [rx,ry,rw,rh]=sceneRect(b,scn),[sx,sy]=S([rx,ry]);c.save();c.imageSmoothingQuality='high';const art=sceneArt(scn);if(sx>1||sy>1||sx+rw*s<w-1||sy+rh*s<h-1){const f=Math.max(w/art.width,h/art.height);c.drawImage(art,(w-art.width*f)/2,(h-art.height*f)/2,art.width*f,art.height*f);}c.drawImage(art,sx,sy,rw*s,rh*s);c.restore();const [hx,hy]=S([b[0]+bw*(LN.hs?.x??.5),b[1]+bh*(LN.hs?.y??.5)]);sceneLight(c,LN,w,h,hx,hy,Math.max(bw,bh)*s*1.1);}
+  const k=Math.min(Math.pow(2,Math.ceil(Math.log2(Math.max(s*dpr,1))*2)/2),Math.sqrt(6e6/(bw*bh)))/(dayRun&&glCtx()?.slow?2:1),R=renderPreview(k,L,scn),[x,y]=S([b[0],b[1]]);drawCast(c,R,x,y,bw*s/R.w,LN.cast,!sc.bg,w,h);
   c.save();if(L==='night'){c.shadowColor='rgba(255,200,140,.12)';c.shadowBlur=34;}else{c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=22;c.shadowOffsetY=5;}c.imageSmoothingQuality='high';c.drawImage(R.cv,x,y,bw*s,bh*s);c.restore();}
 
 /* ---------- a day of light ----------
-   With the sun at the install site on, the Preview can run the day from sunrise to sunset in about DAYMS (play, pause, play on); the
+   With the sun at the install site on, the Preview can run the day from first light to dark (dayEnds) in about DAYMS (play, pause, play on); the
    hour shown is ui.dayH while it runs or is paused, the sun settings themselves are not changed. The same day can be saved as a
    WebM video, recorded with MediaRecorder from a canvas the frames (previewImage, as Save preview PNG makes it) are drawn on as they
-   are made: the video lasts as long as the drawing took, about DAYMS, with sunrise and sunset each held a moment at the ends. */
+   are made: the video lasts as long as the drawing took, about DAYMS, with first light and dark each held a moment at the ends. */
 const DAYMS=1e4,DAYFPS=30,DAYBPS=3e6,DAYPX=1280,DAYHOLD=400;
 let dayRun=null;/* the playing day: sd (sunrise, sunset), t0 (when it would have started at sunrise), raf */
 const hm=h=>{const m=Math.round(h*60)%1440;return new Date(2025,0,1,Math.floor(m/60),m%60).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});};
-function dayToggle(){if(dayRun){dayPause();return;}const sd=sunDay(D.proposal.sun);if(!sd){toast('The sun doesn’t rise there on that date: choose another date or place.');return;}
-  let f=ui.dayH!=null?clamp((ui.dayH-sd.rise)/(sd.set-sd.rise),0,1):0;if(f>=1)f=0;dayRun={sd,t0:performance.now()-f*DAYMS,raf:0};dayTick();}
-function dayTick(){if(!dayRun)return;const f=Math.min(1,(performance.now()-dayRun.t0)/DAYMS),{rise,set}=dayRun.sd;ui.dayH=rise+(set-rise)*f;req();
+function dayToggle(){if(dayRun){dayPause();return;}const sd=dayEnds(D.proposal.sun);if(!sd){toast('The sun doesn’t rise there on that date.');return;}
+  let f=ui.dayH!=null?clamp((ui.dayH-sd.a)/(sd.z-sd.a),0,1):0;if(f>=1)f=0;dayRun={sd,t0:performance.now()-f*DAYMS,raf:0};dayTick();}
+function dayTick(){if(!dayRun)return;const f=Math.min(1,(performance.now()-dayRun.t0)/DAYMS),{a,z}=dayRun.sd;ui.dayH=a+(z-a)*f;req();
   if(f>=1)dayRun=null;else dayRun.raf=requestAnimationFrame(dayTick);daySync();}
 function dayPause(){if(dayRun){cancelAnimationFrame(dayRun.raf);dayRun=null;}daySync();}
 function dayStop(){dayPause();if(ui.dayH!=null){ui.dayH=null;req();}daySync();}
@@ -4216,21 +4532,21 @@ function webmDur(buf,ms){const b=new Uint8Array(buf),N=b.length;
   const e0=info.s+info.sz,o=new Uint8Array(N+11);o.set(b.subarray(0,e0));o.set([0x44,0x89,0x88],e0);new DataView(o.buffer).setFloat64(e0+3,ms);o.set(b.subarray(e0),e0+11);
   put(o,info.p,info.n,info.sz+11);if(!sg.unk)put(o,sg.p,sg.n,sg.sz+11);return o;}
 /* one frame of the day: the preview as Save preview PNG makes it, at hour h, scaled into w × h' */
-function dayFrame(g,W,H,h,px,mark){const k=ui.dayH;ui.dayH=h;try{g.drawImage(previewImage(px,mark),0,0,W,H);}finally{ui.dayH=k;}}
+function dayFrame(g,W,H,h,px,mark){const k=ui.dayH;ui.dayH=h;try{g.drawImage(previewImage(px,mark,null,true),0,0,W,H);}finally{ui.dayH=k;}}
 /* the day as a WebM video: o.px the long side (DAYPX), o.mark the studio mark, o.tick(f) told how far it has got */
-function dayVideo(o={}){const sd=D.proposal.sun.on&&sunDay(D.proposal.sun),px=o.px||DAYPX,mark=o.mark!==false,ms=o.ms||DAYMS;
+function dayVideo(o={}){const sd=D.proposal.sun.on&&dayEnds(D.proposal.sun),px=o.px||DAYPX,mark=o.mark!==false,ms=o.ms||DAYMS;
   if(!sd)return Promise.reject(new Error(D.proposal.sun.on?'The sun doesn’t rise there on that date.':'Turn on Sun at the install site first.'));
   const mt=typeof MediaRecorder==='function'&&['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   if(!mt)return Promise.reject(new Error('This browser can’t record video.'));
-  const f0=previewImage(px,mark),sc=px/Math.max(f0.width,f0.height),W=2*Math.round(f0.width*sc/2),H=2*Math.round(f0.height*sc/2),t=document.createElement('canvas');t.width=W;t.height=H;
+  const f0=previewImage(px,mark,null,true),sc=px/Math.max(f0.width,f0.height),W=2*Math.round(f0.width*sc/2),H=2*Math.round(f0.height*sc/2),t=document.createElement('canvas');t.width=W;t.height=H;
   const g=t.getContext('2d');g.imageSmoothingQuality='high';const st=t.captureStream(0),tr=st.getVideoTracks()[0],rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:DAYBPS}),ch=[];
   return new Promise((res,rej)=>{let t0=0,tA=0;rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};rec.onerror=e=>rej(e.error||new Error('The recording failed.'));
     rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());new Blob(ch,{type:'video/webm'}).arrayBuffer().then(b=>res({blob:new Blob([webmDur(b,performance.now()-tA)],{type:'video/webm'}),w:W,h:H,sd})).catch(rej);};
     const put=h=>{dayFrame(g,W,H,h,px,mark);tr.requestFrame?.();},gap=1e3/DAYFPS;
     const hold=(h,until,then)=>{put(h);if(performance.now()<until)setTimeout(()=>hold(h,until,then),gap);else then();};
-    const step=()=>{const a=performance.now(),f=Math.min(1,(a-t0)/ms);put(sd.rise+(sd.set-sd.rise)*f);o.tick?.(f);
-      if(f<1)setTimeout(step,Math.max(0,gap-(performance.now()-a)));else hold(sd.set,performance.now()+DAYHOLD,()=>setTimeout(()=>rec.stop(),gap));};
-    rec.start();tA=performance.now();hold(sd.rise,tA+DAYHOLD,()=>{t0=performance.now();step();});});}
+    const step=()=>{const a=performance.now(),f=Math.min(1,(a-t0)/ms);put(sd.a+(sd.z-sd.a)*f);o.tick?.(f);
+      if(f<1)setTimeout(step,Math.max(0,gap-(performance.now()-a)));else hold(sd.z,performance.now()+DAYHOLD,()=>setTimeout(()=>rec.stop(),gap));};
+    rec.start();tA=performance.now();hold(sd.a,tA+DAYHOLD,()=>{t0=performance.now();step();});});}
 /* what the day video in the shared page shows */
 function dayCap(){const su=D.proposal.sun,sd=sunDay(su),[m,d]=su.date.split('-').map(Number),day=new Date(2025,m-1,d).toLocaleDateString([],{month:'long',day:'numeric'});
   return sd?`A day of light through the panel: sunrise ${hm(sd.rise)} to sunset ${hm(sd.set)} (standard time) on ${day}${su.city?' in '+su.city:''}, the window facing ${FACES[su.face].toLowerCase()}.`:'';}
@@ -5231,16 +5547,17 @@ const TPL=[['Six-petal rosette','20 in circle',()=>patRosette('Six-petal rosette
 const LIB=[['Sunrise panel','12 × 16 in · beginner',sample],['First panel','10 × 10 in · 9 pieces',patFirst],['Leaded diamonds','12 × 18 in · classic quarries',patDiamonds],['Prairie column','10 × 24 in · geometric',patPrairie],['Tulip','12 × 18 in · floral',patTulip],['Sunset waves','18 × 12 in · landscape',patWaves],['Eight-point star','16 × 16 in · symmetric',patStar],['Rose window','20 in circle',patRose],['Fan transom','24 × 16 in arched',patFan]];
 let libDocs=null;
 function thumb(doc,cv2,px,K){const A=piecesOf(doc.strokes),g=cv2.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),S2=(px||130)*dpr;cv2.width=cv2.height=S2;const P=doc.panel,k=(S2-8*dpr)/(K||Math.max(P.w,P.h)),ox=(S2-P.w*k)/2,oy=(S2-P.h*k)/2,gm=new Map(doc.glass.map(x=>[x.id,x.color]));
-  g.setTransform(k,0,0,k,ox,oy);for(const p of A.pieces){const f=doc.fills.find(f=>insideP([f.x,f.y],p));g.fillStyle=f?gm.get(f.g)||'#ccc':'#eee';g.beginPath();[p.P,...p.holes].forEach(Rr=>{Rr.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();});g.fill('evenodd');}
-  g.strokeStyle='#202024';g.lineWidth=Math.max(1.4*dpr/k,.09);g.lineJoin='round';g.lineCap='round';g.beginPath();A.E.forEach(([u,v])=>{g.moveTo(A.V[u][0],A.V[u][1]);g.lineTo(A.V[v][0],A.V[v][1]);});g.stroke();}
+  const lit=glDesign(doc,A.pieces,k,S2,S2,ox,oy);if(lit)g.drawImage(lit,0,0,S2,S2,0,0,S2,S2);
+  g.setTransform(k,0,0,k,ox,oy);if(!lit)for(const p of A.pieces){const f=doc.fills.find(f=>insideP([f.x,f.y],p));g.fillStyle=f?gm.get(f.g)||'#ccc':'#eee';g.beginPath();[p.P,...p.holes].forEach(Rr=>{Rr.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();});g.fill('evenodd');}
+  g.lineJoin='round';g.lineCap='round';const lw=Math.max(1.5*dpr/k,.12);for(const [c,f] of [['#17171a',1],['#4a4c52',.42]]){g.strokeStyle=c;g.lineWidth=lw*f;g.beginPath();A.E.forEach(([u,v])=>{g.moveTo(A.V[u][0],A.V[u][1]);g.lineTo(A.V[v][0],A.V[v][1]);});g.stroke();}}
 function openLib(){$('#modal').hidden=true;$('#libm').hidden=false;if(!libDocs){libDocs=[...LIB.map(x=>[...x,0]),...TPL.map(x=>[...x,1])].map(([n,note,make,grp])=>({n,note,grp,doc:make()}));const box=$('#libg');box.innerHTML='';
     [['Patterns',''],['Templates','Rosettes, foils, stars, a gothic rose, a fan and three lamps to start from: every piece closed, checked and coloured. A lamp shows one panel; it is cut once for each.']].forEach(([h,p],grp)=>{
       box.insertAdjacentHTML('beforeend',`<h3 id="libh${grp}">${h}</h3>${p?`<p class="muted">${p}</p>`:''}<div class="lib" role="group" aria-labelledby="libh${grp}"></div>`);const g=box.lastElementChild;
-      libDocs.forEach((L,i)=>{if(L.grp!==grp)return;const b=document.createElement('button');b.type='button';b.dataset.i=i;const c2=document.createElement('canvas');b.append(c2);b.insertAdjacentHTML('beforeend',`<span>${esc(L.n)}</span><small>${esc(L.note)}</small>`);g.append(b);thumb(L.doc,c2);});});}
+      libDocs.forEach((L,i)=>{if(L.grp!==grp)return;const b=document.createElement('button');b.type='button';b.dataset.i=i;const c2=document.createElement('canvas');b.append(c2);b.insertAdjacentHTML('beforeend',`<span>${esc(L.n)}</span><small>${esc(L.note)}</small>`);g.append(b);thumb(L.doc,c2,150);});});}
   $('#libg button')?.focus();}
 function useLib(i){const L=libDocs[i];if(!L)return;const d=JSON.parse(JSON.stringify(L.doc));d.units=D.units;d.settings={...D.settings};pushUndo();$('#libm').hidden=true;load(d,false);const had=dropPhotos();setMode('glass');toast(`Opened ${L.n}: ${pcsTxt()}, ${G.issues.filter(x=>x.t!=='info').length?'check the list':'all cuttable'}.${had?' The last project’s photos were cleared.':''}`);}
 /* A new job doesn't carry the last customer's window photo or tracing photo into its saved file. */
-function dropPhotos(){const had=!!(win||photo);if(win)setWin(null);if(photo)setPhoto(null);return had;}
+function dropPhotos(){const had=!!(win||photo);if(bkP)setOwn(null);if(win)setWin(null);if(photo)setPhoto(null);return had;}
 
 /* ---------- one-click fixes ---------- */
 function strokeEndAt(v){for(let s=0;s<D.strokes.length;s++){const st=D.strokes[s],n=st.pts.length;if(dist(st.pts[n-1],v)<TOL*2)return {s,end:true};if(dist(st.pts[0],v)<TOL*2)return {s,end:false};}return null;}
@@ -5517,7 +5834,7 @@ glist.addEventListener('click',e=>{const row=e.target.closest('.grow');if(!row)r
 glist.addEventListener('focusin',e=>{if(e.target.matches('input,select'))pendingUndo=snapDoc();});
 glist.addEventListener('input',e=>{if(e.target.value==='__pl'){openPL(e.target);return;}const row=e.target.closest('.grow'),g=D.glass.find(g=>g.id===row?.dataset.id);if(!g)return;const t=e.target;
   const c=t.classList;let full=false;
-  if(t.type==='color')g.color=t.value;else if(c.contains('gt')){g.tex=t.value;nestC=null;renderSel();}
+  if(t.type==='color'){g.color=t.value;swList();}else if(c.contains('gt')){g.tex=t.value;nestC=null;renderSel();swList();}
   else if(c.contains('gs')){g.sheet=t.value;if(t.value==='custom'&&!(g.sw>0&&g.sh>0))[g.sw,g.sh]=SHEETS[D.settings.sheet];nestC=null;full=true;}
   else if(c.contains('gw')||c.contains('gh')){const v=parseFloat(t.value)/(metric()?2.54:1);if(!(isFinite(v)&&v>=1&&v<=240))return;g[c.contains('gw')?'sw':'sh']=v;nestC=null;}
   else if(c.contains('gk')||c.contains('gsup')){if(c.contains('gk'))g.sku=t.value.trim().slice(0,60);else g.sup=t.value;rememberGlass(g);const pp=glassPrice(g),pi=document.getElementById('gp-'+g.id),kv=row.querySelector('.gkv');
@@ -5676,15 +5993,28 @@ function addCat(uid){const c=CATU.get(uid);if(!c||!D)return null;let g=D.glass.f
   if(!g){pushUndo();let id='g'+Date.now().toString(36);while(D.glass.some(x=>x.id===id))id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     g={id,uid,name:c.name,color:c.color,price:catStart(c),tex:c.tex,sheet:'',sku:'',sup:'',mfr:c.mfr,code:c.code};libSkus([g]);D.glass.push(g);added=true;}
   ui.glass=g.id;return {g,added};}
-/* only the matches are drawn, and only the first CATN of them until "Show all" */
-function renderCat(){const L=catSearch($('#catq').value,$('#catmk').value,$('#catty').value),V=catMore?L:L.slice(0,CATN),u=metric(),pu=u?'m²':'sq ft',$f=v=>'$'+ +(v*AREA_K()).toFixed(2)+'/'+pu;
-  $('#catn').textContent=L.length===CAT.length?`${CAT.length} glasses. Click one to add it.`:L.length?`${L.length} match${L.length===1?'':'es'}.`:'';
-  $('#catl').innerHTML=L.length?V.map(c=>{const inP=D.glass.some(g=>g.uid===c.uid),mine=c.uid in catPrices;
-    return `<button type=button data-u="${c.uid}"><span class=chip style="background:${c.color}"></span><b>${esc(c.name)}</b><span class=cp>${inP?'In this project':mine?`Your price<br>${$f(catPrices[c.uid])}`:`<span title="No price set yet: a rough starting price until you set yours">${$f(CATP0[c.tex])}<br>Set your price</span>`}</span><small>${esc(c.maker)} ${esc(c.code)} · ${esc(c.line)}${c.coe&&!c.line.includes(c.coe)?' · COE '+c.coe:''}${c.confirmed?'':' · <span class=catu>check code with your supplier</span>'}</small></button>`;}).join('')
+/* the type chips go by the surface the glass is drawn with, so a chip finds what the swatches show */
+const CATTY={cathedral:'Cathedral',opal:'Opalescent',mottled:'Mottled',streaky:'Streaky',wispy:'Wispy',ripple:'Ripple',seedy:'Seedy',hammered:'Hammered',granite:'Granite',baroque:'Baroque',gluechip:'Glue chip',reeded:'Reeded',iridescent:'Iridescent'};
+let catT='',catM='',catObs=null;const catSurf=c=>c.surf??=surfOf(c);
+/* round the colour wheel, light to dark within a colour, greys and clears last */
+function hueKey(hex){const n=parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>v/255),mx=Math.max(...c),mn=Math.min(...c),d=mx-mn,l=(mx+mn)/2;if(d<.07)return 100-l;const h=mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return Math.round(((h*60+12)%360)/15)*2+(1-l);}
+const catChips=(id,L,on)=>{$(id).innerHTML=L.map(([k,n,c])=>`<button type=button data-k="${k}" aria-pressed="${k===on}">${n}${c?`<small>${c}</small>`:''}</button>`).join('');};
+/* only the matches are drawn, and only the first CATN of them until "Show all"; swatches as they scroll into view */
+function renderCat(){const q=$('#catq').value,line=$('#catmk').hidden?'':$('#catmk').value,A=catSearch(q,line||catM,$('#catty').value),L=catT?A.filter(c=>catSurf(c)===catT):A,u=metric(),pu=u?'m²':'sq ft',$f=v=>'$'+ +(v*AREA_K()).toFixed(2)+'/'+pu;
+  const code=/\d/.test(q);if($('#catso').value==='hue'&&!code)L.sort((a,b)=>(a.hk??=hueKey(a.color))-(b.hk??=hueKey(b.color)));const V=catMore?L:L.slice(0,CATN);
+  const n={};for(const c of A)n[catSurf(c)]=(n[catSurf(c)]||0)+1;catChips('#cattc',[['','All types',0],...Object.entries(CATTY).filter(([k])=>n[k]||k===catT).map(([k,v])=>[k,v,n[k]||'0'])],catT);
+  catChips('#catmc',[['','All makers',0],...Object.entries(CATMK).map(([k,v])=>[k,esc(v),0])],catM);
+  $('#catn').textContent=L.length===CAT.length?`${CAT.length} glasses. Click one to add it, then set your price.`:L.length?`${L.length} match${L.length===1?'':'es'}.`:'';
+  const box=$('#catl');box.innerHTML=L.length?V.map(c=>{const inP=D.glass.some(g=>g.uid===c.uid),mine=c.uid in catPrices;
+    return `<button type=button data-u="${c.uid}"><span class=csw>${inP?'<span class=catin>In this project</span>':''}<canvas width=1 height=1></canvas></span><b>${esc(c.name)}</b><small>${esc(c.maker)} ${esc(c.code)} · ${esc(c.line)}${c.coe&&!c.line.includes(c.coe)?' · COE '+c.coe:''}</small><small>${c.confirmed?'':'<span class=catu title="Not on the maker’s current list: check the code with your supplier">Check code</span> · '}${mine?`Your price ${$f(catPrices[c.uid])}`:`<span title="An estimate until you set your price">${$f(CATP0[c.tex])} est.</span>`}</small></button>`;}).join('')
     +(V.length<L.length?`<button type=button class=catmore data-more>Show all ${L.length}</button>`:'')
-    :'<p class=muted>No glass matches that. Try a colour like “blue”, a code like “W 18 DR”, or all makers.</p>';}
-$('#catmk').innerHTML='<option value="">All makers</option>'+Object.entries(CATMK).map(([k,v])=>{const C=CAT.filter(c=>c.mk===k);
-  return `<optgroup label="${esc(v)}"><option value="${k}">All ${esc(v)} (${C.length})</option>${[...new Set(C.map(c=>c.line))].map(l=>`<option value="${k}|${esc(l)}">${esc(v)} ${esc(l)} (${C.filter(c=>c.line===l).length})</option>`).join('')}</optgroup>`;}).join('');
+    :'<p class=muted>No glass matches that. Try a colour like “blue” or a code like “W 18 DR”.</p>';box.scrollTop=0;
+  catObs?.disconnect();const B=$$('#catl button[data-u]'),draw=E=>swDraw(E.map(b=>[b.querySelector('canvas'),CATU.get(b.dataset.u),3]));if(typeof IntersectionObserver!=='function'){draw(B);return;}
+  catObs=new IntersectionObserver(E=>{const S=E.filter(x=>x.isIntersecting).map(x=>x.target);S.forEach(b=>catObs.unobserve(b));draw(S);},{root:box,rootMargin:'300px'});B.forEach(b=>catObs.observe(b));}
+/* the lines of the maker chosen */
+function catLines(){const s=$('#catmk'),C=CAT.filter(c=>c.mk===catM),L=[...new Set(C.map(c=>c.line))];s.hidden=L.length<2;s.innerHTML=L.length<2?'':`<option value="${catM}">All ${esc(CATMK[catM])} lines (${C.length})</option>`+L.map(l=>`<option value="${catM}|${esc(l)}">${esc(l)} (${C.filter(c=>c.line===l).length})</option>`).join('');}
+$('#catmc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catM=b.dataset.k;catLines();catNew();$(`#catmc button[data-k="${catM}"]`)?.focus();});
+$('#cattc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catT=b.dataset.k===catT?'':b.dataset.k;catNew();$(`#cattc button[data-k="${catT}"]`)?.focus();});
 $('#catty').innerHTML=Object.entries(CATKIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 function openCat(){$('#catm').hidden=false;catMore=false;renderCat();$('#catq').focus();$('#catq').select();}
 function pickCat(uid){const r=addCat(uid);if(!r)return;const g=r.g;$('#catm').hidden=true;renderGlass();post();setGlass(g.id);
@@ -5693,12 +6023,13 @@ function pickCat(uid){const r=addCat(uid);if(!r)return;const g=r.g;$('#catm').hi
     if(catGuess(g)){toast(`Added ${g.name} (${catLabel(g)}). Set your price: type it once and it’s kept for next time.${chk}`);const p=document.getElementById('gp-'+g.id);if(p){p.focus();p.select();}}
     else toast(`Added ${g.name} (${catLabel(g)}) at your price.${chk}`);}}
 $('#addcat').addEventListener('click',openCat);
-const catNew=()=>{catMore=false;renderCat();};$('#catq').addEventListener('input',catNew);$('#catmk').addEventListener('change',catNew);$('#catty').addEventListener('change',catNew);
+const catNew=()=>{catMore=false;renderCat();};$('#catq').addEventListener('input',catNew);$('#catmk').addEventListener('change',catNew);$('#catty').addEventListener('change',catNew);$('#catso').addEventListener('change',catNew);
 $('#catl').addEventListener('click',e=>{if(e.target.closest('button[data-more]')){catMore=true;renderCat();$$('#catl button')[CATN]?.focus();return;}const b=e.target.closest('button[data-u]');if(b)pickCat(b.dataset.u);});
 $('#catm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#catm').hidden=true;$('#addcat').focus();return;}
   const B=$$('#catl button'),i=B.indexOf(document.activeElement);
   if(e.target.id==='catq'&&(e.key==='ArrowDown'||e.key==='Enter')){if(B[0]){e.preventDefault();B[0].focus();}}
-  else if(i>=0&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();(e.key==='ArrowDown'?B[i+1]||B[i]:B[i-1]||$('#catq')).focus();}});
+  else if(i>=0&&/^Arrow/.test(e.key)){e.preventDefault();/* columns: how many tiles share the first one's row */
+    const n=Math.max(1,B.filter(b=>b.offsetTop===B[0].offsetTop).length),j=i+({ArrowRight:1,ArrowLeft:-1,ArrowDown:n,ArrowUp:-n})[e.key];(j<0?$('#catq'):B[Math.min(j,B.length-1)]).focus();}});
 function resetRates(){for(const k of RATES)D.settings[k]=SET0[k];}
 $('#ratesreset').addEventListener('click',()=>{pushUndo();resetRates();syncInputs();renderSide();saveSoon();toast('Offcut, solder, patina and reinforcing amounts are back to the defaults.');});
 $('#patina').addEventListener('change',e=>{D.settings.patina=e.target.checked;renderSide();saveSoon();});
@@ -5744,7 +6075,7 @@ $('#keypdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some
 $('#svg').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cut-lines.svg',buildSVG(),'image/svg+xml');});
 $('#save').addEventListener('click',saveProject);$('#save2').addEventListener('click',saveProject);
 const openF=()=>$('#file').click();$('#open2').addEventListener('click',openF);
-$('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;if(+d.panel?.w>=MAXP||+d.panel?.h>=MAXP){toast(`${fl.name} has a panel over 999 in a side, too large to open.`);return;}if(d.strokes.length&&!normalize(d).strokes.length)throw 0;const mi=myImport(d.myglass);pushUndo();load(d,false);condTake(d);if(d.photo)setPhoto(d.photo);setWin(d.window||null);toast('Opened '+fl.name+(mi.n?`, and added ${mi.n} glass photo${mi.n>1?'s':''} to this browser’s glass photos.`:''));}).catch(()=>toast('That file isn’t a Leadline project.'));});
+$('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;if(+d.panel?.w>=MAXP||+d.panel?.h>=MAXP){toast(`${fl.name} has a panel over 999 in a side, too large to open.`);return;}if(d.strokes.length&&!normalize(d).strokes.length)throw 0;const mi=myImport(d.myglass);pushUndo();load(d,false);condTake(d);if(d.photo)setPhoto(d.photo);setWin(d.window||null);setOwn(d.backdrop||null);toast('Opened '+fl.name+(mi.n?`, and added ${mi.n} glass photo${mi.n>1?'s':''} to this browser’s glass photos.`:''));}).catch(()=>toast('That file isn’t a Leadline project.'));});
 $('#nshape').innerHTML=Object.entries(SHAPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 /* New: the shape list ends with the two lamps; picking one swaps width, height and border for the lamp's panels, rims and height,
    with what they make (lampNotes) shown as they are typed */
@@ -5902,21 +6233,24 @@ $('#sharedl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw som
     .then(v=>setTimeout(()=>{delete b.dataset.busy;let h;try{h=buildShare(new Date(),v);}catch(err){console.error(err);toast('Couldn’t make the page.');return;}saveFile(slug()+'-for-customer.html',h,'text/html');},30));});
 $('#mockdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}if(!win){toast('Add a window photo first, or use Save preview PNG.');return;}const t=mockCanvas(true);if(!t){toast(winProblem(win.q)||'Couldn’t place the panel in the window photo, so nothing was saved. Move the corners and try again.');return;}
   t.toBlob(b=>{if(!b){toast('Couldn’t make the image.');return;}saveFile(slug()+'-in-window.jpg',b,'image/jpeg');},'image/jpeg',.9);});
-$('#prevdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}const t=l3Show()?l3Image():previewImage(2400,true);
+$('#prevdl').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}const t=l3Show()?l3Image():previewImage(2400,true,null,true);
   t.toBlob(b=>{if(!b){toast('Couldn’t make the image.');return;}saveFile(slug()+'-preview.png',b,'image/png');},'image/png');});
 $('#plit').addEventListener('change',e=>{D.proposal.lit=LIGHTS[e.target.value]?e.target.value:'day';if(ui.mode!=='preview'&&ui.mode!=='window')setMode('preview');hint();status();req();saveSoon();});
 /* backdrop, finish, came colour and the sun at the install site */
 $('#pscene').innerHTML=Object.entries(SCENES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#pfin').innerHTML=Object.entries(FINISH).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('#pcame').innerHTML=Object.entries(CAMEC).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#pface').innerHTML=Object.entries(FACES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#psc').innerHTML=CITIES.map(c=>`<option>${c.n}</option>`).join('')+'<option value="">Somewhere else (latitude and longitude)</option>';
-function syncLook(){const pr=D.proposal,su=pr.sun,c=CITIES.find(x=>x.n===su.city);$('#pscene').value=pr.scene;$('#pfin').value=pr.finish;$('#pcame').value=pr.came;$('#pcame').disabled=D.settings.edge==='none';
+function syncLook(){const pr=D.proposal,su=pr.sun,c=CITIES.find(x=>x.n===su.city);$('#pscene').value=pr.scene;if(pr.scene!=='own'&&SCENES[pr.scene]?.bg&&!scP[pr.scene])sceneGet(pr.scene);$('#ownrow').hidden=pr.scene!=='own';$('#ownadd').textContent=bkP?'Replace photo':'Choose a photo';$('#owndel').hidden=!bkP;$('#pfin').value=pr.finish;$('#pcame').value=pr.came;$('#pcame').disabled=D.settings.edge==='none';
   $('#pcame').title=D.settings.edge==='none'?'This panel has no border came (Construction)':'The colour of the border came around the panel and between sections';
-  $('#psun').checked=su.on;$('#sunbox').hidden=!su.on;$('#pvid').checked=pr.vid;$('#pvid').disabled=!su.on;{const sd=su.on&&sunDay(su);$('#dayvid').disabled=!sd;$('#dayvid').title=sd?`The Preview from sunrise (${hm(sd.rise)}) to sunset (${hm(sd.set)}) as a 10-second video (WebM), 1280 pixels on its long side`:'The sun doesn’t rise there on that date';}$('#plit').disabled=su.on;$('#psc').value=su.city;$('#pface').value=su.face;$('#plat').value=c?c.lat:su.lat;$('#plon').value=c?c.lon:su.lon;$('#plat').disabled=$('#plon').disabled=!!c;
+  $('#psun').checked=su.on;$('#pcast').checked=pr.cast;$('#pcast').disabled=isLamp(D.panel);$('#sunbox').hidden=!su.on;$('#pvid').checked=pr.vid;$('#pvid').disabled=!su.on;{const sd=su.on&&sunDay(su);$('#dayvid').disabled=!sd;$('#dayvid').title=sd?`The Preview from first light to dark (sunrise ${hm(sd.rise)}, sunset ${hm(sd.set)}) as a 10-second video (WebM), 1280 pixels on its long side`:'The sun doesn’t rise there on that date';}$('#plit').disabled=su.on;$('#psc').value=su.city;$('#pface').value=su.face;$('#plat').value=c?c.lat:su.lat;$('#plon').value=c?c.lon:su.lon;$('#plat').disabled=$('#plon').disabled=!!c;
   $('#pdate').value=new Date().getFullYear()+'-'+su.date;$('#phr').value=String(Math.floor(su.hour)).padStart(2,'0')+':'+String(Math.round(su.hour%1*60)).padStart(2,'0');$('#suntxt').textContent=su.on?sunLight(su).txt:'';}
 const lookSet=f=>{dayStop();f(D.proposal);syncLook();if(ui.mode!=='preview'&&ui.mode!=='window')setMode('preview');hint();status();req();saveSoon();};
-$('#pscene').addEventListener('change',e=>lookSet(pr=>{const k=SCENES[e.target.value]?e.target.value:'plain';pr.scene=k;if(SCENES[k].lit){pr.lit=SCENES[k].lit;$('#plit').value=pr.lit;}}));
+$('#pscene').addEventListener('change',e=>{const k=SCENES[e.target.value]?e.target.value:'plain';lookSet(pr=>{pr.scene=k;if(SCENES[k].lit){pr.lit=SCENES[k].lit;$('#plit').value=pr.lit;}});if(k==='own'&&!bkP)$('#fown').click();});
+$('#ownadd').addEventListener('click',()=>$('#fown').click());$('#owndel').addEventListener('click',()=>{setOwn(null);lookSet(pr=>{pr.scene='plain';});toast('Backdrop photo removed.');});
+$('#fown').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;readImage(fl).then(src=>setOwn({src})).then(ok=>{if(!ok)throw 0;lookSet(pr=>{pr.scene='own';});}).catch(()=>toast('Couldn’t read that image.'));});
 $('#pfin').addEventListener('change',e=>lookSet(pr=>{pr.finish=FINISH[e.target.value]?e.target.value:'black';}));
 $('#pcame').addEventListener('change',e=>lookSet(pr=>{pr.came=CAMEC[e.target.value]?e.target.value:'match';}));
+$('#pcast').addEventListener('change',e=>{lookSet(pr=>{pr.cast=e.target.checked;});if(!ui.moved)fit();});
 $('#psun').addEventListener('change',e=>lookSet(pr=>{pr.sun.on=e.target.checked;}));
 $('#psc').addEventListener('change',e=>lookSet(pr=>{const c=CITIES.find(x=>x.n===e.target.value);pr.sun.city=c?c.n:'';if(c){pr.sun.lat=c.lat;pr.sun.lon=c.lon;}}));
 $('#pface').addEventListener('change',e=>lookSet(pr=>{pr.sun.face=FACES[e.target.value]?e.target.value:'S';}));
@@ -6621,10 +6955,11 @@ function boot(data){readColors();loadPL();renderPL();loadMine();let d=data&&data
   const first=tourDue(!!d);load(d||sample(),false);myLoad();setTool('select');setMode('glass');setSym('off');dls();
   let ph=data&&data.photo;if(!ph){try{const s=localStorage.getItem(PKEY);if(s)ph=JSON.parse(s);}catch(e){}}if(ph)setPhoto(ph);
   let wd=data&&data.win;if(!wd){try{const s=localStorage.getItem(WKEY);if(s)wd=JSON.parse(s);}catch(e){}}syncWin();if(wd)setWin(wd);
+  try{const s=localStorage.getItem(BKEY);if(s)setOwn(JSON.parse(s));}catch(e){}
   let sd=data&&data.studio;if(!sd){try{const s=localStorage.getItem(SKEY);if(s)sd=JSON.parse(s);}catch(e){}}setStudio(sd);seenInv(D?.job?.inv);
   if(first)setTimeout(()=>{if($('#tour').hidden&&!$$('.modal').some(m=>!m.hidden))openTour($('#help'));},500);}
 /* Test hook: only active when a test runner defines globalThis.__LEADLINE_TEST__ (never in the browser). */
-if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({takeLate,renumber,numPieces,syncNums,useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox,CATFAM,CATKIND,catTex,snapHist,histAuto,histList,restoreHist,whenTxt,saveDoc,saveProject,HKEY,HMAX,HPROJ,HAUTO,get histC(){return histLoad();},TEX,DIRTEX,TILES,TILEOF,TILEDIR,tileFam,photoTile,glassPat,get tiles(){return tiles;},get tileGen(){return tileGen;},renderPreview,prevSig,req,SCENES,FINISH,CAMEC,CITIES,FACES,normSun,sunPos,sunLight,kelvin,lightNow,litNow,sceneRect,previewImage,knifeEnds,knifeCut,onLine,rectStroke,ellStroke,polyStroke,shapeOf,offsetStroke,selfX,ringsOf,addRings,addLines,bridgeHoles,guideNear,guideX,setTool,editNote,noteDone,NOTE_IN,CWMAX,cwList,cwNow,cwMerge,withCw,cwOpts,cwFinal,saveCw,useCw,dropCw,renameCw,normGlass,normFill,buildShare,quoteLines,quoteTerms,quoteNo,emailIn,SHARE_JS,TPL,TKEY,TOUR,tourEls,tourDue,openTour,closeTour,tourGo,get tourI(){return tourI;},matsOf,orderList,orderCSV,buildOrderPDF,glassKey,nestList,openOrder,get ordO(){return ordO;},STAGES,STAGEK,JKEY,JBUDGET,jobsLoad,jobGet,jobsWrite,jobPut,jobEntry,jobSync,withDoc,jobDo,jobMove,jobInv,jobArch,jobOpen,jobAdd,openJobs,renderJobs,get jobsC(){return jobsLoad();},get jobFull(){return jobFull;},STKEY,stockLoad,stockSave,stockOf,stockAt,stockCopy,stockTxt,dimK,nestS,nestOffs,nestRes,takePlan,takeApply,takeBack,takeCarry,stageTo,remOf,normTake,offsFor,openStock,renderStock,get stockV(){return stockV;},sheetLayout,supOpen,supMulti,supOrders,poCSV,poText,buildPOPDF,nextPO,openSup,get supO(){return supO;},supPo,LAMPS,LAMP0,lampGeom,normLamp,lampOutline,lampCount,lampPanel,lampSides,lampNotes,lampTxt,pieceTot,pcsTxt,panelTxt,mkLamp,patLantern,patShade,patCone,lampMesh,l3View,l3Show,m4,draw3d,l3Image,get nestC(){return nestC;},set nestC(v){nestC=v;},get l3(){return l3;},post,COND,CONDK,normCond,condOf,newGlass,pieceInScope,setCond,scopeLines,condCounts,condLinked,condCard,condClick,renderCond,buildCondPDF,condPhotoPut,condPhotoGet,condTake,condPack,saveWithPhotos,cutParts,snapHist,finalPrice,quoteLines,get cpMem(){return cpMem;},BEVL,BEVK,BVSH,JCOL,bevName,bevKey,bevSize,bevShape,bevPoly,bevRing,offC,bevPrice,bevP0,bevAdd,bevAt,bevCard,normBevels,normBevp,unitQty,drawBev,xsegs,buildSVG,buildDXF,supOpen,supOrders,orderCSV,matOrd,runChecks,paintAt,renderSel,selPiece,get ui(){return ui;},inPoly,l3Tex,OUTS,outName,setStudio,MAXL,borderW,fitPlan,fitBest,fitApply,fitInner,ptrRole,isTap2,tap2,ctxItems,ctxDo,shOf,nodeAt,segAt,pieceAt,get tch(){return tch;},get hist(){return hist;},seamless,myAvg,normMy,myRoom,myPut,myDel,myImport,myUse,myUsed,myTile,projFile,MYN,MYONE,MYALL,MYPX,MYDB,get myG(){return myG;},get myTiles(){return myTiles;},get myInc(){return myInc;},set myInc(v){myInc=v;},sunSite,sunDay,sunNow,dayToggle,dayPause,dayStop,dayVideo,dayFrame,webmDur,dayCap,hm,DAYMS,DAYPX,DAYBPS,get dayRun(){return dayRun;}}));
+if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({swC,swMake,swKey,hueKey,CATTY,dayEnds,castOf,castArt,wallCol,sceneNow,setOwn,get bkP(){return bkP;},scP,winBack,setWin,SURF,surfOf,surfMap,glass2,bevFacets,metalLayer,get glx(){return glx;},takeLate,renumber,numPieces,syncNums,useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox,CATFAM,CATKIND,catTex,snapHist,histAuto,histList,restoreHist,whenTxt,saveDoc,saveProject,HKEY,HMAX,HPROJ,HAUTO,get histC(){return histLoad();},TEX,DIRTEX,TILES,TILEOF,TILEDIR,tileFam,photoTile,glassPat,get tiles(){return tiles;},get tileGen(){return tileGen;},renderPreview,prevSig,req,SCENES,FINISH,CAMEC,CITIES,FACES,normSun,sunPos,sunLight,kelvin,lightNow,litNow,sceneRect,previewImage,knifeEnds,knifeCut,onLine,rectStroke,ellStroke,polyStroke,shapeOf,offsetStroke,selfX,ringsOf,addRings,addLines,bridgeHoles,guideNear,guideX,setTool,editNote,noteDone,NOTE_IN,CWMAX,cwList,cwNow,cwMerge,withCw,cwOpts,cwFinal,saveCw,useCw,dropCw,renameCw,normGlass,normFill,buildShare,quoteLines,quoteTerms,quoteNo,emailIn,SHARE_JS,TPL,TKEY,TOUR,tourEls,tourDue,openTour,closeTour,tourGo,get tourI(){return tourI;},matsOf,orderList,orderCSV,buildOrderPDF,glassKey,nestList,openOrder,get ordO(){return ordO;},STAGES,STAGEK,JKEY,JBUDGET,jobsLoad,jobGet,jobsWrite,jobPut,jobEntry,jobSync,withDoc,jobDo,jobMove,jobInv,jobArch,jobOpen,jobAdd,openJobs,renderJobs,get jobsC(){return jobsLoad();},get jobFull(){return jobFull;},STKEY,stockLoad,stockSave,stockOf,stockAt,stockCopy,stockTxt,dimK,nestS,nestOffs,nestRes,takePlan,takeApply,takeBack,takeCarry,stageTo,remOf,normTake,offsFor,openStock,renderStock,get stockV(){return stockV;},sheetLayout,supOpen,supMulti,supOrders,poCSV,poText,buildPOPDF,nextPO,openSup,get supO(){return supO;},supPo,LAMPS,LAMP0,lampGeom,normLamp,lampOutline,lampCount,lampPanel,lampSides,lampNotes,lampTxt,pieceTot,pcsTxt,panelTxt,mkLamp,patLantern,patShade,patCone,lampMesh,l3View,l3Show,m4,draw3d,l3Image,get nestC(){return nestC;},set nestC(v){nestC=v;},get l3(){return l3;},post,COND,CONDK,normCond,condOf,newGlass,pieceInScope,setCond,scopeLines,condCounts,condLinked,condCard,condClick,renderCond,buildCondPDF,condPhotoPut,condPhotoGet,condTake,condPack,saveWithPhotos,cutParts,snapHist,finalPrice,quoteLines,get cpMem(){return cpMem;},BEVL,BEVK,BVSH,JCOL,bevName,bevKey,bevSize,bevShape,bevPoly,bevRing,offC,bevPrice,bevP0,bevAdd,bevAt,bevCard,normBevels,normBevp,unitQty,drawBev,xsegs,buildSVG,buildDXF,supOpen,supOrders,orderCSV,matOrd,runChecks,paintAt,renderSel,selPiece,get ui(){return ui;},inPoly,l3Tex,OUTS,outName,setStudio,MAXL,borderW,fitPlan,fitBest,fitApply,fitInner,ptrRole,isTap2,tap2,ctxItems,ctxDo,shOf,nodeAt,segAt,pieceAt,get tch(){return tch;},get hist(){return hist;},seamless,myAvg,normMy,myRoom,myPut,myDel,myImport,myUse,myUsed,myTile,projFile,MYN,MYONE,MYALL,MYPX,MYDB,get myG(){return myG;},get myTiles(){return myTiles;},get myInc(){return myInc;},set myInc(v){myInc=v;},sunSite,sunDay,sunNow,dayToggle,dayPause,dayStop,dayVideo,dayFrame,webmDur,dayCap,hm,DAYMS,DAYPX,DAYBPS,get dayRun(){return dayRun;}}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(!window.claude&&'serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});

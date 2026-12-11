@@ -2,6 +2,7 @@
   "name": "Leadline Pattern Studio",
   "short_name": "Leadline",
   "description": "Design stained-glass patterns, check every piece can be cut, lay them out on glass sheets and quote the job.",
+  "id": "/leadline-app/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

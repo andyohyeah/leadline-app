@@ -3,7 +3,7 @@
    icons and the manifest come from the cache; Google Fonts are kept after first use.
    Glass texture tiles (textures/*.webp) are on demand: not fetched at install, kept the first time a view asks for one
    (the cache-first branch below), so a panel's glass looks the same offline once it has been seen. */
-const CACHE = 'leadline-v1';
+const CACHE = 'leadline-app-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/favicon-32.png',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -13,7 +13,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('leadline-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

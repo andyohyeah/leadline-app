@@ -162,6 +162,9 @@ p{margin:0}
 <script>
 /* an app installed from this address, before the app moved to app/, opens the app and not this page */
 if(matchMedia('(display-mode: standalone)').matches)location.replace('app/');
+/* Leadline lives at MOVED; this copy on GitHub Pages sends visitors there (the app copy here stays, with a note, so designs saved in it can be saved) */
+const MOVED='';
+if(MOVED&&/\.github\.io$/.test(location.hostname)&&!matchMedia('(display-mode: standalone)').matches)location.replace(MOVED+location.hash);
 /* the app's old service worker for this address is switched off; nothing takes its place, as the app has its own. Saved designs are not touched */
 navigator.serviceWorker?.getRegistrations().then(R=>R.forEach(r=>{if(r.scope===new URL('./',location.href).href)r.unregister();})).catch(()=>{});
 </script>

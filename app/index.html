@@ -193,7 +193,7 @@ tr.un td{color:var(--mute)}
 .fixb:hover{background:var(--soft)}
 .plbar{position:absolute;z-index:5;left:12px;right:12px;bottom:52px;display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;background:var(--cameh) top/100% 6px no-repeat,var(--bg);border-radius:8px;padding:15px 14px 11px;box-shadow:0 10px 30px rgba(0,0,0,.3)}.plbar[hidden]{display:none}
 .plbar b{font:600 19px/1.2 var(--disp);align-self:center}.plbar .fld input{min-height:36px}.plbar #plsize,.plbar #plrot{width:76px}.plbar #pltext{width:190px}.plbar #plgap{width:110px;padding:0}.plbar .chk2{min-height:36px;margin:0}
-.plbar #plok{flex:1 1 300px;min-height:1.4em;align-self:center;font-size:14px;font-weight:600;color:var(--mute)}.plbar #plok.good{color:var(--ok)}.plbar #plok.bad{color:var(--warn)}.plb{display:flex;gap:8px;margin-left:auto}
+.plbar #plok{flex:1 1 300px;min-height:1.4em;align-self:center;font-size:14px;font-weight:600;color:var(--mute)}.plbar #plok.good{color:var(--ok)}.plbar #plok.bad{color:var(--err)}.plb{display:flex;gap:8px;margin-left:auto}
 .motq{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px;width:100%}
 .motl{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;align-content:start;height:min(56svh,600px);overflow:auto;padding:2px}
 .mot{position:relative;display:grid}.mot>button:first-child{display:grid;justify-items:center;gap:6px;border:1px solid var(--line);background:var(--table);color:#1b2427;border-radius:6px;padding:12px 8px 9px;cursor:pointer;font-size:14px;font-weight:600;line-height:1.25}
@@ -431,7 +431,7 @@ button,.chk,select,summary{touch-action:manipulation}
       <button id="lib" class="btn" title="Open a ready-made pattern or template to start from">Patterns</button>
       <button id="insb" class="btn" title="Put a motif or lettering in the panel" aria-haspopup="menu" aria-expanded="false" aria-controls="inspop">Insert</button>
       <button id="imp" class="btn" title="Import artwork (SVG, DXF, PDF), open a project file or trace a photo">Import</button>
-      <span class="split"><button id="save" class="btn" title="Save the project as a file you can open again (Ctrl+S)">Save</button><button id="savemenu" class="btn ib dd" aria-label="More save options" title="More save options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></span>
+      <span class="split"><button id="save" class="btn" title="Save a copy to your computer, to open again or keep safe (Ctrl+S). Your work is also kept in this browser as you go.">Save</button><button id="savemenu" class="btn ib dd" aria-label="More save options" title="More save options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></span>
       <button id="pdf" class="btn pri" title="Full-size pattern, cut pattern and lists, ready to print">Print PDF</button>
       <button id="cmdb" class="btn ib" title="Find any action (Ctrl+K)" aria-label="Find any action" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <button id="help" class="btn ib" title="Help: the 4-step tour and keyboard shortcuts (?)" aria-label="Help" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17.2v.1"/></svg></button>
@@ -612,7 +612,7 @@ button,.chk,select,summary{touch-action:manipulation}
 
     <details id="winsec" data-g="l" open><summary>Light and backdrop</summary><div class="sec">
       <div class="grid2">
-        <label class="fld" for="plit" title="How the panel is lit in the Preview and Window views, the saved images, the quote and the proposal">Light<select id="plit"><option value="day">Daylight behind it</option><option value="warm">Warm light behind it</option><option value="night">At night, room lit</option></select></label>
+        <label class="fld" for="plit" title="How the panel is lit in the Preview and Window views, the saved images, the quote and the proposal">Light<select id="plit"><option value="day">Daylight</option><option value="warm">Warm light</option><option value="night">At night, room lit</option></select></label>
         <label class="fld" for="pscene" title="What is seen behind, around and through the panel">Backdrop<select id="pscene"></select></label>
       </div>
       <div class="rowb" id="ownrow" hidden><button id="ownadd" class="btn">Choose a photo</button><button id="owndel" class="btn">Remove photo</button></div>
@@ -3272,7 +3272,7 @@ function drawGuides(c,w,h){const Gd=D.guides;if(Gd.x.length||Gd.y.length){c.save
 function guideAt(x,y){const Gd=D.guides,r=ui.touch?10:5;for(const ax of ['x','y'])for(let i=Gd[ax].length-1;i>=0;i--){const Z=S([Gd[ax][i],Gd[ax][i]])[ax==='x'?0:1];if(Math.abs((ax==='x'?x:y)-Z)<r)return {ax,i};}return null;}
 
 /* ---------- status ---------- */
-function status(){if(l3Show()){$('#stat').textContent=`${pieceTot()} pieces · ${lampCount()} ${lampUnit()}s in 3D · ${Math.round(l3.zoom*100)}%`;return;}if(ui.mode==='preview'){$('#stat').textContent=`${pieceTot()} pieces · ${Math.round(view.s/96*100)}%`;return;}
+function status(){if(l3Show()){$('#stat').textContent=`${pieceTot()} piece${pieceTot()===1?'':'s'} · ${lampCount()} ${lampUnit()}s in 3D · ${Math.round(l3.zoom*100)}%`;return;}if(ui.mode==='preview'){$('#stat').textContent=`${pieceTot()} piece${pieceTot()===1?'':'s'} · ${Math.round(view.s/96*100)}%`;return;}
   if(ui.mode==='window'){$('#stat').textContent=win?Math.round(view.s*100)+'%':Math.round(view.s/96*100)+'%';return;}
   const parts=[];const hp=ui.hoverPiece>=0?G.pieces[ui.hoverPiece]:null;
   if(ui.draw&&ui.snap&&ui.draw.stage!==2){const a=lastDrawPt(),b=ui.snap.p,L=dist(a,b);parts.push(`Length ${fmt(L)} · ${Math.round(((Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI)+360)%360)}°`);}
@@ -3985,7 +3985,7 @@ async function saveFile(name,data,mime){
 /* the project file: the design, its photos, and my glass photos it uses when inc ("Include my glass photos") */
 function projFile(inc=myInc){const d=JSON.parse(snapDoc());if(photo)d.photo=photoData();if(win)d.window=winData();if(bkP)d.backdrop=ownData();const my=myUsed();if(inc&&my.length)d.myglass=my.map(m=>({...m}));return d;}
 function saveProject(){snapHist('save');jobSync();const d=projFile(),n=myUsed().length,nm=slug()+'.json',ph=k=>k+' glass photo'+(k>1?'s':'');
-  saveFile(nm,JSON.stringify(d,null,1),'application/json').then(()=>{if(!n||!$('#toast').textContent.startsWith('Saved'))return;toast(d.myglass?`Saved ${nm} with ${ph(n)}.`:`Saved ${nm}. Its ${ph(n)} stay${n>1?'':'s'} in this browser: tick Include my glass photos under Save ▾ to put ${n>1?'them':'it'} in the file.`);});}
+  saveFile(nm,JSON.stringify(d,null,1),'application/json').then(()=>{if(!$('#toast').textContent.startsWith('Saved'))return;if(!n){toast(`Saved a copy to your computer: ${nm}. This browser keeps your work too.`);return;}toast(d.myglass?`Saved ${nm} with ${ph(n)}.`:`Saved ${nm}. Its ${ph(n)} stay${n>1?'':'s'} in this browser: tick Include my glass photos under Save ▾ to put ${n>1?'them':'it'} in the file.`);});}
 function asc(s){return String(s).replace(/×/g,'x').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/°/g,' deg').replace(/²/g,'2').replace(/[^\x20-\x7e]/g,'?');}
 const pesc=s=>asc(s).replace(/[\\()]/g,m=>'\\'+m);
 function tw(s,size){let w=0;for(const ch of asc(s))w+=/[0-9]/.test(ch)?.556:ch===' '?.278:/[A-Z]/.test(ch)?.68:/[ilj.,:;'|!]/.test(ch)?.26:/[mwMW]/.test(ch)?.85:.53;return w*size;}
@@ -4013,7 +4013,7 @@ function buildPDF(dry){
   page(PW,PH);
   text(m,m+0.2,name,20,true);
   if(LN>1)layWrap(`One ${lampUnit()} of a ${lampTxt()}: cut x${LN}, ${G.pieces.length} pieces each (${G.pieces.length*LN} in all), ${method}, ${gapLabel()} gap.`,9,PW-2*m-1.3).slice(0,2).forEach((l,i)=>text(m,m+.5+i*.16,l,9));
-  else text(m,m+0.5,`${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel, ${G.pieces.length} pieces, ${method}, ${gapLabel()} gap`,10);
+  else text(m,m+0.5,`${fmtN(D.panel.w)} x ${fmt(D.panel.h)} panel, ${G.pieces.length} piece${G.pieces.length===1?'':'s'}, ${method}, ${gapLabel()} gap`,10);
   /* sections (when more than one) and reinforcing bars: sizes on the cover, outlines and letters on the drawings, bars listed */
   const SC=G.secs,nsec=SC.length>1,BR=barsOf(),divL=G.divs.map(d=>[d.a,d.b]),segL=(X,Y,L)=>L.map(d=>d.map((q,i)=>`${X(q[0])} ${Y(q[1])} ${i?'l':'m'}`).join(' ')).join('\n');
   if(nsec)layWrap(`Built in ${SC.length} sections, each with its own border came: `+SC.map(sc=>`${sc.name} ${fmtN(sc.w)} x ${fmt(sc.h)}`).join(', ')+'.',9,PW-2*m-1.3).slice(0,2).forEach((l,i)=>text(m,m+.72+i*.16,l,9));
@@ -4040,7 +4040,7 @@ function buildPDF(dry){
   if(y>PH-m-.6){page(PW,PH);y=m+.3;}
   if(nsec||BR.length){text(m,y,nsec?'Sections and reinforcing bars':'Reinforcing bars',11,true);y+=.24;
     const ln=t=>{if(y>PH-m-.3){page(PW,PH);y=m+.3;}text(m,y,t,8);y+=.17;};
-    if(nsec)SC.forEach(sc=>ln(`Section ${sc.name}: ${fmtN(sc.w)} x ${fmt(sc.h)}, ${G.pieces.filter(p=>p.sec===sc.i).length} pieces, ${fmt(sc.per)} around`));
+    if(nsec)SC.forEach(sc=>ln(`Section ${sc.name}: ${fmtN(sc.w)} x ${fmt(sc.h)}, ${(k=>k+' piece'+(k===1?'':'s'))(G.pieces.filter(p=>p.sec===sc.i).length)}, ${fmt(sc.per)} around`));
     BR.forEach(x=>ln(`Bar ${x.n}${nsec?', section '+SC[x.sec].name:''}, ${fmt(x.len)}${x.lead?', soldered along a lead line':', straight across'}`));
     y+=.25;if(y>PH-m-.6){page(PW,PH);y=m+.3;}}
   /* a lamp: the lamp from the side and from above, its joints drawn, beside the sizes and angles to check while putting it together */
@@ -4315,7 +4315,7 @@ function lightCol(hex,tex,L){const n=parseInt(String(hex).slice(1),16)||0,c=[n>>
 const SCENES={plain:{n:'Plain'},sky:{n:'Blue sky',lit:'day',bg:'#75806d'},garden:{n:'Garden',lit:'day',bg:'#868a5e'},snow:{n:'Snowy street',lit:'day',bg:'#848aa0',tone:[.95,.97,1]},
   sunset:{n:'Sunset',lit:'warm',bg:'#c49762',tone:[1,.93,.84]},overcast:{n:'Overcast',lit:'day',bg:'#939ba4',tone:[.84,.86,.9]},night:{n:'Night, lamps on indoors',lit:'night',bg:'#2c2a2c'},own:{n:'Your photo',bg:'#8a8f92'}};
 const FINISH={solder:{n:'Bare solder',c:'#a2a6ac',hi:'#f6f8fa',sp:.9},black:{n:'Black patina',c:'#1a1a1e',hi:'#7b8088',sp:.36},copper:{n:'Copper patina',c:'#7a4426',hi:'#e09a68',sp:.6}};
-const CAMEC={match:{n:'Same as the finish'},zinc:{n:'Bright zinc',c:'#aab0b6',hi:'#f6f8fa',sp:.9},lead:{n:'Natural lead',c:'#62656b',hi:'#bfc3c9',sp:.5},brass:{n:'Brass',c:'#a7832f',hi:'#f3da92',sp:.85},black:{n:'Black',c:'#1c1c20',hi:'#8b9098',sp:.55},copper:{n:'Copper',c:'#7a4426',hi:'#e09a68',sp:.6}};
+const CAMEC={match:{n:'Same as finish'},zinc:{n:'Bright zinc',c:'#aab0b6',hi:'#f6f8fa',sp:.9},lead:{n:'Natural lead',c:'#62656b',hi:'#bfc3c9',sp:.5},brass:{n:'Brass',c:'#a7832f',hi:'#f3da92',sp:.85},black:{n:'Black',c:'#1c1c20',hi:'#8b9098',sp:.55},copper:{n:'Copper',c:'#7a4426',hi:'#e09a68',sp:.6}};
 const THRU={cathedral:.8,iridescent:.7,hammered:.6,granite:.5,reeded:.5,baroque:.5,seedy:.75,ripple:.5,streaky:.4,wispy:.4,opal:.1};/* how much of the backdrop each kind of glass lets through */
 const scC={},scT={};
 /* The photos: backdrops/<scene>.webp, 1536 x 1024, softened a little, public domain (CREDITS.md). Fetched the first time one is chosen; until it
@@ -5166,7 +5166,7 @@ function buildCostPDF(){const cl=cutList(),fp=finalPrice(cl),st=D.settings,pr=D.
   d.need(2.6);T(m,d.y,'Labour and quote',11,true);d.y+=.26;
   const line=(k,v,bold,col)=>{d.need(.25);T(m,d.y,k,9,!!bold,null,col);T(rx,d.y,v,9,!!bold,'r',col);d.y+=.21;};
   line('Materials at cost',cents(r2(cl.total)));line(`Markup on materials (${st.markup}%)`,cents(r2(cl.sell-r2(cl.total))));line('Materials to the customer',cents(cl.sell),true);
-  line(`Labour: ${pieceTot()} pieces × ${st.minPer} min = ${cl.auto.toFixed(2)} h${st.labHrs>=0?`, set by hand to ${+st.labHrs.toFixed(2)} h`:''} × $${st.labor}/h`,cents(cl.labour));
+  line(`Labour: ${pieceTot()} piece${pieceTot()===1?'':'s'} × ${st.minPer} min = ${cl.auto.toFixed(2)} h${st.labHrs>=0?`, set by hand to ${+st.labHrs.toFixed(2)} h`:''} × $${st.labor}/h`,cents(cl.labour));
   d.hline(d.y-.1,m,PW-m);d.y+=.06;line('Subtotal',cents(cl.sub),true);if(st.tax>0)line(`Sales tax (${st.tax}%)`,cents(cl.tax));line(fp.over?'Calculated quote total':'Quote total',cents(cl.price),true,fp.over?null:ACC);
   if(fp.over){const df=fp.sub-cl.sub;line('Price to customer (set by hand), before tax',cents(fp.sub),true,ACC);
     line(`Difference from the calculated subtotal`,`${df>=0?'+':'-'}${cents(Math.abs(r2(df)))} (${df>=0?'+':'-'}${cl.sub>0?Math.abs(df/cl.sub*100).toFixed(1):'0'}%)`,false,df<0?'0.75 0.1 0.1':null);
@@ -6293,6 +6293,8 @@ $('#fullout').addEventListener('change',e=>{studio.out=isOut(e.target.value)?e.t
 $('#crop').addEventListener('change',e=>{studio.crop=e.target.checked;saveStudio();});
 $('#cutlay').addEventListener('change',e=>{D.settings.cutLay=e.target.value;saveSoon();});
 $('#fBuy').addEventListener('click',()=>setMode('sheets'));
+/* Enter in the width or height makes the panel that size, as Stretch to this size does */
+['#pw','#ph'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#apply').click();}}));
 $('#apply').addEventListener('click',()=>{if(isLamp(D.panel))return;const w=parseLen($('#pw').value),h=parseLen($('#ph').value);if(!(w>0&&h>0&&w<MAXP&&h<MAXP)){toast(w>=MAXP||h>=MAXP?`Panels can be up to ${D.units==='cm'?'2,540 cm':'999 in'} a side.`:'Enter a width and height, like 12 or 23 1/2.');return;}
   pushUndo();const sx=w/D.panel.w,sy=h/D.panel.h,sc=p=>p&&[p[0]*sx,p[1]*sy];D.strokes.forEach(st=>{st.pts=st.pts.map(sc);st.c=st.c.map(sc);});D.fills.forEach(f=>{f.x*=sx;f.y*=sy;});if(D.nums)D.nums=D.nums.map(a=>({...a,x:a.x*sx,y:a.y*sy}));if(D.bevels&&D.bevels.length)D.bevels=D.bevels.map(b=>({...b,x:b.x*sx,y:b.y*sy}));if(D.notes)D.notes=D.notes.map(n=>({...n,x:n.x*sx,y:n.y*sy}));const sp=splitOf(),ns=normSplit({x:sp.x.map(v=>v*sx),y:sp.y.map(v=>v*sy)},w,h);{const P=D.panel,q={w,h,shape:P.shape};if(P.shape==='arch'&&Math.abs(Math.min(w/2,h*.75)-Math.min(P.w/2,P.h*.75)*sy)>1e-6||P.shape==='arch'&&Math.abs(w-2*Math.min(w/2,h*.75))>1e-6&&Math.abs(sx-sy)>1e-9){q.shape='low';q.rise=Math.min(P.w/2,P.h*.75)*sy;}
     else if(RISE[P.shape]){q.rise=P.rise*sy;if(P.shape==='seg'&&(P.w0||Math.abs(sx-sy)>1e-9)){q.w0=P.w0||P.w;q.r0=P.r0||P.rise;}}D.panel=q;}if(ns)D.panel.split=ns;syncInputs();rebuild(false);fit();toast(`Resized to ${fmtN(w)} × ${fmt(h)}`);});
@@ -6314,7 +6316,10 @@ $('#fitkb').addEventListener('change',renderFit);
 $$('#fitmode button').forEach(b=>b.addEventListener('click',()=>{fitM=b.dataset.v;renderFit();}));
 $('#fitgo').addEventListener('click',()=>{if(!fitP||!fitP.doc)return;$('#fitm').hidden=true;fitApply(fitP);});
 $('#fitm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();clearTimeout(fitT);renderFit();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#fitm').hidden=true;$('#fitb').focus();}});
-const doPDF=()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-pattern.pdf',buildPDF(),'application/pdf');};
+const doPDF=()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}
+  /* a pattern with problems that can't be cut is printed only when asked twice */
+  {const e=issProbs().filter(i=>i.t==='err').length;if(e&&!confirm(`${e} problem${e>1?'s':''} under Can I cut this? can’t be cut as drawn. Print the pattern anyway?`)){openChk(true);return;}}
+  saveFile(slug()+'-pattern.pdf',buildPDF(),'application/pdf');};
 $('#pdf').addEventListener('click',doPDF);$('#pdf2').addEventListener('click',doPDF);
 $('#keypdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-colour-key.pdf',buildKeyPDF(),'application/pdf');});
 $('#svg').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cut-lines.svg',buildSVG(),'image/svg+xml');});
@@ -7451,7 +7456,7 @@ $('#motl').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(
   const b=e.target.closest('[data-m]');if(!b)return;const m=motAll().find(m=>m.id===b.dataset.m);if(m){$('#motm').hidden=true;startMot(m);}});
 
 /* ---------- placing ---------- */
-function plStart(pl){if(ui.draw)cancelDraw();setJob(false);if(!['glass','pattern','cut'].includes(ui.mode))setMode('glass');setTool('select');ui.selPt=null;ui.selSeg=null;ui.more=[];renderSide();const P=D.panel;
+function plStart(pl){if(ui.draw)cancelDraw();openChk(false);setJob(false);if(!['glass','pattern','cut'].includes(ui.mode))setMode('glass');setTool('select');ui.selPt=null;ui.selSeg=null;ui.more=[];renderSide();const P=D.panel;
   ui.pl={cx:P.w/2,cy:P.h/2,rot:0,flip:false,tie:true,...pl};plV=[{...view},!!ui.moved];renderPl();fit();plCheck();hint();req();}
 let plV=null;
 function plBack(){if(plV&&!ui.moved){Object.assign(view,plV[0]);ui.moved=plV[1];}plV=null;}
@@ -7498,10 +7503,10 @@ function plPlace(){const pl=ui.pl;if(!pl)return;const S=plStrokes(pl);if(!S.leng
 function plCancel(){if(!ui.pl)return;ui.pl=null;renderPl();plBack();hint();req();}
 /* Tries it without keeping it, to say whether it can be cut, and what to do when it can't. Letters all pass from 3 1/2 in. */
 let plT=0;const plMin=pl=>pl.k==='text'?3.5:pl.at||0;
-function plCheck(){clearTimeout(plT);const el=$('#plok');if(!ui.pl)return;el.textContent='';el.className='';plT=setTimeout(()=>{const pl=ui.pl;if(!pl||plP)return;const S=plStrokes(pl);if(!S.length)return;
+function plCheck(){clearTimeout(plT);const el=$('#plok');if(!ui.pl)return;el.textContent='';el.className='';$('#plgo').textContent='Place';plT=setTimeout(()=>{const pl=ui.pl;if(!pl||plP)return;const S=plStrokes(pl);if(!S.length)return;
   const b0=badN(),K=keepState(),s0=D.strokes,f0=JSON.stringify(D.fills);let n=0;try{hush(()=>{plPut(pl);n=G.issues.filter(i=>i.t!=='info').length;});}catch(e){n=-1;}D.strokes=s0;D.fills=JSON.parse(f0);K.back();post();if(ui.pl!==pl||n<0)return;
-  const x=n-b0;const lo=plMin(pl);el.textContent=x>0?`${x} hard to cut. ${pl.size<lo-.01?`Make it ${fmtU(lo)} or more.`:pl.tie?'Try moving it or changing the size.':'Try leading out the background.'}`:'Every piece can be cut';el.className=x>0?'bad':'good';},260);}
-function renderPl(){const pl=ui.pl,b=$('#plbar');b.hidden=!pl;stage.classList.toggle('placing',!!pl);if(!pl)return;const t=pl.k==='text';$('#plname').textContent=pl.n;$('#pltextL').hidden=$('#plgapL').hidden=!t;$('#plflipL').hidden=t;$('#plsizeT').textContent=t?'Letter height':'Size';
+  const x=n-b0;const lo=plMin(pl);el.textContent=x>0?`${x} hard to cut. ${pl.size<lo-.01?`Make it ${fmtU(lo)} or more.`:pl.tie?'Try moving it or changing the size.':'Try leading out the background.'}`:'Every piece can be cut';el.className=x>0?'bad':'good';$('#plgo').textContent=x>0?'Place anyway':'Place';},260);}
+function renderPl(){const pl=ui.pl,b=$('#plbar');b.hidden=!pl;stage.classList.toggle('placing',!!pl);if(!pl)return;const t=pl.k==='text';$('#plname').textContent=pl.n;$('#pltextL').hidden=$('#plgapL').hidden=!t;$('#plflipL').hidden=t;$('#plsizeT').textContent=(t?'Letter height':'Size')+(metric()?' (cm)':' (in)');
   if(t&&document.activeElement!==$('#pltext'))$('#pltext').value=pl.text;if(document.activeElement!==$('#plsize'))$('#plsize').value=fmtN(pl.size);if(document.activeElement!==$('#plrot'))$('#plrot').value=Math.round(pl.rot);$('#plgap').value=pl.gap||LETTER_SP;$('#plflip').checked=pl.flip;$('#pltie').checked=pl.tie;}
 $('#plbar').addEventListener('input',e=>{const pl=ui.pl,id=e.target.id;if(!pl)return;if(id==='pltext'){pl.text=e.target.value.slice(0,60);plSize();renderPl();}else if(id==='plsize'){const v=parseLen(e.target.value);if(v>=.5&&v<=200){pl.size=v;pl.auto=false;}}
   else if(id==='plrot'){const v=parseFloat(e.target.value);if(isFinite(v))pl.rot=((v%360)+360)%360;}else if(id==='plgap'){pl.gap=+e.target.value;plSize();renderPl();}else if(id==='plflip')pl.flip=e.target.checked;else if(id==='pltie')pl.tie=e.target.checked;plCheck();req();});

@@ -1,4 +1,4 @@
-/* Leadline's service worker: lets the app install and open with no connection.
+/* Score & Snap's service worker: lets the app install and open with no connection.
    The page is fetched fresh when online (so updates show at once) and kept for offline use;
    icons and the manifest come from the cache; Google Fonts are kept after first use.
    Glass texture tiles (textures/*.webp) are on demand: not fetched at install, kept the first time a view asks for one

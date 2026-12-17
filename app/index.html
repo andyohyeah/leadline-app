@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leadline Pattern Studio</title>
+<title>Score &amp; Snap Pattern Studio</title>
 <meta name="description" content="Design stained-glass patterns in your browser: draw or trace a photo, check every piece can be cut, lay pieces out on glass sheets, print full size and quote the job.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -11,16 +11,16 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Leadline">
-<meta property="og:title" content="Leadline Pattern Studio">
+<meta property="og:site_name" content="Score &amp; Snap">
+<meta property="og:title" content="Score &amp; Snap Pattern Studio">
 <meta property="og:description" content="Design stained-glass patterns in your browser: draw or trace a photo, check every piece can be cut, lay pieces out on glass sheets, print full size and quote the job.">
 <meta property="og:url" content="https://andyohyeah.github.io/leadline-app/app/">
 <meta property="og:image" content="https://andyohyeah.github.io/leadline-app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Leadline showing a 41-piece rose window lit from behind, with its size and piece count.">
+<meta property="og:image:alt" content="Score &amp; Snap showing a 41-piece rose window lit from behind, with its size and piece count.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Leadline Pattern Studio">
+<meta name="twitter:title" content="Score &amp; Snap Pattern Studio">
 <meta name="twitter:description" content="Design stained-glass patterns in your browser: draw or trace a photo, check every piece can be cut, lay pieces out on glass sheets, print full size and quote the job.">
 <meta name="twitter:image" content="https://andyohyeah.github.io/leadline-app/og.png">
 <meta name="claude:search" content="A stained-glass pattern designer that runs in the browser. Turns a photo into a glass pattern, traces over a photo, or starts from a pattern library; draw lead lines, curves and freehand pen lines with mirror and radial symmetry, in rectangle, arch, round or octagon panels. It finds every closed glass piece, numbers it, checks whether each piece can be cut and fixes problems in one click, previews glass textures and grain, nests pieces by their true shape on glass sheets to show how much glass each colour needs, and quotes glass, foil, labour and price. Shows the finished panel lit from behind in a photo of the customer’s window (perspective-fitted to four corners) and makes a one-click client proposal PDF with the mockup, price, deposit, timeline and approval line. Prints a full-size tiled cartoon, cutting pattern and sheet layouts as PDF, and imports SVG and exports SVG and DXF cut lines, similar to glass pattern CAD tools.">
@@ -422,7 +422,7 @@ button,.chk,select,summary{touch-action:manipulation}
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 3H25L14 14Z" fill="#e08a1e"/><path d="M25 3V25L14 14Z" fill="#1f4fbf"/><path d="M25 25H3L14 14Z" fill="#1e7b4f"/><path d="M3 25V3L14 14Z" fill="#b3122e"/><path d="M3 3H25V25H3ZM3 3L25 25M25 3L3 25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Leadline</div>
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 3H25L14 14Z" fill="#e08a1e"/><path d="M25 3V25L14 14Z" fill="#1f4fbf"/><path d="M25 25H3L14 14Z" fill="#1e7b4f"/><path d="M3 25V3L14 14Z" fill="#b3122e"/><path d="M3 3H25V25H3ZM3 3L25 25M25 3L3 25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Score &amp; Snap</div>
     <input id="name" class="name" aria-label="Design name" maxlength="80">
     <div class="sp"></div>
     <div class="acts">
@@ -696,7 +696,7 @@ button,.chk,select,summary{touch-action:manipulation}
       <label class="chk2"><input type="checkbox" id="qimg">Lit preview on the quote</label>
       <label class="chk2"><input type="checkbox" id="pimg">Lit preview in the proposal</label>
       <label class="chk2" title="With the sun at the install site on: sunrise to sunset in the shared page, as a 10-second video (adds a few MB)"><input type="checkbox" id="pvid">Day of light video in the shared page</label>
-      <label class="chk2"><input type="checkbox" id="pmark">Show “Designed with Leadline”</label>
+      <label class="chk2"><input type="checkbox" id="pmark">Show “Designed with Score &amp; Snap”</label>
       <div class="rowb"><button id="propdl" class="btn pri">Download proposal PDF</button><button id="sharedl" class="btn" title="A web page for the customer, with the lit preview, the mockup, the quote and an Approve button. Email it or put it on your website: it needs no internet to open.">Share with customer</button><button type="button" class="q" aria-label="About sharing with a customer" data-q="Share saves one web page to email or put online, with the lit preview, the quote and an Approve button. When the customer approves, it offers to email you (if your contact has an email address) or saves a file to send you.">?</button></div>
     </div></details>
 
@@ -792,7 +792,7 @@ button,.chk,select,summary{touch-action:manipulation}
     <div class="selh"><h2 id="imph">Import</h2><button type="button" class="lnk" data-close>Close</button></div>
     <div class="choices">
       <button type="button" data-i="svg">Import artwork (SVG, DXF, PDF)<small>Lines from Inkscape, Illustrator or a CAD program.</small></button>
-      <button type="button" data-i="json">Open project file<small>A .json file saved from Leadline.</small></button>
+      <button type="button" data-i="json">Open project file<small>A .json file saved from Score &amp; Snap.</small></button>
       <button type="button" data-i="pt">Trace a photo<small>A photo, sketch or scan becomes lead lines and glass.</small></button>
       <button type="button" data-i="trace">Draw over a photo<small>Put a photo under the panel and draw on top.</small></button>
     </div>
@@ -822,7 +822,7 @@ button,.chk,select,summary{touch-action:manipulation}
 <div id="afm" class="modal" hidden>
   <div class="dlg" role="dialog" aria-labelledby="afh">
     <div class="selh"><h2 id="afh">Pattern made</h2><button type="button" class="lnk" data-close>Close</button></div>
-    <p class="muted">Some pieces can’t be cut yet. Leadline can fix these:</p>
+    <p class="muted">Some pieces can’t be cut yet. Score &amp; Snap can fix these:</p>
     <ul id="afl" class="afl"></ul>
         <div class="rowb"><button type="button" class="btn pri" id="afgo">Auto-fix</button><button type="button" class="btn" data-close>Not now</button></div>
   </div>
@@ -2195,7 +2195,7 @@ const myWarn=()=>{if(!myWarn.w){myWarn.w=1;toast('This browser won’t keep your
 /* why m can't be added (too many, or too much), or '' */
 function myRoom(m){let n=0,tot=m.src.length;for(const x of myG.values())if(x.id!==m.id){n++;tot+=x.src.length;}
   return n>=MYN?`This browser holds ${MYN} glass photos at most: delete one to add another.`:tot>MYALL?`Your glass photos are full (${Math.round(MYALL/1e6)} MB): delete one to add another.`:'';}
-function myPut(m){m=normMy(m);if(!m)return {err:'That isn’t a glass photo Leadline can use.'};const e=myRoom(m);if(e)return {err:e};myG.set(m.id,m);delete myTiles[m.id];myTx('readwrite',s=>s.put(m)).catch(myWarn);return {m};}
+function myPut(m){m=normMy(m);if(!m)return {err:'That isn’t a glass photo Score & Snap can use.'};const e=myRoom(m);if(e)return {err:e};myG.set(m.id,m);delete myTiles[m.id];myTx('readwrite',s=>s.put(m)).catch(myWarn);return {m};}
 function myDel(id){if(!myG.delete(id))return false;delete myTiles[id];myTx('readwrite',s=>s.delete(id)).catch(()=>{});myFresh();return true;}
 function myFresh(){tileGen++;prevC=null;wc[0]=wc[1]=null;if(D)swList();req();}
 /* this browser's glass, read once at start; anything not valid is left out */
@@ -3467,7 +3467,7 @@ function toggleGrid(){D.settings.grid=!D.settings.grid;$('#gridb').setAttribute(
 /* ---------- side panel ---------- */
 /* ---------- supplier price list ----------
    Kept in this browser (not in the project), so the same prices serve every project. Each row: supplier, SKU, item, unit, price.
-   A glass or material with a SKU from the list is priced from it; otherwise the price typed in Leadline is used. */
+   A glass or material with a SKU from the list is priced from it; otherwise the price typed in Score & Snap is used. */
 const LKEY=KEY+'-prices',MATS={foil:'Copper foil',came:'H came',border:'Border came',solder:'Solder',patina:'Patina',rebar:'Reinforcing bar'},MATBASE={foil:'ft',came:'ft',border:'ft',solder:'lb',patina:'floz',rebar:'ft'};
 let PL={items:[],mat:{},glass:{},at:''},plIdx=null;
 function setPL(p){p=p&&typeof p==='object'?p:{};const items=[],mat={},ok=v=>typeof v==='number'&&isFinite(v)&&v>=0;
@@ -3653,7 +3653,7 @@ function renderSide(){const cl=cutList(),u=metric(),st=D.settings;
 const sugLive=()=>ui.sug&&ui.sug.sig===JSON.stringify(D.strokes)?ui.sug:null;
 function sugHTML(it){const g=sugLive();if(!g||g.msg!==it.msg)return '';const w=n=>n+' warning'+(n===1?'':'s');
   if(!g.a)return `<div class=sug><span>No single line across clears this: the parts either side would be too small to cut. Join it with the piece beside it (that takes out the line between them), or move the lines to widen the narrow part.</span><div class=rowb><button type=button class=fixb data-s=join title="Take out the lead between this piece and the one beside it, where that widens the narrow part">Join with the piece beside it</button><button type=button class=lnk data-s=hide>Hide</button></div></div>`;
-  return `<div class=sug><span>${g.n<g.b0?`Suggested line, ${fmt(g.len)} long (dashed on the panel). With it the panel has ${w(g.n)} instead of ${w(g.b0)}.`:`The best line Leadline can find here (dashed on the panel, ${fmt(g.len)} long) doesn’t clear this by itself: ${w(g.n)} instead of ${w(g.b0)}. Move it after adding, or ${g.kind==='corner'?'move the lines so the corner is less sharp':g.kind==='neck'?'widen the narrow part':'ease the curve'} instead.`}</span><div class=rowb><button type=button class=fixb data-s=add>Add this line</button>${g.kind==='neck'?'<button type=button class=fixb data-s=join title="Take out the lead between this piece and the one beside it, where that widens the narrow part">Join with the piece beside it</button>':''}<button type=button class=lnk data-s=hide>Hide</button></div></div>`;}
+  return `<div class=sug><span>${g.n<g.b0?`Suggested line, ${fmt(g.len)} long (dashed on the panel). With it the panel has ${w(g.n)} instead of ${w(g.b0)}.`:`The best line Score & Snap can find here (dashed on the panel, ${fmt(g.len)} long) doesn’t clear this by itself: ${w(g.n)} instead of ${w(g.b0)}. Move it after adding, or ${g.kind==='corner'?'move the lines so the corner is less sharp':g.kind==='neck'?'widen the narrow part':'ease the curve'} instead.`}</span><div class=rowb><button type=button class=fixb data-s=add>Add this line</button>${g.kind==='neck'?'<button type=button class=fixb data-s=join title="Take out the lead between this piece and the one beside it, where that widens the narrow part">Join with the piece beside it</button>':''}<button type=button class=lnk data-s=hide>Hide</button></div></div>`;}
 function showSug(it){const g=it&&sugCands(it).length?suggestLine(it):it&&it.nk?{b0:badN(),p:it.p.num}:null;ui.sug=g&&{...g,msg:it.msg,kind:it.cn?'corner':it.nk?'neck':'curve',sig:JSON.stringify(D.strokes)};renderSide();req();return ui.sug;}
 function renderSel(){const p=selPiece(),el=$('#selcard');if(ui.job&&el.hidden&&(p||ui.selSeg))setJob(false);
   if(p&&p.bev){el.hidden=false;el.innerHTML=bevCard(p);return;}
@@ -4207,7 +4207,7 @@ function buildSVG(){const seen=new Map(),{parts,frames,labels,b}=cutParts(),mm=m
 function buildDXF(){const {parts,frames,labels,b}=cutParts(),mm=metric(),U=mm?25.4:1,L=[],add=(...a)=>a.forEach(v=>L.push(String(v))),n=v=>(+v*U).toFixed(mm?3:4),H=b[3];
   const poly=(layer,P)=>{add(0,'POLYLINE',8,layer,66,1,70,1,10,0,20,0,30,0);P.forEach(q=>add(0,'VERTEX',8,layer,10,n(q[0]),20,n(H-q[1]),30,0));add(0,'SEQEND',8,layer);};
   const txt=(layer,x,y,t,al)=>add(0,'TEXT',8,layer,10,n(x),20,n(H-y),30,0,40,n(.2),1,asc(t),...(al?[72,1,73,2,11,n(x),21,n(H-y),31,0]:[]));
-  if(lampCount()>1)add(999,asc(`Leadline lamp: ${lampCount()} ${lampUnit()}s alike. ${D.settings.cutLay==='sheets'?'The sheets hold the pieces of every '+lampUnit()+'.':'Cut every piece x'+lampCount()+'.'}`));
+  if(lampCount()>1)add(999,asc(`Score & Snap lamp: ${lampCount()} ${lampUnit()}s alike. ${D.settings.cutLay==='sheets'?'The sheets hold the pieces of every '+lampUnit()+'.':'Cut every piece x'+lampCount()+'.'}`));
   add(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,mm?4:1,9,'$MEASUREMENT',70,mm?1:0,0,'ENDSEC',0,'SECTION',2,'ENTITIES');
   frames.forEach(fr=>poly('SHEETS',[[fr.x,fr.y],[fr.x+fr.w,fr.y],[fr.x+fr.w,fr.y+fr.h],[fr.x,fr.y+fr.h]]));
   parts.forEach(pt=>{poly(layerName(pt.g),pt.Q);txt('NUMBERS',pt.at[0],pt.at[1],String(pt.p.num),true);});
@@ -4294,7 +4294,7 @@ function drawWindow(c,dpr){const s=view.s;
   const Q=win.q.map(S),ok=!winProblem(win.q),col=ok?C.acc:C.err;c.lineJoin='round';c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
   c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.stroke();c.setLineDash([6,5]);c.lineWidth=1.5;c.strokeStyle=col;c.stroke();c.setLineDash([]);
   const r=ui.touch?9:7;Q.forEach(p=>{c.beginPath();c.arc(p[0],p[1],r,0,7);c.fillStyle='#ffffff';c.fill();c.lineWidth=2.5;c.strokeStyle=col;c.stroke();});}
-function stampText(){return [studio.name.trim(),studio.mark?'Designed with Leadline':''].filter(Boolean).join(' · ');}
+function stampText(){return [studio.name.trim(),studio.mark?'Designed with Score & Snap':''].filter(Boolean).join(' · ');}
 function stamp(g,w,h,dark){const s=stampText();if(!s)return;const fs=Math.max(12,Math.round(Math.min(w,h)*.024));g.save();g.font=`600 ${fs}px Archivo, system-ui, sans-serif`;g.textAlign='right';g.textBaseline='bottom';
   if(dark)g.fillStyle='rgba(60,60,66,.8)';else{g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=fs*.5;g.fillStyle='rgba(255,255,255,.92)';}g.fillText(s,w-fs*.8,h-fs*.6);g.restore();}
 function mockCanvas(mark){const t=document.createElement('canvas');t.width=win.w;t.height=win.h;const g=t.getContext('2d');g.imageSmoothingQuality='high';if(!paintScene(g,true))return null;if(mark)stamp(g,t.width,t.height);return t;}
@@ -4891,7 +4891,7 @@ function buildProposal(){
   const wrap=(s,size,maxW)=>{const out=[];for(const para of String(s).split(/\r?\n/)){let line='';for(const wd of para.split(/\s+/).filter(Boolean)){const t=line?line+' '+wd:wd;if(line&&tw(t,size)>maxW*72){out.push(line);line=wd;}else line=t;}out.push(line);}while(out.length&&!out[out.length-1])out.pop();return out;};
   const day=d=>d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),now=new Date(),until=new Date(now.getTime()+pr.valid*864e5);
   const sn=studio.name.trim(),sc=studio.contact.trim(),name=D.name.trim()||'Stained glass panel',client=pr.client.trim(),size=sizeTxt();
-  const foot=()=>{if(studio.mark)text(PW/2,PH-.38,'Designed with Leadline',7,false,'c',MUTE);};
+  const foot=()=>{if(studio.mark)text(PW/2,PH-.38,'Designed with Score & Snap',7,false,'c',MUTE);};
   const bot=PH-m-.15,need=h=>{if(y+h>bot){foot();page();text(m,y+.1,`${name}${client?', for '+client:''}: proposal continued`,9,false,null,MUTE);y+=.45;}};
   /* page 1: who, what it looks like, what it costs */
   page();
@@ -4937,7 +4937,7 @@ function buildProposal(){
   imgs.forEach(j=>{objs.push(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bin.length} >>\nstream\n${j.bin}\nendstream`);imo.push(objs.length);});
   pages.forEach(p=>{const body=p.o.join('\n'),xo=p.im.length?` /XObject << ${p.im.map(n=>`/Im${n} ${imo[n-1]} 0 R`).join(' ')} >>`:'';objs.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(PW*72)} ${f(PH*72)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${objs.length} 0 R >>`);kids.push(objs.length);});
-  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;objs.push(`<< /Title (${pescW(name+' proposal')}) /Producer (Leadline) >>`);
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;objs.push(`<< /Title (${pescW(name+' proposal')}) /Producer (Score & Snap) >>`);
   let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const offs=objs.map((ob,i)=>{const at=out.length;out+=`${i+1} 0 obj\n${ob}\nendobj\n`;return at;});
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${objs.length} 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
   const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;return u8;}
@@ -5027,7 +5027,7 @@ function buildQuotePDF(){const cl=cutList(),st=D.settings,pr=D.proposal,P=D.pane
   if(notes.length){d.y+=.1;d.need(.6);T(m,d.y,'Notes',10,true);d.y+=.24;notes.forEach(l=>{d.need(.17);T(m,d.y,l,9.5);d.y+=.165;});}
   d.y+=.3;d.need(.4);
   T(m,d.y,'Accepted by',9,false,null,MUTE);d.hline(d.y+.02,m+.95,m+cw*.58,'0.45 0.45 0.48');T(m+cw*.63,d.y,'Date',9,false,null,MUTE);d.hline(d.y+.02,m+cw*.63+.4,PW-m,'0.45 0.45 0.48');
-  if(studio.mark)d.footer='Designed with Leadline';
+  if(studio.mark)d.footer='Designed with Score & Snap';
   return d.file();}
 
 /* ---------- share with the customer ----------
@@ -5108,7 +5108,7 @@ ${opts.length?`<fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px
 <div id=apd hidden><h2>Approved</h2><p>Approved by <b id=apwho></b> on <span id=apwhen></span>. <span id=apopt></span></p><p class=mu id=apnote></p>
 <div class=row><a class="b pri" id=apmail hidden>Email the approval to ${E(sn||'the studio')}</a><button type=button id=apdl>Download approval</button><button type=button class=lnk id=apchg>Change</button></div>
 <p class=mu>${Q.email?'Send the email, or the downloaded file, so the studio has it.':'Send the downloaded file to the studio so they have it.'}</p></div></section>
-<p class=fine>${E([sn,studio.mark?'Designed with Leadline':''].filter(Boolean).join(' · '))}</p>
+<p class=fine>${E([sn,studio.mark?'Designed with Score & Snap':''].filter(Boolean).join(' · '))}</p>
 </main>
 <script type="application/json" id="q">${JSON.stringify(Q).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}<\/script>
 <script>${SHARE_JS}<\/script>
@@ -5136,7 +5136,7 @@ function buildInvoicePDF(){const J=D.job,M=jobMoney(),P=D.panel,name=D.name.trim
   if(J.stage==='paid'&&M.total>M.dep)row(`Paid${J.paidDate?' '+pdfDay(dayOf(J.paidDate)):''}`,'–'+cents(r2(M.total-M.dep)));
   d.need(.5);d.box(m+cw*.45,d.y-.25,cw*.55,.42,'0.953 0.957 0.973');T(m+cw*.45+.15,d.y,M.credit?'Credit due to you':J.stage==='paid'?'Paid in full':'Balance due',12,true);T(rx-.15,d.y,cents(M.credit||M.bal),14,true,'r');d.y+=.6;
   d.need(.3);T(m,d.y,M.credit?'Thank you. The credit above is owed to you; please quote the invoice number if you contact us about it.':J.stage==='paid'?'Thank you.':'Thank you. Please quote the invoice number with your payment.',9.5);d.y+=.3;
-  if(studio.mark)d.footer='Designed with Leadline';
+  if(studio.mark)d.footer='Designed with Score & Snap';
   if(STAGEK.indexOf(J.stage)<STAGEK.indexOf('invoiced'))setStage('invoiced',J.invDate);
   return d.file();}
 /* For the studio only: every quantity, where each price came from, and how the quote is built up. */
@@ -5181,7 +5181,7 @@ function buildCostPDF(){const cl=cutList(),fp=finalPrice(cl),st=D.settings,pr=D.
     st.method==='foil'?`Solder: ${u?(st.solderOz*93.0102).toFixed(0)+' g per m':st.solderOz+' oz per ft'} of seam on each side.`:`Solder: ${u?(st.jointOz*28.3495).toFixed(1)+' g':st.jointOz+' oz'} per joint on each side (${G.joints||0} joints).`,
     st.patina?`Patina: ${u?(st.patFt*1.03066).toFixed(1)+' m':st.patFt+' ft'} of seam per ${u?'100 ml':'fl oz'}, both sides.`:'No patina.',
     st.rebarAt>0?`Reinforcing bars are added when a side${G.secs.length>1?' of a section':''} is over ${fmt(st.rebarAt)}, laid along a lead line where one runs across within ${fmt(BAR_REACH)}.`:'No reinforcing bars (set to Never).',
-    PL.items.length?`Supplier price list: ${PL.items.length} items${PL.at?', imported '+PL.at:''}. Items without a SKU use the prices typed in Leadline.`:'No supplier price list: all prices are the ones typed in Leadline.'];
+    PL.items.length?`Supplier price list: ${PL.items.length} items${PL.at?', imported '+PL.at:''}. Items without a SKU use the prices typed in Score & Snap.`:'No supplier price list: all prices are the ones typed in Score & Snap.'];
   why.forEach(s=>d.wrap(s,8,cw).forEach(l=>{d.need(.16);T(m,d.y,l,8,false,null,MUTE);d.y+=.15;}));
   const probs=[...cl.rows.filter(r=>r.bad).map(r=>`${r.g.name}: ${r.bad}.`),...cl.mats.filter(x=>x.bad).map(x=>`${x.name}: ${x.bad}.`)];
   if(probs.length){d.y+=.1;d.need(.4);T(m,d.y,'Supplier prices not used',9,true,null,'0.75 0.1 0.1');d.y+=.18;probs.forEach(s=>d.wrap(s+' The typed price is used.',8,cw).forEach(l=>{d.need(.16);T(m,d.y,l,8,false,null,'0.75 0.1 0.1');d.y+=.15;}));}
@@ -5909,7 +5909,7 @@ function nudgeNeck(it,p,good){const {at:c,dir,w}=it.nk,L=len(dir),st=D.settings;
   for(const mv of moves)mv();rebuild(true);
   if(G.pieces.length!==n0||Math.abs(ar()-a0)>1e-6*Math.max(1,a0)||!good()||glassIn()!==g0)return false;
   return `Widened the narrow part of piece ${p.num} by moving the traced line${sides.length>1?'s each side of it':' beside it'} a little`;}
-/* A suggestion for a problem Leadline won't fix by itself: the candidate line that leaves the fewest warnings, shortest first.
+/* A suggestion for a problem Score & Snap won't fix by itself: the candidate line that leaves the fewest warnings, shortest first.
    Each is tried and taken out again; nothing is changed. */
 function suggestLine(it){const c=sugCands(it);if(!c.length)return null;const b0=badN(),K=keepState(),f0=JSON.stringify(D.fills);let best=null;
   hush(()=>{for(const [a,b] of c){D.strokes.push(lineS(a,b));rebuild(true);const n=badN();D.strokes.pop();D.fills=JSON.parse(f0);D.nums=K.n;if(!best||n<best.n)best={a,b,n};}});
@@ -6039,7 +6039,7 @@ function undoFix(k){const e=fixLog[k];if(!e||e.undone)return false;e.why='';cons
 function renderFixLog(){const el=$('#fixlog');if(!fixLog.length){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
   el.innerHTML=`<div class=selh><b>Fixes made (${fixLog.filter(e=>!e.undone).length})</b><button type=button class=lnk data-u=clear>Clear list</button></div>`+fixLog.map((e,k)=>`<div class=it><span${e.undone?' class=muted':''}>${esc(e.msg)}${e.undone?' (undone)':''}${e.why&&!e.undone?`<small class=bad style="display:block">${esc(e.why)}</small>`:''}</span>${e.undone?'<span></span>':`<button type=button class=fixb data-u=${k} title="Take back just this fix">Undo</button>`}</div>`).join('');}
 function fixOne(it){const msg=it.msg,e=runFix(it);if(e){toast(e.msg+'. Undo it under Can I cut this?');return;}
-  const again=G.issues.find(i=>i.msg===msg),g=again&&showSug(again);toast(g?(g.a?'Leadline won’t add this line by itself: see the suggestion under the problem.':'Leadline won’t take out a line you drew by itself: see the choices under the problem.'):'That one needs a hand fix: see the note in the list.');}
+  const again=G.issues.find(i=>i.msg===msg),g=again&&showSug(again);toast(g?(g.a?'Score & Snap won’t add this line by itself: see the suggestion under the problem.':'Score & Snap won’t take out a line you drew by itself: see the choices under the problem.'):'That one needs a hand fix: see the note in the list.');}
 /* Fix all counts the problems it will try, not the fixes it will make: many need a choice only the user can make */
 const fixAllBtn=N=>`Try to fix ${N} problem${N>1?'s':''} automatically`;
 function fixAllMsg(n,N,left){const hand=': open Fix this on a problem to see the choices.';if(!n)return 'Nothing could be fixed automatically. What is left needs a hand fix'+hand;
@@ -6283,7 +6283,7 @@ $('#smg').addEventListener('change',e=>{D.settings.sheetMg=+e.target.value;nestC
 $('#plimp').addEventListener('click',()=>$('#fcsv').click());
 $('#fcsv').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();}catch(err){toast('Couldn’t read that file.');return;}
   const r=importPrices(t);if(!r.added&&!r.upd){toast('No prices found. The CSV needs SKU and price columns.');return;}renderPL();renderGlass();renderSide();toast(`Price list: ${r.added} added, ${r.upd} updated${r.skipped?`, ${r.skipped} row${r.skipped>1?'s':''} skipped`:''}.`);});
-$('#plclr').addEventListener('click',()=>{if(!confirm('Remove the supplier price list from this browser? Glass and materials go back to the prices typed in Leadline.'))return;setPL({mat:PL.mat});savePL();renderPL();renderGlass();renderSide();});
+$('#plclr').addEventListener('click',()=>{if(!confirm('Remove the supplier price list from this browser? Glass and materials go back to the prices typed in Score & Snap.'))return;setPL({mat:PL.mat});savePL();renderPL();renderGlass();renderSide();});
 $('#plmat').addEventListener('input',e=>{if(e.target.value==='__pl'){openPL(e.target);return;}const k=e.target.dataset.k;if(!MATS[k])return;const r={s:'',sku:'',...PL.mat[k]},v=e.target.value.trim().slice(0,60);if(e.target.dataset.f==='s')r.s=v;else r.sku=v;if(r.sku)PL.mat[k]=r;else delete PL.mat[k];savePL();skuViews();renderSide();});
 $('#qpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-quote.pdf',pdfBytes(buildQuotePDF()),'application/pdf');});
 $('#cpdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cost-sheet.pdf',buildCostPDF(),'application/pdf');});
@@ -6326,7 +6326,7 @@ $('#keypdf').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some
 $('#svg').addEventListener('click',()=>{if(!G.pieces.length){toast('Draw some closed pieces first.');return;}saveFile(slug()+'-cut-lines.svg',buildSVG(),'image/svg+xml');});
 $('#save').addEventListener('click',saveProject);$('#save2').addEventListener('click',saveProject);
 const openF=()=>$('#file').click();$('#open2').addEventListener('click',openF);
-$('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;if(+d.panel?.w>=MAXP||+d.panel?.h>=MAXP){toast(`${fl.name} has a panel over 999 in a side, too large to open.`);return;}if(d.strokes.length&&!normalize(d).strokes.length)throw 0;const mi=myImport(d.myglass);pushUndo();load(d,false);condTake(d);if(d.photo)setPhoto(d.photo);setWin(d.window||null);setOwn(d.backdrop||null);toast('Opened '+fl.name+(mi.n?`, and added ${mi.n} glass photo${mi.n>1?'s':''} to this browser’s glass photos.`:''));}).catch(()=>toast('That file isn’t a Leadline project.'));});
+$('#file').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes))throw 0;if(+d.panel?.w>=MAXP||+d.panel?.h>=MAXP){toast(`${fl.name} has a panel over 999 in a side, too large to open.`);return;}if(d.strokes.length&&!normalize(d).strokes.length)throw 0;const mi=myImport(d.myglass);pushUndo();load(d,false);condTake(d);if(d.photo)setPhoto(d.photo);setWin(d.window||null);setOwn(d.backdrop||null);toast('Opened '+fl.name+(mi.n?`, and added ${mi.n} glass photo${mi.n>1?'s':''} to this browser’s glass photos.`:''));}).catch(()=>toast('That file isn’t a Score & Snap project.'));});
 /* the shapes offered: oval and fanlight are a circle and a half-round of other proportions */
 const NSH=[['rect','Rectangle'],['arch','Round top'],['low','Arched top'],['seg','Segmental top'],['gothic','Pointed arch'],['half','Half-round'],['fan','Elliptical fanlight'],['round','Circle'],['oval','Oval'],['octagon','Octagon'],['facet',SHAPES.facet],['cone',SHAPES.cone]],NREAL={fan:'half',oval:'round'};
 $('#nshape').innerHTML=NSH.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -6386,7 +6386,7 @@ $('#fimg').addEventListener('change',e=>{const fl=e.target.files[0];e.target.val
   readImage(fl).then(src=>setPhoto({src})).then(ok=>{if(!ok)throw 0;setMode('pattern');setTool('pen');toast('Photo added. Draw over it with Pen, Line or Curve.');}).catch(()=>toast('Couldn’t read that image.'));});
 $('#fsvg').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
   fl.arrayBuffer().then(buf=>readVector(fl.name,new Uint8Array(buf))).then(imp=>{if(!imp.raw.length){toast(imp.kind==='PDF'?'No vector lines in that PDF. If it’s a scan, use Trace over a photo instead.':'No lines found in that drawing.');return;}openVec(imp);})
-    .catch(err=>{const m=String(err?.message);toast(/encrypted/.test(m)?'That PDF is password-protected. Save an unprotected copy and try again.':/binary/.test(m)?'That’s a binary DXF. Save it as an ASCII DXF and try again.':/filter/.test(m)?'That PDF uses a compression Leadline can’t read. Re-save it as a standard PDF, or export SVG or DXF.':'Leadline couldn’t read lines from that file. Try SVG, ASCII DXF or PDF.');});});
+    .catch(err=>{const m=String(err?.message);toast(/encrypted/.test(m)?'That PDF is password-protected. Save an unprotected copy and try again.':/binary/.test(m)?'That’s a binary DXF. Save it as an ASCII DXF and try again.':/filter/.test(m)?'That PDF uses a compression Score & Snap can’t read. Re-save it as a standard PDF, or export SVG or DXF.':'Score & Snap couldn’t read lines from that file. Try SVG, ASCII DXF or PDF.');});});
 let vecImp=null;
 const vecUnit=()=>{const u=$('#vunit').value;return u==='file'?vecImp.unit:UNIT_IN[u];};
 function updVec(){const k=vecUnit(),b=rawBox(vecImp.raw),w=(b[2]-b[0])*k,h=(b[3]-b[1])*k,o=$('#vsize').options,n=vecImp.raw.length;
@@ -6879,7 +6879,7 @@ $('#ford').addEventListener('change',e=>{const fs=[...e.target.files];e.target.v
   .then(R=>{const bad=[];R.forEach((d,i)=>{if(typeof d==='string'){bad.push(d);return;}const k=JSON.stringify(d);if(ordFiles.some(s=>JSON.stringify(s.doc)===k))return;
       let r=null;try{r=matsOf(d);}catch(e){}if(!r||!r.pieces){bad.push(fs[i].name);return;}ordC.set(k,r);
       ordFiles.push({id:'f:'+newUid(),kind:'file',doc:d,name:r.name,pieces:r.pieces,what:fs[i].name,on:true});});
-    ordList();renderOrdSrc();ordCalc();if(bad.length)toast(`${bad.join(', ')} ${bad.length>1?'aren’t Leadline projects':'isn’t a Leadline project'} with pieces.`);});});
+    ordList();renderOrdSrc();ordCalc();if(bad.length)toast(`${bad.join(', ')} ${bad.length>1?'aren’t Score & Snap projects':'isn’t a Score & Snap project'} with pieces.`);});});
 $('#ordcsv').addEventListener('click',()=>{if(ordO)saveFile('order-list.csv',orderCSV(ordO),'text/csv');});
 $('#ordpdf').addEventListener('click',()=>{if(ordO)saveFile('order-list.pdf',buildOrderPDF(ordO),'application/pdf');});
 $('#ordm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#ordm').hidden=true;}});
@@ -6939,7 +6939,7 @@ function buildPOPDF(S,po){const d=pdfDoc(`Purchase order ${po}: continued`),{m,P
   d.hline(d.y-.1,m,rx);d.y+=.12;T(m,d.y,'Order total',11,true);T(rx,d.y,cents(S.total),11,true,'r');d.y+=.3;
   if(S.unpriced){T(m,d.y,'Lines without a price are not in the total.',8,false,null,RED);d.y+=.2;}
   d.need(.5);for(const l of d.wrap('Quantities: the full sheets each glass takes in the sheet layout, after the offcuts in stock and less the full sheets in stock, in the unit of your price list.',8,cw)){T(m,d.y,l,8,false,null,MUTE);d.y+=.15;}
-  if(studio.mark)d.footer='Designed with Leadline';return d.file();}
+  if(studio.mark)d.footer='Designed with Score & Snap';return d.file();}
 let supO=null,supPO=new Map();
 const supPo=i=>{const s=supO.sups[i];if(!supPO.has(s.sup))supPO.set(s.sup,nextPO());return supPO.get(s.sup);};
 function openSup(lines,what){supO=supOrders(lines);supPO=new Map();$('#supi').textContent=`Glass to buy for ${what}, one order per supplier, by the SKU in your price lists. Each order gets the next PO number when you first export or copy it.`;renderSup();$('#supm').hidden=false;($('#supl button')||$('#supm [data-close]')).focus();}
@@ -7084,7 +7084,7 @@ function buildCondPDF(ph=[]){const C0=D.cond,K=condCounts(),name=D.name.trim()||
         T(x0,y0+gh+.17,d.fit(`${PHST[x.st]}${x.d?', '+pdfDay(dayOf(x.d)):''}${x.cap?': '+x.cap:''}`,8.5,gw),8.5);}d.y=y0+gh+.42;}}
   else if(C0.photos.length){T(m,d.y,`${C0.photos.length} photo${C0.photos.length>1?'s are':' is'} listed but not kept in this browser.`,9,false,null,MUTE);d.y+=.2;}
   d.need(.5);d.y+=.1;T(m,d.y,'Recorded by',9,false,null,MUTE);d.hline(d.y+.02,m+.95,m+cw*.58,'0.45 0.45 0.48');T(m+cw*.63,d.y,'Date',9,false,null,MUTE);d.hline(d.y+.02,m+cw*.63+.4,rx,'0.45 0.45 0.48');
-  if(studio.mark)d.footer='Designed with Leadline';return d.file();}
+  if(studio.mark)d.footer='Designed with Score & Snap';return d.file();}
 async function condReport(){const ph=[];for(const p of D.cond.photos){const u=await condPhotoGet(p.id);if(u)ph.push({...p,u});}
   saveFile(slug()+'-condition-report.pdf',pdfBytes(buildCondPDF(ph)),'application/pdf');}
 $('#conmode').addEventListener('change',e=>{ui.cond=e.target.checked;renderSel();req();hint();});
@@ -7174,7 +7174,7 @@ $('#fjob').addEventListener('change',e=>{const fs=[...e.target.files];e.target.v
   Promise.all(fs.map(fl=>fl.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.strokes)||+d.panel?.w>=MAXP||+d.panel?.h>=MAXP)throw 0;return d;}).catch(()=>null)))
   .then(R=>{const bad=[],had=[];let n=0;R.forEach((d,i)=>{if(!d){bad.push(fs[i].name);return;}let en=null;try{en=withDoc(d,()=>G.pieces.length||D.strokes.length?jobEntry():null);}catch(err){}
       if(!en){bad.push(fs[i].name);return;}if(jobGet(en.pid)){had.push(en.name);return;}if(jobPut(en))n++;});
-    renderJobs();toast([n?`${n} job${n>1?'s':''} added to the board.`:'',had.length?`${had.join(', ')} ${had.length>1?'are':'is'} on the board already.`:'',bad.length?`${bad.join(', ')} ${bad.length>1?'aren’t Leadline projects':'isn’t a Leadline project'}.`:''].filter(Boolean).join(' '));});});
+    renderJobs();toast([n?`${n} job${n>1?'s':''} added to the board.`:'',had.length?`${had.join(', ')} ${had.length>1?'are':'is'} on the board already.`:'',bad.length?`${bad.join(', ')} ${bad.length>1?'aren’t Score & Snap projects':'isn’t a Score & Snap project'}.`:''].filter(Boolean).join(' '));});});
 function closeSaveMenu(focus){$('#savepop').hidden=true;$('#savemenu').setAttribute('aria-expanded','false');if(focus)$('#savemenu').focus();}
 function openSaveMenu(){const pop=$('#savepop'),b=$('#savemenu');if(!pop.hidden){closeSaveMenu();return;}const mi=$('#myinc');mi.hidden=!myUsed().length;mi.setAttribute('aria-checked',myInc);pop.hidden=false;b.setAttribute('aria-expanded','true');
   const r=b.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.right-pop.offsetWidth,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8)+'px';pop.querySelector('button').focus();}
@@ -7282,7 +7282,7 @@ function motifStrokes(m){const out=[];for(const [d,f] of [[m.s,0],[m.m,0],[m.m,1
   out.push(o);}return out;}
 
 /* ---------- the stencil letters ---------- */
-/* Leadline lettering: one face drawn to be cut in glass. Broken curves like a blackletter's, pointed (lancet) insides, arm ends rounded
+/* Score & Snap lettering: one face drawn to be cut in glass. Broken curves like a blackletter's, pointed (lancet) insides, arm ends rounded
    underneath. A-Z 0-9 & . , ' - ! ?  Stems are .22 of the cap height, arms .2.
    LETTERS[ch]={w,s,ties}. The cap line is y=0, the baseline y=1, y runs down, x from 0 to w. No side bearings: layout.js sets the spacing.
    s: the strokes, as text in thousandths. Points are parted by spaces: 'x,y' is a straight line to x,y; 'cx,cy,x,y' is a quadratic curve
@@ -7375,7 +7375,7 @@ Z:{w:.7,s:['0,0 700,0 700,107,669,200 644,274,600,340 290,800 520,800 700,800,70
 '?':{w:.61,s:['0,0 400,0 610,140,610,305 610,440,480,515 385,570,295,660 180,615,180,535 180,460,280,405 385,350,385,305 385,200,270,200 150,200 0,200,0,0','170,1000 170,900 170,810,295,750 420,810,420,900 420,1000 170,1000','385,305 610,305'],ties:[['out',0,0,-1,0],['out',.4,0,1,0],['out',.17,1,-1,0],['out',.42,1,1,0],['out',.295,.66,0,1]]},
 };
 function glyphStrokes(ch){const g=LETTERS[ch];return g?g.s.map(t=>{const o={pts:[],c:[]};t.split(' ').forEach((q,i)=>{const n=q.split(',').map(v=>v/1000);if(i)o.c.push(n.length>2?[n[0],n[1]]:null);o.pts.push(n.slice(-2));});return o;}):[];}
-/* Leadline lettering: sets a line of text with the font in letters.js (LETTERS, glyphStrokes).
+/* Score & Snap lettering: sets a line of text with the font in letters.js (LETTERS, glyphStrokes).
    letterStrokes(text,{size,spacing,rot,at,leadOut,bounds}) -> {strokes, box}. Pure: changes nothing it is given.
      size     cap height, in the app's units (default 4)
      spacing  the gap aimed for between two straight-sided letters, in cap heights (default .24); no two letters come nearer than .18
@@ -7566,11 +7566,11 @@ readMot();
 if(globalThis.__LEADLINE_TEST__)Object.defineProperties(globalThis.__LEADLINE_TEST__,Object.getOwnPropertyDescriptors({insideP,setSym,layWrap,inPanel,penFinish,MOTIFS,MOTG,motifStrokes,LETTERS,letterStrokes,motFind,motFrom,linesOf,clearUnder,plPut,plColour,plStrokes,plMap,goodMot,glassFor,get myMot(){return myMot;},issKey,isOkd,issProbs,cmdFind,segDist,riseOf,shapeName,SHAPES,RISE,SIDEG,swC,swMake,swKey,hueKey,CATTY,dayEnds,castOf,castArt,wallCol,sceneNow,setOwn,get bkP(){return bkP;},scP,winBack,setWin,SURF,surfOf,surfMap,glass2,bevFacets,metalLayer,get glx(){return glx;},takeLate,renumber,numPieces,syncNums,useFrame,removeGlass,pieceFits,undo,orderQ,cutPlan,lockNotes,lockHint,moveGroup,deleteSeg,strokeLen,dropPhotos,fmtU,buildInvoicePDF,jobMoney,setStage,normJob,get studio(){return studio;},get mine(){return mine;},saveMine,CAT,CATMK,CATP0,catSearch,addCat,setCatPrice,loadCatPrices,get catPrices(){return catPrices;},catLabel,catGuess,catNote,glassOrd,setMine,useMine,addMine,forgetMine,LIGHTS,leadW,sugCands,suggestLine,showSug,sugLive,fixByLine,rimW,lightCol,pdfDoc,pdfFile,pdfBytes,setMode,get ui(){return ui;},area,perim,inset,dxfRaw,pdfRaw,readVector,placeVector,chainRaw,healRaw,rawBox,guessShape,arrange,pole,pockets,segPts,parsePath,flatRing,frameStroke,borderStrokes,lineS,arcStroke,rebuild,load,sample,normalize,nest,cutList,insetOf,runChecks,buildPDF,buildKeyPDF,layout,buildSVG,buildDXF,cutParts,buildProposal,buildQuotePDF,buildCostPDF,parsePriceCSV,importPrices,unitQty,setPL,loadPL,glassPrice,matPrice,sheetOf,finalPrice,rememberGlass,libSkus,resetRates,snapDoc,fixMerge,mergeNbrs,fixNeck,fixPoint,applyFix,runFix,autoFix,undoFix,get fixLog(){return fixLog;},traceImage,ptCrop,ptGuess,ptMerge,components,piecesOf,get PL(){return PL;},LIB,SET0,boot,get G(){return G;},get D(){return D;},homog,homSide,homMap,convexQ,inQuad,winProblem,panelCorners,tw,pdfPages,layWrap,sheetLayout,tileNote,autoLeft,redo,pushUndo,fixAll,fixAllMsg,fixAllBtn,get fixNo(){return fixNo;},snapAt,drawClick,finishDraw,symCopies,clipStroke,view,sections,splitOf,setSplit,snapDiv,normSplit,divPos,divAt,barsOf,barLines,barText,clipBox,CATFAM,CATKIND,catTex,snapHist,histAuto,histList,restoreHist,whenTxt,saveDoc,saveProject,HKEY,HMAX,HPROJ,HAUTO,get histC(){return histLoad();},TEX,DIRTEX,TILES,TILEOF,TILEDIR,tileFam,photoTile,glassPat,get tiles(){return tiles;},get tileGen(){return tileGen;},renderPreview,prevSig,req,SCENES,FINISH,CAMEC,CITIES,FACES,normSun,sunPos,sunLight,kelvin,lightNow,litNow,sceneRect,previewImage,knifeEnds,knifeCut,onLine,rectStroke,ellStroke,polyStroke,shapeOf,offsetStroke,selfX,ringsOf,addRings,addLines,bridgeHoles,guideNear,guideX,setTool,editNote,noteDone,NOTE_IN,CWMAX,cwList,cwNow,cwMerge,withCw,cwOpts,cwFinal,saveCw,useCw,dropCw,renameCw,normGlass,normFill,buildShare,quoteLines,quoteTerms,quoteNo,emailIn,SHARE_JS,TPL,TKEY,TOUR,tourEls,tourDue,openTour,closeTour,tourGo,get tourI(){return tourI;},matsOf,orderList,orderCSV,buildOrderPDF,glassKey,nestList,openOrder,get ordO(){return ordO;},STAGES,STAGEK,JKEY,JBUDGET,jobsLoad,jobGet,jobsWrite,jobPut,jobEntry,jobSync,withDoc,jobDo,jobMove,jobInv,jobArch,jobOpen,jobAdd,openJobs,renderJobs,get jobsC(){return jobsLoad();},get jobFull(){return jobFull;},STKEY,stockLoad,stockSave,stockOf,stockAt,stockCopy,stockTxt,dimK,nestS,nestOffs,nestRes,takePlan,takeApply,takeBack,takeCarry,stageTo,remOf,normTake,offsFor,openStock,renderStock,get stockV(){return stockV;},sheetLayout,supOpen,supMulti,supOrders,poCSV,poText,buildPOPDF,nextPO,openSup,get supO(){return supO;},supPo,LAMPS,LAMP0,lampGeom,normLamp,lampOutline,lampCount,lampPanel,lampSides,lampNotes,lampTxt,pieceTot,pcsTxt,panelTxt,mkLamp,patLantern,patShade,patCone,lampMesh,l3View,l3Show,m4,draw3d,l3Image,get nestC(){return nestC;},set nestC(v){nestC=v;},get l3(){return l3;},post,COND,CONDK,normCond,condOf,newGlass,pieceInScope,setCond,scopeLines,condCounts,condLinked,condCard,condClick,renderCond,buildCondPDF,condPhotoPut,condPhotoGet,condTake,condPack,saveWithPhotos,cutParts,snapHist,finalPrice,quoteLines,get cpMem(){return cpMem;},BEVL,BEVK,BVSH,JCOL,bevName,bevKey,bevSize,bevShape,bevPoly,bevRing,offC,bevPrice,bevP0,bevAdd,bevAt,bevCard,normBevels,normBevp,unitQty,drawBev,xsegs,buildSVG,buildDXF,supOpen,supOrders,orderCSV,matOrd,runChecks,paintAt,renderSel,selPiece,get ui(){return ui;},inPoly,l3Tex,OUTS,outName,setStudio,MAXL,borderW,fitPlan,fitBest,fitApply,fitInner,ptrRole,isTap2,tap2,ctxItems,ctxDo,shOf,nodeAt,segAt,pieceAt,get tch(){return tch;},get hist(){return hist;},seamless,myAvg,normMy,myRoom,myPut,myDel,myImport,myUse,myUsed,myTile,projFile,MYN,MYONE,MYALL,MYPX,MYDB,get myG(){return myG;},get myTiles(){return myTiles;},get myInc(){return myInc;},set myInc(v){myInc=v;},sunSite,sunDay,sunNow,dayToggle,dayPause,dayStop,dayVideo,dayFrame,webmDur,dayCap,hm,DAYMS,DAYPX,DAYBPS,get dayRun(){return dayRun;}}));
 window.claude?.hot?.snapshot?.(()=>({doc:D?JSON.parse(snapDoc()):null,photo:photoData(),win:winData(),studio}));
 if(!window.claude&&'serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-/* Leadline lives at MOVED_TO. The copy left on GitHub Pages says so at the top, and how to bring designs saved in this browser across:
+/* Score & Snap lives at MOVED_TO. The copy left on GitHub Pages says so at the top, and how to bring designs saved in this browser across:
    designs are kept by the browser per address, so they don't follow on their own. */
 const MOVED_TO='';
 if(MOVED_TO&&/\.github\.io$/.test(location.hostname)&&document.body)(()=>{const n=document.createElement('div');n.className='moved';n.setAttribute('role','note');
-  n.innerHTML=`Leadline has moved to <a href="${MOVED_TO}app/">${MOVED_TO.replace(/^https:\/\//,'').replace(/\/$/,'')}</a>. Designs saved here stay here: click <b>Save</b> to keep a copy, then open it there with <b>Import</b>.`;document.body.prepend(n);})();
+  n.innerHTML=`Score & Snap has moved to <a href="${MOVED_TO}app/">${MOVED_TO.replace(/^https:\/\//,'').replace(/\/$/,'')}</a>. Designs saved here stay here: click <b>Save</b> to keep a copy, then open it there with <b>Import</b>.`;document.body.prepend(n);})();
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }
 </script>
